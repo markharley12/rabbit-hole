@@ -3,6 +3,8 @@
 // validator; registry.test.ts fails if the two lists differ.
 
 import type { ReactNode } from 'react'
+import { BoxDiagram } from './BoxDiagram.tsx'
+import type { BoxDiagramParams } from './BoxDiagram.tsx'
 import { DescentPath } from './DescentPath.tsx'
 import type { DescentPathParams } from './DescentPath.tsx'
 import { DependentColumns } from './DependentColumns.tsx'
@@ -25,4 +27,5 @@ export const registry: Record<string, AnyWidget> = {
   'svd-geometry': SvdGeometry satisfies (props: { params: SvdGeometryParams }) => ReactNode,
   'pca-scatter': PcaScatter satisfies (props: { params: PcaScatterParams }) => ReactNode,
   'descent-path': DescentPath satisfies (props: { params: DescentPathParams }) => ReactNode,
+  'box-diagram': BoxDiagram satisfies (props: { params: BoxDiagramParams }) => ReactNode,
 }

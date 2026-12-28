@@ -895,5 +895,55 @@ class Subjects(unittest.TestCase):
             self.assertTrue((self.public / "content" / field / "resources" / "index.json").exists())
         self.assertEqual(ids, {"maths": [], "everything-else": [COURSE_ID]})
 
+
+class BoxDiagrams(unittest.TestCase):
+    """The box-diagram widget's params: what the validator checks beyond the schema."""
+
+    def setUp(self):
+        self.diagrams = json.loads((ROOT / "tools/tests/fixtures/box-diagrams.json").read_text())
+        self.cpu = self.diagrams["cpu"]
+        self.widgets = vc.validators(ROOT / "schema")[3]
+
+    def errors(self, params):
+        report = vc.Report()
+        vc.check_widget({"name": "box-diagram", "params": params}, "here", self.widgets, report)
+        return "\n".join(report.errors)
+
+    def test_the_examples_pass(self):
+        self.assertEqual(self.errors(self.cpu), "")
+        self.assertEqual(self.errors(self.diagrams["wafer"]), "")
+
+    def test_the_geometry_is_the_apps(self):
+        source = (ROOT / "src/widgets/box-diagram-math.ts").read_text()
+        for name in ("BOX_W", "BOX_H", "GAP_X", "GAP_Y", "WORD", "LINES"):
+            self.assertRegex(source, rf"const {name} = {getattr(vc, name)}\n")
+
+    def test_problems_are_named(self):
+        parts, arrows, steps = self.cpu["parts"], self.cpu["arrows"], self.cpu["steps"]
+        cases = [
+            (lambda: parts[1].update(id="counter"), "part id 'counter' repeats"),
+            (lambda: parts[1].update(col=1), "in a cell that is taken (column 1, row 1)"),
+            (lambda: parts[1].update(name="Semiconductors"), "does not fit its box"),
+            (lambda: parts[1].update(name="Aaaaaaaa bbbbbbb ccccccc ddd"), None),
+            (lambda: parts[1].update(name="Aaaaaaaa bbbbbbb ccccccc ddddd"), "does not fit its box"),
+            (lambda: parts[1].update(col=4), "params"),
+            (lambda: arrows[0].update(to="cache"), "names 'cache', which is not a part"),
+            (lambda: arrows[0].update(to="counter"), "goes nowhere"),
+            (lambda: arrows.append(dict(arrows[0])), "repeats"),
+            (lambda: arrows.append({"from": "counter", "to": "alu"}), "counter -> alu runs through 'control'"),
+            (lambda: steps[1].update(part="cache"), "steps/1 names 'cache'"),
+            (lambda: steps.pop(1), "steps/1 goes from 'counter' to 'instruction', but no arrow does"),
+        ]
+        for change, needle in cases:
+            self.setUp()
+            parts, arrows, steps = self.cpu["parts"], self.cpu["arrows"], self.cpu["steps"]
+            change()
+            with self.subTest(needle=needle):
+                if needle is None:
+                    self.assertEqual(self.errors(self.cpu), "")
+                else:
+                    self.assertIn(needle, self.errors(self.cpu))
+
+
 if __name__ == "__main__":
     unittest.main()

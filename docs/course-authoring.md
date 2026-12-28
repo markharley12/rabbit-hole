@@ -116,6 +116,12 @@ there. Content never contains code. If a lesson needs a picture that no widget g
 and say which widget is missing and what it must show**; a new widget is a separate task
 (app code under `src/widgets/` with pure, tested maths), not something a course invents.
 
+`box-diagram` is the one that is not about numbers: parts joined by arrows, for how a machine is put
+together or what a process does in what order. Six to nine boxes read well on a phone; twelve is the
+limit. Lay them out so that the main path runs through neighbours, give `steps` when order matters, and
+let every `say` name what the part does and not only what it is. Its text is plain, with no Markdown.
+Examples: `tools/tests/fixtures/box-diagrams.json`.
+
 ## 7. Checking your work
 
 ```

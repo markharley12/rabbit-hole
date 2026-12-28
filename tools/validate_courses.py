@@ -18,7 +18,8 @@ What is checked, for every content/<field>/courses/<course-id>/:
   texts; a lesson has at least one step and at most half its screens are choice or order;
 - the course hangs on a node that exists in public/content/<field>/map.json (any number of
   courses may share a node), its folder is named after the course's id, and ids are unique; every listed lesson has a file and every file is listed;
-- every widget is in schema/widgets.json and its params match the schema there;
+- every widget is in schema/widgets.json and its params match the schema there (and a box-diagram
+  can be drawn: names fit, no arrow runs through a third box, its steps follow its arrows);
 - every answer key is re-derived with sympy from the step's `verify` expression over the
   lesson's data (keys are exact: 3/5, sqrt(15), 5m^2 - 12m + 9);
 - known slips are not right answers, the first two hints don't give the key away, there is
@@ -506,7 +507,79 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
     if validator is None:
         report.add(where, f"no widget called {widget['name']!r} in schema/widgets.json")
         return
-    schema_errors(validator, widget.get("params", {}), f"{where} ({widget['name']} params)", report)
+    at = f"{where} ({widget['name']} params)"
+    params = widget.get("params", {})
+    if schema_errors(validator, params, at, report):
+        return
+    if widget["name"] == "box-diagram":
+        check_box_diagram(params, at, report)
+
+
+# The box-diagram's geometry, as in src/widgets/box-diagram-math.ts (a test compares the two).
+BOX_W, BOX_H, GAP_X, GAP_Y, WORD, LINES = 88, 56, 24, 30, 12, 3
+
+
+def crosses(a: tuple[float, float], b: tuple[float, float], centre: tuple[float, float]) -> bool:
+    """Whether the segment a to b passes through the box around `centre` (touching counts)."""
+    low, high = 0.0, 1.0
+    for start, end, middle, half in ((a[0], b[0], centre[0], BOX_W / 2), (a[1], b[1], centre[1], BOX_H / 2)):
+        delta = end - start
+        if delta == 0:
+            if abs(start - middle) > half:
+                return False
+            continue
+        t0, t1 = sorted(((middle - half - start) / delta, (middle + half - start) / delta))
+        low, high = max(low, t0), min(high, t1)
+    return low <= high
+
+
+def wrapped_lines(name: str) -> int:
+    lines, used = 0, WORD
+    for word in name.split():
+        if lines and used + 1 + len(word) <= WORD:
+            used += 1 + len(word)
+        else:
+            lines, used = lines + 1, len(word)
+    return lines
+
+
+def check_box_diagram(params: dict, where: str, report: Report):
+    """What the schema cannot say: names fit, boxes have their own cells, arrows join two parts
+    without running through a third, and the steps follow the arrows."""
+    centres: dict[str, tuple[float, float]] = {}
+    for part in params["parts"]:
+        if part["id"] in centres:
+            report.add(where, f"part id {part['id']!r} repeats")
+        centre = (part["col"] * (BOX_W + GAP_X), part["row"] * (BOX_H + GAP_Y))
+        if centre in centres.values():
+            report.add(where, f"part {part['id']!r} is in a cell that is taken (column {part['col']}, row {part['row']})")
+        centres[part["id"]] = centre
+        if any(len(word) > WORD for word in part["name"].split()) or wrapped_lines(part["name"]) > LINES:
+            report.add(where, f"the name {part['name']!r} does not fit its box ({LINES} lines of {WORD} characters)")
+    joined: set[tuple[str, str]] = set()
+    for arrow in params["arrows"]:
+        ends = (arrow["from"], arrow["to"])
+        name = f"the arrow {ends[0]} -> {ends[1]}"
+        unknown = [end for end in ends if end not in centres]
+        if unknown:
+            report.add(where, f"{name} names {unknown[0]!r}, which is not a part")
+            continue
+        if ends[0] == ends[1]:
+            report.add(where, f"{name} goes nowhere")
+            continue
+        if ends in joined:
+            report.add(where, f"{name} repeats")
+        joined.add(ends)
+        for other, centre in centres.items():
+            if other not in ends and crosses(centres[ends[0]], centres[ends[1]], centre):
+                report.add(where, f"{name} runs through {other!r}; move a box")
+    before = None
+    for i, step in enumerate(params.get("steps", [])):
+        if step["part"] not in centres:
+            report.add(where, f"steps/{i} names {step['part']!r}, which is not a part")
+        elif before in centres and before != step["part"] and (before, step["part"]) not in joined:
+            report.add(where, f"steps/{i} goes from {before!r} to {step['part']!r}, but no arrow does")
+        before = step["part"]
 
 
 def check_answer(block: dict, data: dict, where: str, report: Report):
