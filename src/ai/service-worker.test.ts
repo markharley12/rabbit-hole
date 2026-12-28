@@ -27,9 +27,9 @@ function worker(online: boolean) {
   })
 
   /** What the worker answers for a GET of `path`, or 'passed' if it lets the browser go to the network. */
-  const get = async (path: string) => {
+  const get = async (path: string, mode = 'cors') => {
     let answer: Promise<unknown> | null = null
-    handlers.fetch({ request: { method: 'GET', url: new URL(path, SCOPE).href, mode: 'cors' }, respondWith: (p: Promise<unknown>) => (answer = p) })
+    handlers.fetch({ request: { method: 'GET', url: new URL(path, SCOPE).href, mode }, respondWith: (p: Promise<unknown>) => (answer = p) })
     return answer ? await answer : 'passed'
   }
   return { get, network }
@@ -45,6 +45,12 @@ describe('the service worker', () => {
   it('falls back to the precached index offline', async () => {
     const { get } = worker(false)
     expect(await get('content/maths/courses/index.json')).toBe('cached content/maths/courses/index.json')
+  })
+
+  it('opens the app offline at any address in it', async () => {
+    const { get } = worker(false)
+    expect(await get('', 'navigate')).toBe('cached index.html')
+    expect(await get('#15Axx/learn/a-course/a-lesson', 'navigate')).toBe('cached index.html')
   })
 
   it('keeps the rest of the build cache-first', async () => {

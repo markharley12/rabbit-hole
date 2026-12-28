@@ -76,6 +76,8 @@ self.addEventListener('fetch', (event) => {
   if (request.url.startsWith(url('api/'))) return
   const target = new URL(request.url)
   target.search = ''
+  // A navigation's URL keeps its #part here, and the app's address is one (#15Axx/learn/...).
+  target.hash = ''
   const href = target.href
 
   // The page itself, under either name it is reached by.
