@@ -1041,6 +1041,59 @@ a {
   color: var(--muted);
 }
 
+/* The end of a lesson: a thumb up or down, and an optional reason. */
+.lesson-rating {
+  margin: 18px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.lesson-rating-question {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.lesson-rating-thumbs {
+  display: flex;
+  gap: 12px;
+}
+.lesson-rating .thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.lesson-rating .thumb.chosen {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+.lesson-rating-label {
+  display: block;
+  margin: 12px 0 4px;
+  color: var(--muted);
+}
+.lesson-rating-reason {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  resize: vertical;
+}
+.lesson-rating-saved {
+  margin: 6px 0 0;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
 /* ---------- Widgets ---------- */
 
 .widget {
