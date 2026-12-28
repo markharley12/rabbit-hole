@@ -24,6 +24,22 @@ export interface StepRecord {
   log: Attempt[]
 }
 
+/**
+ * What he thought of a lesson, from its end screen: a thumb, and a reason if he
+ * gave one. Saved here the moment it is tapped; sent to the PC later
+ * (feedback-sync.ts), which keeps one entry per `id`.
+ */
+export interface LessonFeedback {
+  /** Made on the device at the first tap and kept through every change. */
+  id: string
+  thumb: 'up' | 'down'
+  reason?: string
+  /** When it last changed. */
+  at: string
+  /** The `at` the PC last said it holds: sent when it equals `at`. */
+  sent?: string
+}
+
 export interface LessonRecord {
   /** The screen he is on: a block index, or the block count for the end screen. */
   at: number
@@ -31,6 +47,7 @@ export interface LessonRecord {
   started: string
   finished?: string
   steps: Record<string, StepRecord>
+  feedback?: LessonFeedback
 }
 
 export interface CourseRecord {
@@ -86,6 +103,34 @@ export const recordAttempt = (record: CourseRecord, lessonId: string, stepId: st
     solved: step.solved || attempt.result === 'correct',
     log: [...step.log, attempt].slice(-LOG_LIMIT),
   }))
+
+/** The longest reason kept, in characters (the server refuses longer). */
+export const MAX_REASON = 1000
+
+/** A thumb up or down; tapping the other one changes it, keeping the id and any reason. */
+export function setThumb(record: CourseRecord, lessonId: string, thumb: 'up' | 'down', id: string, now: string): CourseRecord {
+  if (record.lessons[lessonId]?.feedback?.thumb === thumb) return record
+  return withLesson(record, lessonId, now, (lesson) => ({
+    ...lesson,
+    feedback: { ...lesson.feedback, id: lesson.feedback?.id ?? id, thumb, at: now },
+  }))
+}
+
+/** The reason that goes with the thumb; nothing changes when there is no thumb yet. */
+export function setReason(record: CourseRecord, lessonId: string, reason: string, now: string): CourseRecord {
+  const feedback = record.lessons[lessonId]?.feedback
+  if (!feedback) return record
+  const text = reason.slice(0, MAX_REASON)
+  if ((feedback.reason ?? '') === text) return record
+  return withLesson(record, lessonId, now, (lesson) => ({ ...lesson, feedback: { ...feedback, reason: text, at: now } }))
+}
+
+/** The PC holds the version of `at`; a change made since stays waiting. */
+export function markFeedbackSent(record: CourseRecord, lessonId: string, at: string): CourseRecord {
+  const lesson = record.lessons[lessonId]
+  if (!lesson?.feedback || lesson.feedback.at !== at || lesson.feedback.sent === at) return record
+  return { ...record, lessons: { ...record.lessons, [lessonId]: { ...lesson, feedback: { ...lesson.feedback, sent: at } } } }
+}
 
 export type LessonState = { state: 'new' } | { state: 'started'; at: number } | { state: 'done' }
 

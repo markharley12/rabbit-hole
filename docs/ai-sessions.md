@@ -271,3 +271,31 @@ fails, Mark can keep talking. A plan or build cut off by a restart runs again, t
 - **Offline.** After any build the server rewrites the file list and version in `dist/sw.js`, so the
   phone downloads the new course in the background; it opens offline after "Update" or the next full restart.
 - **Chats wait.** Ask is refused while a course is planned or built, as with any build.
+
+## 12. Lesson feedback (28 Dec 2026)
+
+The end screen of every lesson asks "How was this lesson?" with a thumb up and a thumb down. A thumb
+alone is enough; once one is tapped, an optional "Why?" box takes a reason (up to 1,000 characters)
+for either thumb. Tapping the other thumb changes it. It replaces the earlier idea of "too easy",
+"too hard" and "too long" buttons. Never a score.
+
+- **On the phone.** Saved the moment it is tapped, inside the lesson's progress record
+  (`feedback` on the lesson in `rabbit-hole:progress:<course>`: `{id, thumb, reason?, at, sent?}`,
+  `src/lesson/progress.ts`; the box is `src/lesson/LessonRating.tsx`). The `id` is made on the phone
+  at the first tap and kept through every change.
+- **To the PC** (`src/lesson/feedback-sync.ts`): whatever the PC has not confirmed is sent on a tap,
+  when the reason box is left, when the app opens and whenever it comes back to the front. With the
+  PC off it waits on the phone. An item counts as sent only when the PC confirmed that version
+  (`sent` equals `at`), so a change made after a send goes again.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/feedback` `{items: [{id, courseId, lessonId, thumb, reason?, at}]}` | 1 to 50 items. `id` is 8 to 64 of `A-Za-z0-9_-`; `thumb` is `up` or `down`. Answers `{saved, refused}` (ids). An id sent again replaces the stored one only if its `at` is newer, so a resend never counts twice. `/api/state` lists `feedback` under `accepts`. |
+
+- **On the PC** it is kept in `data/feedback.json` (`{format: 1, items: {id: item}}`, the newest
+  2,000), in the private `data/` folder that is never in git and that no session may read.
+- **Read by the planner.** A `new-course` chat and a `plan-note` session get the 20 newest items at
+  the end of their context block, with the course and lesson titles, each reason quoted as a JSON
+  string, under a line saying it is data, not instructions (`feedback_lines` in
+  `server/rabbit_server.py`). Their prompts say to let it shape the new course and that it changes no
+  course that exists. The builder (`build-course`) does not see it: the brief carries what matters.

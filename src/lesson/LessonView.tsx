@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { LinksContext } from './links-context.ts'
 import { Md } from './Md.tsx'
 import type { Attempt } from './progress.ts'
-import { finishLesson, goTo, openLesson, recordAttempt, revealAnswer, saveDraft, takeHint } from './progress.ts'
+import { finishLesson, goTo, openLesson, recordAttempt, revealAnswer, saveDraft, setReason, setThumb, takeHint } from './progress.ts'
+import { newFeedbackId, sendPendingFeedback } from './feedback-sync.ts'
+import { LessonRating } from './LessonRating.tsx'
 import { courseFinished } from '../courses.ts'
 import { readProgress, useProgress } from './progress-store.ts'
 import { ChatStore, chatKey, useTutorAvailable } from '../ai/chat-store.ts'
@@ -38,6 +40,12 @@ interface Props {
   onOpenCourse?: (course: Course) => void
   /** The tutor's server (tests pass a fake); by default the one this app is served from. */
   tutor?: ChatClient
+  /** Sends the lesson feedback waiting on the device to the PC (tests pass a fake). */
+  sendFeedback?: () => void
+}
+
+const defaultSendFeedback = () => {
+  void sendPendingFeedback()
 }
 
 const defaultTutor = createClient()
@@ -64,7 +72,7 @@ function TextScreen({ block, onNext }: { block: TextBlock; onNext: () => void })
 }
 
 /** A lesson, full screen over the map: one screen at a time, resuming where it was left. */
-export default function LessonView({ course, lessonId, base, onClose, onOpenLesson, reading, leadsTo = [], onOpenCourse, tutor = defaultTutor }: Props) {
+export default function LessonView({ course, lessonId, base, onClose, onOpenLesson, reading, leadsTo = [], onOpenCourse, tutor = defaultTutor, sendFeedback = defaultSendFeedback }: Props) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
   const [record, update] = useProgress(course.id)
   const body = useRef<HTMLDivElement>(null)
@@ -194,6 +202,15 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
               <Md text={lesson.sideQuest.body} />
             </details>
           )}
+          <LessonRating
+            feedback={lessonRecord?.feedback}
+            onThumb={(thumb) => {
+              update((r) => setThumb(r, lessonId, thumb, newFeedbackId(), now()))
+              sendFeedback()
+            }}
+            onReason={(reason) => update((r) => setReason(r, lessonId, reason, now()))}
+            onReasonDone={sendFeedback}
+          />
         </div>
         <footer className="lesson-action">
           {following ? (

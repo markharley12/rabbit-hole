@@ -12,6 +12,7 @@ import { lessonHash, parseRoute, resolveLesson } from './route.ts'
 import { countCourses, groupByNode, tunnelsOf } from './courses.ts'
 import { nextUp } from './lesson/progress.ts'
 import { readProgress } from './lesson/progress-store.ts'
+import { sendPendingFeedback } from './lesson/feedback-sync.ts'
 import { CoursesMenu } from './components/CoursesMenu.tsx'
 import { WhereIAm } from './components/WhereIAm.tsx'
 import { UpdateBar } from './components/UpdateBar.tsx'
@@ -120,6 +121,19 @@ export default function App() {
     return () => {
       live = false
     }
+  }, [])
+
+  // Lesson feedback that waited on the phone while the PC was off goes now, and
+  // again whenever the app comes back to the front.
+  useEffect(() => {
+    void sendPendingFeedback()
+    // window.document: `document` below is the map.
+    const page = window.document
+    const visible = () => {
+      if (page.visibilityState === 'visible') void sendPendingFeedback()
+    }
+    page.addEventListener('visibilitychange', visible)
+    return () => page.removeEventListener('visibilitychange', visible)
   }, [])
 
   // The new-course entries show only when the server offers that kind; checked

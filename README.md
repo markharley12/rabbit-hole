@@ -121,6 +121,14 @@ Another program on the same machine can hand the server a note, a short summary 
 The server plans a course from it and builds it in the background with nobody at the app: short lessons of at most
 five screens, starting with a recap. The contract is in [docs/ai-sessions.md](docs/ai-sessions.md), section 11.
 
+### Lesson feedback
+
+The end of every lesson has a thumb up and a thumb down, and once you tap one, an optional box for why. It is saved
+on the device at once with the lesson's progress, sent to the AI server whenever the app is open and the server is
+reachable (it waits on the phone until then; sending twice counts once), and kept in the server's private `data/`
+folder. When a new course is planned, the planner reads the recent feedback first, as data; courses that exist stay
+as they are. Details in [docs/ai-sessions.md](docs/ai-sessions.md), section 12.
+
 ### Everything else
 
 Works offline once installed (PWA, with an **Update** bar when a new build waits); progress, drafts, notes and
