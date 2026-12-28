@@ -2540,13 +2540,15 @@ class Handler(BaseHTTPRequestHandler):
             bid = prepare_build(server, draft)
             threading.Thread(target=run_build, args=(server, bid), daemon=True).start()
             started = True
-            return self._json(200, {"buildId": bid})
+            status, answer = 200, {"buildId": bid}
         except BuildRefused as refused:
-            return self._json(409, {"error": str(refused), **({"problems": refused.problems} if refused.problems else {})})
+            status, answer = 409, {"error": str(refused), **({"problems": refused.problems} if refused.problems else {})}
         finally:
             if not started:
                 server.build = None
                 server.turn_lock.release()
+        # Only now that the lock is free: a retry sent on this answer must not find it still held.
+        return self._json(status, answer)
 
     def _stop_build(self, body):
         bid = body.get("buildId")
