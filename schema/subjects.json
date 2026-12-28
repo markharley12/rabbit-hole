@@ -3,6 +3,6 @@
   "format": 1,
   "subjects": [
     { "id": "maths", "label": "Maths", "make": true, "facts": false },
-    { "id": "everything-else", "label": "Everything else", "make": false, "facts": true }
+    { "id": "everything-else", "label": "Everything else", "make": true, "facts": true }
   ]
 }

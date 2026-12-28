@@ -44,7 +44,7 @@ def make_root():
         os.makedirs(os.path.join(root, "public", "content", field))
         shutil.copy(os.path.join(REPO, "public", "content", field, "map.json"), os.path.join(root, "public", "content", field))
     os.makedirs(os.path.join(root, "docs", "agents"))
-    for name in ("new-course.md", "build-course.md", "ask.md", "brief.md", "plan-note.md"):
+    for name in ("new-course.md", "build-course.md", "ask.md", "brief.md", "plan-note.md", "check-facts.md"):
         shutil.copy(os.path.join(REPO, "docs", "agents", name), os.path.join(root, "docs", "agents"))
     shutil.copy(os.path.join(REPO, "docs", "course-authoring.md"), os.path.join(root, "docs"))
     existing = os.path.join(root, "content", "maths", "courses", "existing-course")
@@ -121,8 +121,17 @@ class Briefs(unittest.TestCase):
     def test_only_a_subject_that_makes_courses_takes_one(self):
         self.assertEqual(rs.check_brief(GOOD_BRIEF, self.library)[0]["field"], "maths")
         elsewhere = GOOD_BRIEF.replace("nodeId: 15Axx", "nodeId: computer-architecture")
-        self.assertIn("not a node of the map (public/content/maths/map.json)", " ".join(rs.check_brief(elsewhere, self.library)[1]))
-        self.assertIsNone(self.library.field_of("computer-architecture"))
+        self.assertEqual(rs.check_brief(elsewhere, self.library)[0]["field"], "everything-else")
+        root = make_root()
+        self.addCleanup(shutil.rmtree, root)
+        path = os.path.join(root, "schema", "subjects.json")
+        with open(path, encoding="utf-8") as fh:
+            subjects = json.load(fh)
+        subjects["subjects"][1]["make"] = False
+        rs.write_json(path, subjects)
+        library = rs.Library(root)
+        self.assertIn("not a node of the map (public/content/maths/map.json)", " ".join(rs.check_brief(elsewhere, library)[1]))
+        self.assertIsNone(library.field_of("computer-architecture"))
 
     def test_a_build_writes_in_its_own_subject(self):
         root = make_root()
@@ -283,6 +292,36 @@ class Grants(unittest.TestCase):
         self.assertIn("Edit(/%s/**)" % data, rs.private_denies(self.root, self.course_grant))
 
 
+class Verdicts(unittest.TestCase):
+    """judge_verdict: what passes a fact, what is incomplete, and what goes back to the builder."""
+
+    DOC = {"sources": [{"id": "s1", "url": "https://Example.org/a/#top"}, {"id": "s2", "url": "https://example.org/b"}],
+           "facts": [{"id": "one", "sources": ["s1"]}, {"id": "two", "sources": ["s2"]}]}
+    ONE = {"id": "one", "backed": True, "url": "https://example.org/a", "quote": "The page's own words."}
+    TWO = {"id": "two", "backed": False, "problem": "The page says\n1971."}
+
+    def judge(self, facts, screens=(), opened=("example.org/a", "example.org/b")):
+        return rs.judge_verdict(self.DOC, {"facts": list(facts), "screens": list(screens)}, set(opened))
+
+    def test_complete(self):
+        self.assertEqual(self.judge([self.ONE, self.TWO]), ([], ["facts.json, fact 'two' is not backed by its source: The page says 1971."]))
+
+    def test_incomplete(self):
+        cases = [([self.ONE], (), "'two' is not judged"), ([self.ONE, self.ONE, self.TWO], (), "judged twice"),
+                 ([{**self.ONE, "quote": "yes"}, self.TWO], (), "no quote"),
+                 ([{**self.ONE, "url": "https://example.org/b"}, self.TWO], (), "not one of its sources"),
+                 ([{"id": "one", "backed": "yes"}, self.TWO], (), "needs `backed`"),
+                 ([{"id": "one", "backed": False}, self.TWO], (), "needs `backed`"),
+                 ([self.ONE, self.TWO, {"id": "three", "backed": True}], (), "'three' is not a fact"),
+                 ([self.ONE, self.TWO, 5], (), "no id"), ([self.ONE, self.TWO], [{"lesson": "x"}], "needs a lesson")]
+        for facts, screens, needle in cases:
+            with self.subTest(needle=needle):
+                self.assertIn(needle, " ".join(self.judge(facts, screens)[0]))
+        self.assertIn("have not opened", self.judge([self.ONE, self.TWO], opened=())[0][0])
+        for verdict in (None, {}, {"facts": {}, "screens": []}):
+            self.assertIn("missing", rs.judge_verdict(self.DOC, verdict, set())[0][0])
+
+
 class OverHttp(unittest.TestCase):
     """A server on a temporary repo, and what the tests below share."""
 
@@ -351,7 +390,7 @@ class OverHttp(unittest.TestCase):
         self.assertEqual(status, 200)
         return sid, did, events
 
-    def wait_build(self, bid, until=rs.BUILD_STATES[4:]):
+    def wait_build(self, bid, until=rs.BUILD_STATES[len(rs.BUILD_ACTIVE):]):
         for _ in range(600):
             status, build = self.api("GET", "/api/build?id=" + bid)
             if build["state"] in until:
@@ -374,7 +413,7 @@ class Live(OverHttp):
     # --- the talk -----------------------------------------------------------
 
     def test_state_lists_the_new_kinds(self):
-        self.assertEqual(self.api("GET", "/api/state")[1]["kinds"], ["ask", "build-course", "new-course", "plan-note"])
+        self.assertEqual(self.api("GET", "/api/state")[1]["kinds"], ["ask", "build-course", "check-facts", "new-course", "plan-note"])
 
     def test_session_refusals(self):
         self.assertEqual(self.api("POST", "/api/session", {"kind": "build-course", "context": {}})[0], 400)
@@ -771,11 +810,106 @@ class Notes(OverHttp):
         self.assertIn("--resume", runs[1]["argv"])
         self.assertIn("is taken", self.messages(runs[1])[0])
 
-    def test_a_note_that_is_not_maths(self):
-        self.post("note-not-maths")
+    def test_a_note_with_nothing_to_teach(self):
+        self.post("note-no-course")
         note = self.wait_note()
-        self.assertEqual((note["state"], note["reason"]), ("failed", "not-maths"))
+        self.assertEqual((note["state"], note["reason"]), ("failed", "not-maths"))  # the code senders know as final
+        self.assertEqual((note["message"], note["detail"]), ("Rabbit Hole could not find a subject to teach in this note.", "it is a shopping list."))
         self.assertEqual(len(self.runs()), 1)
+
+    def elsewhere(self, *parts):
+        return os.path.join(self.root, "content", "everything-else", "courses", "tiny-course", *parts)
+
+    def build_of(self, note):
+        draft = self.api("GET", "/api/drafts")[1]["drafts"][0]
+        return self.server.builds.load(draft["build"]["id"])
+
+    def test_any_subject_and_a_second_session_checks_the_facts(self):
+        self.post("facts")
+        note = self.wait_note()
+        self.assertEqual(note["state"], "done", note)
+        self.assertEqual(note["link"], "#computer-architecture/learn/tiny-course/two-numbers")
+        plan, build, check = self.runs()
+        self.assertIn("public/content/everything-else/map.json", self.messages(plan)[0])
+        self.assertIn("facts.json is required", self.messages(build)[0])
+        self.assertIn("The note is not a source", self.messages(build)[0])
+        # A session of its own, which sees neither the note nor the brief.
+        self.assertNotIn("--resume", check["argv"])
+        self.assertIn("You are the fact checker", check["argv"][check["argv"].index("--append-system-prompt") + 1])
+        self.assertNotIn("[app-note", self.messages(check)[0])
+        self.assertNotIn("[app-brief", self.messages(check)[0])
+        self.assertIn("1 facts checked against 1 pages", [line["text"] for line in self.build_of(note)["log"]])
+        for part in ("public", "dist"):
+            with open(os.path.join(self.root, part, "content", "everything-else", "courses", "index.json")) as fh:
+                self.assertTrue(json.load(fh)["courses"][0]["facts"])
+
+    def test_maths_has_no_fact_check(self):
+        self.post()
+        self.assertEqual(self.wait_note()["state"], "done")
+        self.assertEqual(len(self.runs()), 2)
+
+    def test_what_the_checker_finds_goes_back_to_the_builder(self):
+        self.post("facts-wrong")
+        note = self.wait_note()
+        self.assertEqual(note["state"], "done", note)
+        plan, build, check, repair, again = self.runs()
+        text = self.messages(repair)[0]
+        self.assertIn("found 2 problem(s) with this course's facts", text)
+        self.assertIn("fact 'a-sum' is not backed by its source: The page calls it the total.", text)
+        self.assertIn("two-numbers.json, add-them: Says a sum is the smallest thing", text)
+        self.assertIn("round 1 of 5", text)
+        self.assertIn("--resume", again["argv"])
+        self.assertIn("changed the course after your findings", self.messages(again)[0])
+
+    def test_a_fact_nobody_can_back_is_never_published(self):
+        self.post("facts-never")
+        note = self.wait_note()
+        self.assertEqual((note["state"], note["reason"]), ("failed", "error"))
+        self.assertIn("not backed by its source", note["detail"])
+        self.assertFalse(os.path.exists(self.elsewhere()))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "dist", "content", "everything-else", "courses", "tiny-course")))
+        self.assertEqual(len(self.runs()), 1 + 2 * (1 + rs.BUILD_REPAIRS + rs.FACT_REPAIRS))
+
+    def test_a_page_that_was_not_opened_backs_nothing(self):
+        self.post("facts-lazy")
+        self.assertEqual(self.wait_note()["state"], "done")
+        runs = self.runs()
+        self.assertEqual(len(runs), 4)
+        self.assertIn("you have not opened its page (https://en.wikipedia.org/wiki/Addition)", self.messages(runs[3])[0])
+
+    def test_no_verdict_no_course(self):
+        self.post("facts-silent")
+        note = self.wait_note()
+        self.assertEqual(note["state"], "failed")
+        self.assertIn("gave no complete verdict", note["detail"])
+        self.assertFalse(os.path.exists(self.elsewhere()))
+
+    def test_the_checker_writes_only_its_verdict(self):
+        self.post("facts-escape")
+        self.assertEqual(self.wait_note()["state"], "done")
+        self.assertEqual(self.answers(self.runs()[2]), ["deny"] * 4 + ["allow", "allow"])
+        with open(self.elsewhere("facts.json")) as fh:
+            self.assertEqual(json.load(fh)["facts"][0]["id"], "a-sum")
+
+    def test_stopping_the_fact_check(self):
+        self.post("facts-slow")
+        for _ in range(400):
+            job = self.server.build
+            if job and self.server.current["proc"] and self.server.builds.load(job["id"])["state"] == "checking":
+                break
+            time.sleep(0.05)
+        self.assertEqual(self.api("POST", "/api/build/stop", {"buildId": job["id"]}), (200, {"stopped": True}))
+        note = self.wait_note()
+        self.assertIn("was stopped before it was finished", note["message"])
+        self.assertFalse(os.path.exists(self.elsewhere()))
+
+    def test_a_course_on_facts_is_kept_out_of_git(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        self.post("facts")
+        self.assertEqual(self.wait_note()["state"], "done")
+        found = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "content"], cwd=self.root,
+                               capture_output=True, text=True, check=True).stdout
+        self.assertNotIn("tiny-course", found)
 
     def test_a_failed_build_says_so_and_can_be_retried(self):
         self.post("note-bad-build")

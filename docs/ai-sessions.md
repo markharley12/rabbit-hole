@@ -256,7 +256,7 @@ courses, and tells Mark when one is ready.
 
 The state is `{id, state, step, message, detail, reason, title, courseId, link, updated}`. `state` is `building`,
 `waiting` (planned, and automatic building is off), `done` or `failed`; `message` is one sentence fit for a
-notification, and `detail` is what went wrong, for a person debugging; `reason` on a failure is `not-maths` (final) or `error` (worth a retry); `link` is the
+notification, and `detail` is what went wrong, for a person debugging; `reason` on a failure is `not-maths` (final: nothing to teach in the note; the name is from when the app held only maths, and senders know it) or `error` (worth a retry); `link` is the
 hash of the first lesson once done.
 
 How it works (`notes_loop` in `server/rabbit_server.py`): notes are kept in `data/notes/`, and one worker
@@ -271,8 +271,26 @@ fails, Mark can keep talking. A plan or build cut off by a restart runs again, t
 - **Offline.** After any build the server rewrites the file list and version in `dist/sw.js`, so the
   phone downloads the new course in the background; it opens offline after "Update" or the next full restart.
 - **Chats wait.** Ask is refused while a course is planned or built, as with any build.
-- **Subjects.** A course goes in the folder of the map its node is on. The server plans and builds only on maps that
-  `schema/subjects.json` marks `make: true`, which is maths for now, so a note about anything else still fails with `not-maths`.
+- **Subjects.** A course goes in the folder of the map its node is on. The server plans and builds on every map that
+  `schema/subjects.json` marks `make: true`: both, since the fact check below exists.
+
+### The fact check
+
+A course with a `facts.json` (every subject but maths; course-authoring.md section 14) is not published on the
+builder's word. Once the validator passes, the build's state is `checking` and a second session, kind
+`check-facts` (`docs/agents/check-facts.md`, Opus), reads the course and opens its pages. It is not told of the
+note or the brief, and may write one file: `data/drafts/<id>/fact-check.json`, its verdict on every fact (backed,
+with the page's own words, or not, with why) and on every screen that states something the list leaves out.
+
+- **What the server insists on** (`judge_verdict`): every fact judged once; a backed one has a quote, from one of
+  its own sources, on a page the server saw the checker ask to open. An incomplete verdict goes back to the
+  checker, twice at most; without a complete one the build fails.
+- **What it finds goes back to the builder** like the validator's problems, then the validator and the same
+  checker run again. Such a build has 5 repair rounds, where maths has 3. If anything is still not backed after
+  the last, the course is set aside and never published.
+- **What it cannot promise.** The server does not see whether a page loaded or whether the quote is really on it,
+  and the checker is a model reading pages through a tool that summarises them. It catches most wrong facts,
+  not all.
 
 ## 12. Lesson feedback (28 Dec 2026)
 

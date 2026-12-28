@@ -23,9 +23,7 @@ marking, no Capacitor yet. What is where:
   `content/<id>/` folder; the app (`src/subjects.ts`), validator and server all read it. The second, `everything-else`
   (10 subjects, 55 areas, written by hand, so its `totals` must be kept right: the validator checks), has a switch under the
   top bar (`MapSwitch.tsx`). Node ids are unique across maps, because an address names a node and not its map. Courses,
-  search and review take both maps together. `make: false` means the server will not plan or build courses there
-  yet: that waits for the fact check. Plan: four pull requests (second map; boxes-and-arrows widget; facts and
-  sources with a CPU course; any subject from a note).
+  search and review take both maps together. `make` says whether the server plans and builds courses there: both, now.
 - **Course format.** `schema/` (course, lesson, widget catalogue). A lesson is screens; the
   main one is a `step` (define, why, prompt, answer, three hints, check-it-yourself, one
   `next`); also `choice` (quiz question, every option has a `say`) and `order` (puzzle, items listed in
@@ -102,6 +100,10 @@ marking, no Capacitor yet. What is where:
   (Jarvis first), plans it with nobody there (kind `plan-note`) and builds it: lessons of at most 5 screens that
   recap the chat, one course at a time, kept out of git through `.git/info/exclude`. The switch between automatic
   and "wait for Build this" is on the New course screen. Contract: docs/ai-sessions.md section 11.
+- **Any subject, and the fact check** (28 Dec 2026): notes and the New course chat may place a course on either map. Outside
+  maths, once the validator passes, a second session (kind `check-facts`, `docs/agents/check-facts.md`) opens every page in
+  `facts.json` and judges every fact; the server (`FactCheck`, `judge_verdict`) publishes only a course whose every fact is
+  backed. Tested against the fake Claude only: **not yet run against the real one**. docs/ai-sessions.md section 11.
 - **Review** (stage C): lessons mark steps `review: true` (11 in the first course; `--publish` lists
   them in the index as `review`), plus cheat-sheet formulas as recall cards. Pure ladder 1/3/7/16/35/90
   days, good/hard/again, local-calendar-day due rule, interleaved sessions of at most 10:

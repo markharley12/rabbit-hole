@@ -340,6 +340,7 @@ for five spare minutes in an evening. Everything above holds, except:
   from memory. In a later lesson it recalls the one result that lesson needs. Then he works.
 - **Every lesson stands alone** after a week away: repeat the numbers it uses, and end on something
   he worked out himself.
+- Outside maths the note is not a source: a recap may say what the chat covered, but a fact in it needs a page (section 14).
 - Recap only what the note says. Where the chat stopped, the course goes on: most of it is new.
 
 ## 14. Courses that rest on facts
@@ -376,7 +377,8 @@ copy is `content/everything-else/courses/how-a-cpu-runs-a-program/`.
   typed words: spelling and synonyms would mark right answers wrong. As in section 13, start with a recap.
 - `sources` in `course.json` is still needed; one line that names the main source and points to `facts.json` is enough.
 - The validator checks the list against the lessons, the dates, and that no source is a chat or a private address.
-  It cannot tell whether a page really says what the claim says: that takes a second reader.
+  It cannot tell whether a page really says what the claim says. For a course the app builds, a second session does
+  that before it is published (ai-sessions.md section 11); one written by hand needs a second reader too.
 
 ## 15. Parts that arrive with later stages
 

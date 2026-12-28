@@ -35,7 +35,15 @@ For a note (plan-note, then build-course), one mode that plays both parts:
   note-bad-brief  a taken courseId first, fixed when the app says so
   note-bad-build  the brief, then a build that never passes
   note-long       the brief, then a first lesson of 6 screens, cut on repair
-  note-not-maths  writes nothing and says NOT MATHS
+  note-no-course  writes nothing and says NOT A COURSE
+  facts           a brief on the everything-else map, a course with facts.json,
+                  then (check-facts) a verdict that backs every fact
+  facts-wrong     the same, but the first verdict finds two problems
+  facts-never     every verdict finds a problem
+  facts-lazy      the first verdict backs a page it never opened
+  facts-silent    the checker never writes a verdict
+  facts-escape    the checker asks to change the course, then backs every fact
+  facts-slow      the checker hangs (for stop)
 
 An allowed Write or Edit is carried out by this script, as the real tool would.
 FAKE_CLAUDE_LOG, if set, is a file this appends one JSON line to per run:
@@ -161,8 +169,40 @@ def write(path, content, tool="Write"):
 TEXT = user["message"]["content"] if isinstance(user["message"]["content"], str) else ""
 
 LONG = MODE == "note-long"
-if MODE == "note-not-maths":
-    finish("NOT MATHS: it is about sourdough.")
+if MODE == "note-no-course":
+    finish("NOT A COURSE: it is a shopping list.")
+
+FACTS = {"format": 1,
+         "sources": [{"id": "addition", "title": "Addition", "by": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Addition#Notation",
+                      "checked": "2026-12-28"}],
+         "facts": [{"id": "a-sum", "claim": "Adding two numbers gives their sum.", "sources": ["addition"],
+                    "used": [{"lesson": "two-numbers", "screens": ["add-them"]}]}]}
+PLAY = MODE if MODE.startswith("facts") else None
+if PLAY and "[app-note" not in TEXT and "[app-validator" not in TEXT:  # check-facts
+    everything = "\n".join((m.get("message") or {}).get("content", "") for m in seen if m.get("type") == "user")
+    path = re.search(r"(\S+/fact-check\.json)", everything).group(1)
+    again = "--resume" in sys.argv
+    if PLAY == "facts-slow":
+        delta("Opening pages")
+        save_log()
+        time.sleep(120)
+        sys.exit(0)
+    answers = []
+    if PLAY == "facts-escape":
+        folder = re.search(r"The course's folder: (\S+?)/$", everything, re.M).group(1)
+        answers = [write(folder + "/two-numbers.json", "{}"), write(folder + "/facts.json", "{}"),
+                   write(os.path.dirname(path) + "/brief.md", "x"), write("data/settings.json", "{}")]
+    if PLAY != "facts-lazy" or again:
+        ask("o1", "WebFetch", {"url": "https://en.wikipedia.org/wiki/Addition/", "prompt": "What is a sum?"})
+    bad = PLAY == "facts-never" or PLAY == "facts-wrong" and not again
+    fact = {"id": "a-sum", "backed": False, "problem": "The page calls it the total."} if bad else \
+        {"id": "a-sum", "backed": True, "url": "https://en.wikipedia.org/wiki/Addition", "quote": "The result is their sum."}
+    screens = [{"lesson": "two-numbers", "screen": "add-them", "problem": "Says a sum is the smallest thing; nothing backs it."}] if bad else []
+    if PLAY != "facts-silent":
+        write(path, json.dumps({"format": 1, "facts": [fact], "screens": screens}))
+    finish("Checked. answers " + " ".join(answers))
+if PLAY:
+    MODE = "brief" if "[app-brief" not in TEXT and "[app-validator" not in TEXT else "build"
 if MODE.startswith("note"):
     if "[app-note" in TEXT and "[app-brief" not in TEXT or "[app-update" in TEXT:
         MODE = "brief-taken" if MODE == "note-bad-brief" and "[app-update" not in TEXT else "brief"
@@ -211,7 +251,7 @@ if MODE.startswith("brief"):
         answers.append(ask("f5", "Bash", {"command": "ls"}))
         finish("answers " + " ".join(answers))
     course = os.environ.get("FAKE_BRIEF_COURSE", "tiny-course")
-    node = "15Axx"
+    node = "computer-architecture" if PLAY else "15Axx"
     if MODE == "brief-taken":
         course, node = "existing-course", "99Zzz"
     read_answer = ask("r1", "Read", {"file_path": path}) if path else "none"
@@ -233,6 +273,8 @@ def course_files(course_id, node, wrong):
                                  for i in range(6 - len(lesson["blocks"]))]
             text = json.dumps(lesson)
         files[name] = text
+    if PLAY:
+        files["facts.json"] = json.dumps(FACTS)
     return files
 
 

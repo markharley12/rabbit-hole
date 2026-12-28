@@ -2,7 +2,7 @@
 // right one, and courses, search and review that take both together.
 
 import { readFileSync } from 'node:fs'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App.tsx'
 import { forgetCachedProgress } from './lesson/progress-store.ts'
@@ -120,6 +120,9 @@ describe('two maps', () => {
   })
 
   it('offers to make a course only where the server may put one', async () => {
+    expect(SUBJECTS.map((s) => [s.id, s.make])).toEqual([['maths', true], ['everything-else', true]])
+    onTestFinished(() => void (SUBJECTS[1].make = true))
+    SUBJECTS[1].make = false
     serve([], ['new-course'])
     window.location.hash = 'semiconductor-manufacturing'
     render(<App />)
@@ -129,6 +132,9 @@ describe('two maps', () => {
     await goTo('15Bxx')
     if (screen.queryByRole('button', { name: 'Show more' })) fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
     expect(await screen.findByRole('button', { name: 'Make a course here' })).toBeTruthy()
-    expect(SUBJECTS.filter((s) => s.make).map((s) => s.id)).toEqual(['maths'])
+    SUBJECTS[1].make = true
+    await goTo('semiconductor-manufacturing')
+    if (screen.queryByRole('button', { name: 'Show more' })) fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(await screen.findByRole('button', { name: 'Make a course here' })).toBeTruthy()
   })
 })
