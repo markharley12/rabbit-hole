@@ -1,0 +1,276 @@
+{
+  "format": 1,
+  "id": "caches",
+  "title": "Caches: keep it close",
+  "summary": "Memory is far slower than the CPU, so copies of what is in use are kept nearby.",
+  "data": {
+    "mem": 100,
+    "ghz": 4,
+    "hit": 5,
+    "items": 12,
+    "per": 4,
+    "often": "1/4",
+    "rare": "1/20"
+  },
+  "blocks": [
+    {
+      "type": "step",
+      "id": "the-long-wait",
+      "title": "The long wait",
+      "define": [
+        {
+          "term": "latency",
+          "meaning": "How long a device takes to answer once it has been asked for data."
+        }
+      ],
+      "why": "A recap: at 4 GHz a clock cycle lasts a quarter of a nanosecond, and a full pipeline can finish an instruction every cycle. Memory cannot keep up.",
+      "prompt": "Getting data from main memory took about 100 ns on a typical workstation in 2020. How many clock cycles is that at 4 GHz?",
+      "answer": {
+        "fields": [
+          {
+            "name": "c",
+            "label": "cycles =",
+            "key": "400"
+          }
+        ],
+        "verify": "mem*ghz",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "c": "25"
+            },
+            "say": "That divides. Each nanosecond holds 4 ticks, so there are more ticks than nanoseconds."
+          }
+        ]
+      },
+      "hints": [
+        "4 GHz means 4 ticks every nanosecond.",
+        "How many ticks go by in all of those nanoseconds?",
+        "In 10 ns there are 40 ticks."
+      ],
+      "check": {
+        "say": "Go back: your number of cycles of a quarter of a nanosecond each."
+      },
+      "solution": "In that time the CPU could have finished about 400 instructions.",
+      "next": "Put something in between"
+    },
+    {
+      "type": "text",
+      "id": "the-cache",
+      "title": "A small, fast copy",
+      "body": "A **cache** is a small, fast memory inside the CPU. It keeps copies of data from main memory.\n\nIf the data is there, that is a **hit**. If not, it is a **miss**: the CPU has to wait for main memory, and a copy is then kept for next time.",
+      "widget": {
+        "name": "box-diagram",
+        "caption": "Go through a miss, then a hit. Times are for a typical workstation in 2020.",
+        "params": {
+          "parts": [
+            {
+              "id": "registers",
+              "name": "Registers",
+              "col": 1,
+              "row": 1,
+              "say": "4 to 8 bytes each. They answer in less than 1 ns."
+            },
+            {
+              "id": "cache",
+              "name": "Cache",
+              "col": 2,
+              "row": 1,
+              "say": "1 to 32 megabytes in all. It answers in about 5 ns."
+            },
+            {
+              "id": "memory",
+              "name": "Main memory",
+              "col": 3,
+              "row": 1,
+              "say": "4 to 64 gigabytes. It answers in about 100 ns."
+            }
+          ],
+          "arrows": [
+            {
+              "from": "registers",
+              "to": "cache"
+            },
+            {
+              "from": "cache",
+              "to": "memory"
+            },
+            {
+              "from": "memory",
+              "to": "cache"
+            },
+            {
+              "from": "cache",
+              "to": "registers"
+            }
+          ],
+          "steps": [
+            {
+              "part": "registers",
+              "say": "An instruction needs a number from memory, to put in a register."
+            },
+            {
+              "part": "cache",
+              "say": "The cache is asked first. The number is not there: a miss."
+            },
+            {
+              "part": "memory",
+              "say": "Main memory finds it. This is the long wait."
+            },
+            {
+              "part": "cache",
+              "say": "A copy goes into the cache, along with its neighbours."
+            },
+            {
+              "part": "registers",
+              "say": "The number arrives in the register."
+            },
+            {
+              "part": "cache",
+              "say": "A little later the same number is needed again. Now it is a hit."
+            },
+            {
+              "part": "registers",
+              "say": "This time main memory was not needed."
+            }
+          ]
+        }
+      },
+      "next": "Why does this work?"
+    },
+    {
+      "type": "choice",
+      "id": "which-locality",
+      "title": "Why it works",
+      "why": "A small cache helps only because programs are predictable, in two ways: they reuse the same data soon (**temporal locality**), and they use data that sits close together (**spatial locality**).",
+      "prompt": "On a miss, the cache copies not only the number asked for but the whole block of neighbours around it. Which habit of programs makes that worth doing?",
+      "options": [
+        {
+          "id": "spatial",
+          "text": "Using data that sits close together",
+          "correct": true,
+          "say": "Right: spatial locality. The neighbours will probably be wanted next."
+        },
+        {
+          "id": "temporal",
+          "text": "Using the same data again soon",
+          "correct": false,
+          "say": "That is temporal locality. It is why the number itself is kept, but it says nothing about its neighbours."
+        },
+        {
+          "id": "few",
+          "text": "Using very little data",
+          "correct": false,
+          "say": "A program that uses little data fits in the cache easily, but that gives no reason to fetch neighbours."
+        }
+      ],
+      "hint": "Think of adding up a list of numbers stored one after another.",
+      "next": "Count the misses"
+    },
+    {
+      "type": "step",
+      "id": "count-the-misses",
+      "title": "Reading a list",
+      "review": true,
+      "why": "This is what copying whole blocks is worth.",
+      "prompt": "A program reads 12 numbers stored one after another. The cache starts empty, and each miss copies a block of 4 numbers. The first number is at the start of a block. How many of the 12 reads miss, and how many hit?",
+      "answer": {
+        "fields": [
+          {
+            "name": "m",
+            "label": "misses =",
+            "key": "3"
+          },
+          {
+            "name": "h",
+            "label": "hits =",
+            "key": "9"
+          }
+        ],
+        "verify": "vec(items/per, items - items/per)",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "m": "12"
+            },
+            "say": "That would be with no blocks: each miss brings only its own number. Here it brings 4."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "m": "1"
+            },
+            "say": "After the first block is used up, the next number is not in the cache yet."
+          }
+        ]
+      },
+      "hints": [
+        "The first read misses. What is in the cache after that?",
+        "The next three reads find their numbers already there. Then what?",
+        "Reads 1 and 5 miss."
+      ],
+      "check": {
+        "say": "Misses and hits should add up to 12."
+      },
+      "solution": "One miss in four, and the program did nothing special to earn it.",
+      "next": "What does it save?"
+    },
+    {
+      "type": "step",
+      "id": "average-time",
+      "title": "The average wait",
+      "review": true,
+      "define": [
+        {
+          "term": "miss rate",
+          "meaning": "The fraction of reads that are not found in the cache."
+        }
+      ],
+      "why": "The aim of a cache is an average close to its own speed, with main memory's size behind it.",
+      "prompt": "The cache takes 5 ns, and every read tries it first. A miss costs another 100 ns. What is the average time per read if 1 read in 4 misses? And if 1 in 20 misses?",
+      "answer": {
+        "fields": [
+          {
+            "name": "a",
+            "label": "1 in 4 miss, in ns =",
+            "key": "30"
+          },
+          {
+            "name": "b",
+            "label": "1 in 20 miss, in ns =",
+            "key": "10"
+          }
+        ],
+        "verify": "vec(hit + often*mem, hit + rare*mem)",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "a": "25"
+            },
+            "say": "That leaves out the 5 ns that every read spends in the cache."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "b": "5"
+            },
+            "say": "That leaves out the 5 ns that every read spends in the cache."
+          }
+        ]
+      },
+      "hints": [
+        "Every read pays for the cache. Only some of them pay the extra.",
+        "Average time = hit time + miss rate × extra time for a miss.",
+        "For the first: $5 + \\frac14 \\cdot 100$."
+      ],
+      "check": {
+        "say": "For 1 in 20: twenty reads cost $20 \\cdot 5$ ns, plus one trip of 100 ns. Divide by 20."
+      },
+      "solution": "At 1 miss in 20 the average is ten times faster than main memory's 100 ns. Fewer misses matter more than a slightly faster cache.",
+      "next": "Finish the lesson"
+    }
+  ]
+}

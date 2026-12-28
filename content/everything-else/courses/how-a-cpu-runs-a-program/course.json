@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "id": "how-a-cpu-runs-a-program",
+  "nodeId": "computer-architecture",
+  "title": "How a CPU runs a program",
+  "summary": "How a processor (CPU) works, in five short lessons: fetch, decode, execute and write back; pipelining; branch prediction; caches; and what more cores can and cannot do (Amdahl's law).",
+  "written": "Written by Claude Code (Opus 5.6) on 28 Dec 2026 from the published pages listed in facts.json. Every sum is re-derived with sympy by tools/validate_courses.py.",
+  "sources": [
+    {
+      "name": "Dive into Systems (Matthews, Newhall and Webb), chapters 5, 11 and 14",
+      "url": "https://diveintosystems.org/",
+      "note": "Most of the course. facts.json lists every fact with its page, and the other sources."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "one-instruction-at-a-time",
+      "title": "One instruction at a time",
+      "summary": "The loop a CPU repeats: fetch, decode, execute, write back."
+    },
+    {
+      "id": "pipelining",
+      "title": "Pipelining: an assembly line",
+      "summary": "Start the next instruction before the last one has finished."
+    },
+    {
+      "id": "guessing-at-a-branch",
+      "title": "Guessing at a branch",
+      "summary": "A full pipeline must fetch before it knows where the program goes, so it guesses."
+    },
+    {
+      "id": "caches",
+      "title": "Caches: keep it close",
+      "summary": "Memory is far slower than the CPU, so copies of what is in use are kept nearby."
+    },
+    {
+      "id": "more-cores",
+      "title": "More cores, and their limit",
+      "summary": "Why CPUs grew more cores, and why ten cores are rarely ten times faster."
+    }
+  ]
+}

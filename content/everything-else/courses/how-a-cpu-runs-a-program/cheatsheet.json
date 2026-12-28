@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "sections": [
+    {
+      "title": "One instruction after another",
+      "items": [
+        {
+          "id": "pipelined-cycles",
+          "name": "Cycles in a pipeline",
+          "formula": "$\\text{cycles} = \\text{stages} + n - 1$",
+          "when": "For $n$ instructions when none has to wait. Without a pipeline it is stages times $n$.",
+          "cue": "How many cycles $n$ instructions take with one-cycle stages, when none has to wait.",
+          "lesson": "pipelining"
+        },
+        {
+          "id": "cpi-with-branches",
+          "name": "CPI with wrong guesses",
+          "formula": "$\\text{CPI} = 1 + \\text{branches} \\cdot \\text{wrong} \\cdot \\text{cycles lost}$",
+          "when": "To price wrong branch guesses: both fractions first, then the cost of each.",
+          "cue": "Cycles per instruction in a full pipeline that sometimes guesses a branch wrong.",
+          "lesson": "guessing-at-a-branch"
+        }
+      ]
+    },
+    {
+      "title": "Memory and cores",
+      "items": [
+        {
+          "id": "average-read",
+          "name": "Average time per read",
+          "formula": "$\\text{hit time} + \\text{miss rate} \\cdot \\text{miss penalty}$",
+          "when": "To see what a cache is worth. The miss penalty is the extra time a miss costs.",
+          "cue": "With a cache: from the time of a hit, and how often and how badly it misses.",
+          "lesson": "caches"
+        },
+        {
+          "id": "amdahl",
+          "name": "Amdahl's law",
+          "formula": "$\\text{speedup} < \\frac{1}{f}$",
+          "when": "When a fraction $f$ of the work cannot be split, whatever the number of cores.",
+          "cue": "The most that extra cores can give, when a fraction $f$ of the work cannot be split.",
+          "lesson": "more-cores"
+        }
+      ]
+    }
+  ]
+}

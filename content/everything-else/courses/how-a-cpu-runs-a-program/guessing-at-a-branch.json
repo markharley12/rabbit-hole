@@ -1,0 +1,219 @@
+{
+  "format": 1,
+  "id": "guessing-at-a-branch",
+  "title": "Guessing at a branch",
+  "summary": "A full pipeline must fetch before it knows where the program goes, so it guesses.",
+  "data": {
+    "base": 1,
+    "branches": "1/5",
+    "taken": "3/4",
+    "lost": 2,
+    "wrong": "1/20",
+    "deep": 10
+  },
+  "blocks": [
+    {
+      "type": "choice",
+      "id": "the-problem",
+      "title": "The trouble with if",
+      "why": "A recap: a full pipeline fetches a new instruction every cycle and finishes one every cycle. A **branch** is an instruction that may jump, such as an `if` or the end of a loop.",
+      "prompt": "The CPU has just fetched the branch “jump to address 800 if x is 0”, and the next cycle is starting. What does it not know yet?",
+      "options": [
+        {
+          "id": "next",
+          "text": "Which instruction to fetch next",
+          "correct": true,
+          "say": "Right. The branch has not been executed, so it could be the next one in the list or the one at 800."
+        },
+        {
+          "id": "kind",
+          "text": "What address the branch came from",
+          "correct": false,
+          "say": "The program counter held that address when the branch was fetched."
+        },
+        {
+          "id": "length",
+          "text": "How long a clock cycle is",
+          "correct": false,
+          "say": "The clock keeps its beat whatever the instructions are."
+        }
+      ],
+      "hint": "x has not been looked at yet.",
+      "solution": "The CPU could wait. Instead it guesses, and carries on fetching. That is **branch prediction**.",
+      "next": "When the guess is wrong"
+    },
+    {
+      "type": "order",
+      "id": "a-wrong-guess",
+      "title": "A wrong guess",
+      "why": "Guessing is safe only because a wrong guess can be undone.",
+      "prompt": "A branch comes along and the CPU guesses wrong. Put what happens in order.",
+      "items": [
+        {
+          "id": "guess",
+          "text": "The CPU guesses which way the branch will go."
+        },
+        {
+          "id": "fetch",
+          "text": "It fetches instructions from the side it guessed."
+        },
+        {
+          "id": "found",
+          "text": "The branch is executed, and shows that those instructions are the wrong ones."
+        },
+        {
+          "id": "flush",
+          "text": "The wrong instructions are thrown out of the pipeline, before any has stored a result."
+        },
+        {
+          "id": "restart",
+          "text": "With those gone, fetching starts again on the right side."
+        }
+      ],
+      "say": {
+        "found": "Which instructions are wrong? They must be in the pipeline first.",
+        "flush": "Why would the CPU throw them out? Something has to show that they are wrong."
+      },
+      "hint": "The CPU acts on its guess before it finds out.",
+      "solution": "Throwing them out is called **flushing** the pipeline. The cycles spent on them are lost.",
+      "next": "What does it cost?"
+    },
+    {
+      "type": "step",
+      "id": "never-jump",
+      "title": "Always guess “no jump”",
+      "review": true,
+      "define": [
+        {
+          "term": "CPI",
+          "meaning": "Cycles per instruction, on average. In a full pipeline that never waits it is 1."
+        }
+      ],
+      "why": "The simplest guess is that no branch ever jumps. University of Pennsylvania lecture slides use these numbers to price it.",
+      "prompt": "In a program, 20% of the instructions are branches, and 75% of those branches jump. The CPU always guesses “no jump”, and each wrong guess loses 2 cycles. Without wrong guesses the CPI would be 1. What is it?",
+      "answer": {
+        "fields": [
+          {
+            "name": "cpi",
+            "label": "CPI =",
+            "key": "1.3"
+          }
+        ],
+        "verify": "base + branches*taken*lost",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "cpi": "1.4"
+            },
+            "say": "That charges every branch. Only the 75% that jump were guessed wrong."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "cpi": "1.15"
+            },
+            "say": "Each wrong guess loses 2 cycles, not 1."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "cpi": "0.3"
+            },
+            "say": "That is the loss alone. The instruction still takes its 1 cycle."
+          }
+        ]
+      },
+      "hints": [
+        "Find the cycles lost per instruction on average, then add them to 1.",
+        "A wrong guess happens when an instruction is a branch and that branch jumps. What fraction is that?",
+        "The lost cycles are $0.2 \\cdot 0.75 \\cdot 2$."
+      ],
+      "check": {
+        "say": "Take 100 instructions: 20 branches, 15 wrong guesses, 30 cycles lost."
+      },
+      "solution": "30% more cycles, from guesses that were too simple.",
+      "next": "Guess better"
+    },
+    {
+      "type": "step",
+      "id": "a-good-guess",
+      "title": "Learn from the past",
+      "why": "A **branch predictor** guesses from what branches did before. A loop that has jumped back 50 times will probably jump back again.",
+      "prompt": "The same program: 20% branches, and 2 cycles lost for each wrong guess. The predictor is right 95% of the time. What is the CPI now?",
+      "answer": {
+        "fields": [
+          {
+            "name": "cpi",
+            "label": "CPI =",
+            "key": "1.02"
+          }
+        ],
+        "verify": "base + branches*wrong*lost",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "cpi": "1.38"
+            },
+            "say": "That uses the 95% that were right. Only wrong guesses lose cycles."
+          }
+        ]
+      },
+      "hints": [
+        "It is the same sum as before, with a new fraction of wrong guesses.",
+        "If 95% are right, what fraction of the branches lose cycles?",
+        "The lost cycles are $0.2 \\cdot 0.05 \\cdot 2$."
+      ],
+      "check": {
+        "say": "Take 100 instructions: 20 branches, 1 wrong guess, 2 cycles lost."
+      },
+      "solution": "Almost back to 1.",
+      "next": "A longer pipeline"
+    },
+    {
+      "type": "step",
+      "id": "a-deeper-pipeline",
+      "title": "When a wrong guess costs more",
+      "review": true,
+      "why": "Pipelines can have far more stages. A branch is then settled later, so more work is thrown away.",
+      "prompt": "In a program, 20% of the instructions are branches, and the predictor is right 95% of the time. In this longer pipeline a wrong guess loses 10 cycles. Without wrong guesses the CPI would be 1. What is it?",
+      "answer": {
+        "fields": [
+          {
+            "name": "cpi",
+            "label": "CPI =",
+            "key": "1.1"
+          }
+        ],
+        "verify": "base + branches*wrong*deep",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "cpi": "1.02"
+            },
+            "say": "That is with 2 cycles lost. Here it is 10."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "cpi": "1.5"
+            },
+            "say": "That makes 5% of all instructions wrong guesses. Only 20% are branches, and 5% of those are guessed wrong."
+          }
+        ]
+      },
+      "hints": [
+        "First, how many instructions in 100 are wrongly guessed branches?",
+        "Then multiply by what each one costs.",
+        "The lost cycles are $0.2 \\cdot 0.05 \\cdot 10$."
+      ],
+      "check": {
+        "say": "Take 100 instructions: 1 wrong guess, 10 cycles lost."
+      },
+      "solution": "10% slower, from one wrong guess in 100 instructions. The Penn slides, from 2010, call 10 cycles or more typical.",
+      "next": "Finish the lesson"
+    }
+  ]
+}

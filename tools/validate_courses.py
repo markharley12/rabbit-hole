@@ -16,6 +16,12 @@ What is checked, for every content/<field>/courses/<course-id>/:
 - choice screens: exactly one right option (at least one when `multiple`), at least one wrong,
   distinct texts; order screens: `fixed` and `say` name real lines, three or more can move, distinct
   texts; a lesson has at least one step and at most half its screens are choice or order;
+- an optional facts.json against schema/facts.schema.json: ids unique, every source used and open to
+  anyone on the web (a chat is not a source), dates real and not in the future, every screen named
+  by a fact, and wording about now ("the newest") backed by a fact with a date (`asOf`). In a subject
+  with `facts: true` in schema/subjects.json it is required, and the lesson rules are others: at most
+  5 screens, any number of quiz screens, no typed step needed, but the last screen is something to
+  work out;
 - the course hangs on a node that exists in public/content/<field>/map.json (any number of
   courses may share a node), its folder is named after the course's id, and ids are unique; every listed lesson has a file and every file is listed;
 - every widget is in schema/widgets.json and its params match the schema there (and a box-diagram
@@ -52,6 +58,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import sympy as sp
 from jsonschema import Draft202012Validator
@@ -434,12 +441,14 @@ def validators(schema_dir: Path):
     course = json.loads((schema_dir / "course.schema.json").read_text())
     lesson = json.loads((schema_dir / "lesson.schema.json").read_text())
     cheatsheet = json.loads((schema_dir / "cheatsheet.schema.json").read_text())
-    registry = Registry().with_resources([(s["$id"], Resource.from_contents(s)) for s in (course, lesson, cheatsheet)])
+    facts = json.loads((schema_dir / "facts.schema.json").read_text())
+    registry = Registry().with_resources([(s["$id"], Resource.from_contents(s)) for s in (course, lesson, cheatsheet, facts)])
     widgets = json.loads((schema_dir / "widgets.json").read_text())["widgets"]
     return (
         Draft202012Validator(course, registry=registry),
         Draft202012Validator(lesson, registry=registry),
         Draft202012Validator(cheatsheet, registry=registry),
+        Draft202012Validator(facts, registry=registry),
         {name: Draft202012Validator(spec["params"]) for name, spec in widgets.items()},
     )
 
@@ -688,9 +697,19 @@ def check_order(block: dict, where: str, report: Report):
 QUIZ_TYPES = ("choice", "order")
 
 
-def check_lesson_shape(lesson: dict, where: str, report: Report):
-    """A lesson still teaches through steps: quizzes support the worked problems, never replace them."""
+FACT_LESSON_SCREENS = 5
+
+
+def check_lesson_shape(lesson: dict, where: str, report: Report, by_facts: bool = False):
+    """A maths lesson still teaches through steps: quizzes support the worked problems, never replace
+    them. A lesson in a subject that rests on facts is short, and ends on something to work out."""
     blocks = lesson["blocks"]
+    if by_facts:
+        if len(blocks) > FACT_LESSON_SCREENS:
+            report.add(where, f"{len(blocks)} screens; a lesson in this subject has at most {FACT_LESSON_SCREENS}")
+        if blocks[-1]["type"] == "text":
+            report.add(where, "the last screen must be something to work out, not a text screen")
+        return
     if not any(b["type"] == "step" for b in blocks):
         report.add(where, "a lesson needs at least one step")
     quizzes = sum(1 for b in blocks if b["type"] in QUIZ_TYPES)
@@ -698,7 +717,7 @@ def check_lesson_shape(lesson: dict, where: str, report: Report):
         report.add(where, f"at most half the screens may be choice or order ({quizzes} of {len(blocks)})")
 
 
-def check_lesson(lesson: dict, where: str, lesson_ids: set[str], node_ids: set[str], widget_validators: dict, report: Report):
+def check_lesson(lesson: dict, where: str, lesson_ids: set[str], node_ids: set[str], widget_validators: dict, report: Report, by_facts: bool = False):
     try:
         data = {name: to_sympy(value) for name, value in lesson.get("data", {}).items()}
     except ExprError as error:
@@ -726,7 +745,7 @@ def check_lesson(lesson: dict, where: str, lesson_ids: set[str], node_ids: set[s
             check_choice(block, at, report)
         elif block["type"] == "order":
             check_order(block, at, report)
-    check_lesson_shape(lesson, where, report)
+    check_lesson_shape(lesson, where, report, by_facts)
     if "sideQuest" in lesson:
         check_markdown(lesson["sideQuest"]["body"], f"{where} sideQuest", lesson_ids, node_ids, report)
 
@@ -745,6 +764,95 @@ def check_cheatsheet(sheet: dict, where: str, lesson_ids: set[str], node_ids: se
             for key in ("formula", "when", "cue"):
                 if key in item:
                     check_markdown(item[key], f"{at} {key}", lesson_ids, node_ids, report)
+
+
+# Wording that is only true for a while: the screen, or the claim, that uses it needs a dated fact.
+TIMELY = re.compile(r"\b(newest|latest|currently|today'?s?|nowadays|recent(?:ly)?|at the moment|right now|so far|this year|state[- ]of[- ]the[- ]art)\b", re.I)
+# A chat is not a source, and a page only one person can open is no use to a reader (or to a checker).
+NOT_SOURCES = ("claude.ai", "chatgpt.com", "chat.openai.com", "gemini.google.com", "copilot.microsoft.com", "ts.net", "local", "internal")
+
+
+def public_page(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").rstrip(".")
+    if ":" in host or "." not in host or re.fullmatch(r"[\d.]+", host):
+        return False
+    return not any(host == name or host.endswith("." + name) for name in NOT_SOURCES)
+
+
+def texts_of(value) -> list[str]:
+    """Every string a screen holds, the words inside a widget included; ids and names of things left out."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, list):
+        return [text for item in value for text in texts_of(item)]
+    if isinstance(value, dict):
+        return [text for key, item in value.items() if key not in ("id", "type") for text in texts_of(item)]
+    return []
+
+
+def check_date(text: str, at: str, name: str, today: datetime.date, report: Report):
+    """`text` is YYYY, YYYY-MM or YYYY-MM-DD: a real date, not in the future."""
+    try:
+        start = datetime.date.fromisoformat(text + "-01-01"[len(text) - 4:])
+    except ValueError:
+        report.add(at, f"{name} {text!r} is not a real date")
+        return
+    if start > today:
+        report.add(at, f"{name} {text} is in the future")
+
+
+def check_facts(document: dict, where: str, lessons: dict[str, dict], report: Report, today: datetime.date | None = None):
+    """What the schema cannot say about facts.json. Whether a page really backs its fact is for a
+    reader; this makes sure that nothing in the course is without a fact, and no fact without a page."""
+    today = today or datetime.date.today()
+    sources: set[str] = set()
+    for source in document["sources"]:
+        at = f"{where} source {source['id']!r}"
+        if source["id"] in sources:
+            report.add(at, "source id repeats")
+        sources.add(source["id"])
+        if not public_page(source["url"]):
+            report.add(at, f"{source['url']} is not a published page (a chat or a private address is not a source)")
+        check_date(source["checked"], at, "checked", today, report)
+    ids: set[str] = set()
+    cited: set[str] = set()
+    backed: set[tuple[str, str]] = set()
+    dated: set[tuple[str, str]] = set()
+    for fact in document["facts"]:
+        at = f"{where} fact {fact['id']!r}"
+        if fact["id"] in ids:
+            report.add(at, "fact id repeats")
+        ids.add(fact["id"])
+        for source in fact["sources"]:
+            if source not in sources:
+                report.add(at, f"names the source {source!r}, which is not listed")
+            cited.add(source)
+        if "asOf" in fact:
+            check_date(fact["asOf"], at, "asOf", today, report)
+        elif word := TIMELY.search(fact["claim"]):
+            report.add(at, f"says {word.group()!r}, so it goes out of date: give it asOf")
+        for use in fact["used"]:
+            screens = {b["id"] for b in lessons.get(use["lesson"], {"blocks": []})["blocks"]}
+            if use["lesson"] not in lessons:
+                report.add(at, f"used names {use['lesson']!r}, which is not a lesson of this course")
+                continue
+            for screen in use["screens"]:
+                if screen not in screens:
+                    report.add(at, f"used names the screen {screen!r}, which {use['lesson']!r} does not have")
+                backed.add((use["lesson"], screen))
+                if "asOf" in fact:
+                    dated.add((use["lesson"], screen))
+    for source in sorted(sources - cited):
+        report.add(f"{where} source {source!r}", "no fact uses it")
+    for lesson_id, lesson in lessons.items():
+        for block in lesson["blocks"]:
+            here = (lesson_id, block["id"])
+            at = f"{where}: {lesson_id}.json, screen {block['id']!r}"
+            if here not in backed:
+                report.add(at, "rests on no listed fact")
+            word = next((m for m in map(TIMELY.search, texts_of(block)) if m), None)
+            if word and here not in dated:
+                report.add(at, f"says {word.group()!r}, but no fact with a date (asOf) backs it")
 
 
 def check_tunnels(courses: list[tuple[str, dict]], report: Report):
@@ -806,6 +914,11 @@ def load_subjects(schema_dir: Path) -> list[str]:
     return [s["id"] for s in json.loads((schema_dir / "subjects.json").read_text(encoding="utf-8"))["subjects"]]
 
 
+def fact_subjects(schema_dir: Path) -> set[str]:
+    """The subjects whose courses must list their facts and sources."""
+    return {s["id"] for s in json.loads((schema_dir / "subjects.json").read_text(encoding="utf-8"))["subjects"] if s.get("facts")}
+
+
 def check_maps(public: Path, subjects: list[str], report: Report):
     """Every subject has its map, and no node id is on two maps: an address names only a node."""
     owner: dict[str, str] = {}
@@ -837,10 +950,11 @@ def check_maps(public: Path, subjects: list[str], report: Report):
 def validate(content: Path, public: Path, schema_dir: Path, report: Report | None = None) -> tuple[Report, dict[str, list[tuple[Path, dict]]]]:
     """Check every course; return the report and, per field, the courses found."""
     report = report or Report()
-    course_validator, lesson_validator, cheatsheet_validator, widget_validators = validators(schema_dir)
+    course_validator, lesson_validator, cheatsheet_validator, facts_validator, widget_validators = validators(schema_dir)
     found: dict[str, list[tuple[Path, dict]]] = {}
     course_ids: set[str] = set()
     subjects = load_subjects(schema_dir)
+    needs_facts = fact_subjects(schema_dir)
     for courses_dir in sorted(content.glob("*/courses")):
         field = courses_dir.parent.name
         if field not in subjects:
@@ -867,8 +981,11 @@ def validate(content: Path, public: Path, schema_dir: Path, report: Report | Non
             lesson_ids = [entry["id"] for entry in course["lessons"]]
             if len(set(lesson_ids)) != len(lesson_ids):
                 report.add(f"{where}/course.json", "a lesson id repeats")
-            # cheatsheet.json is the one optional file that is not a lesson.
-            files = {p.stem for p in course_dir.glob("*.json")} - {"course", "cheatsheet"}
+            # The files that are not lessons.
+            files = {p.stem for p in course_dir.glob("*.json")} - {"course", "cheatsheet", "facts"}
+            for name in sorted({"course", "cheatsheet", "facts"} & set(lesson_ids)):
+                report.add(f"{where}/course.json", f"a lesson cannot be called {name!r}: {name}.json is another file")
+            lessons: dict[str, dict] = {}
             for extra in sorted(files - set(lesson_ids)):
                 report.add(f"{where}/{extra}.json", "is not listed in course.json")
             for entry in course["lessons"]:
@@ -883,12 +1000,21 @@ def validate(content: Path, public: Path, schema_dir: Path, report: Report | Non
                     report.add(f"{where}/{path.name}", f"id {lesson['id']!r} differs from its file name")
                 if lesson["title"] != entry["title"]:
                     report.add(f"{where}/{path.name}", "title differs from the one in course.json")
-                check_lesson(lesson, f"{where}/{path.name}", set(lesson_ids), nodes, widget_validators, report)
+                check_lesson(lesson, f"{where}/{path.name}", set(lesson_ids), nodes, widget_validators, report, field in needs_facts)
+                lessons[entry["id"]] = lesson
             sheet_path = course_dir / "cheatsheet.json"
             if sheet_path.exists():
                 sheet = load_json(sheet_path, report)
                 if sheet is not None and not schema_errors(cheatsheet_validator, sheet, f"{where}/cheatsheet.json", report):
                     check_cheatsheet(sheet, f"{where}/cheatsheet.json", set(lesson_ids), nodes, report)
+            facts_path = course_dir / "facts.json"
+            if facts_path.exists():
+                facts = load_json(facts_path, report)
+                # Only when every lesson could be read: otherwise its screens would be reported as missing.
+                if facts is not None and not schema_errors(facts_validator, facts, f"{where}/facts.json", report) and len(lessons) == len(set(lesson_ids)):
+                    check_facts(facts, f"{where}/facts.json", lessons, report)
+            elif field in needs_facts:
+                report.add(where, "has no facts.json: a course in this subject lists every fact with the page it came from")
             found[field].append((course_dir, course))
         check_tunnels([(str(d.relative_to(content.parent)) if content.parent in d.parents else str(d), c) for d, c in found[field]], report)
     return report, found
@@ -1007,18 +1133,17 @@ def publish(found: dict[str, list[tuple[Path, dict]]], public: Path) -> list[Pat
             out = target / course_dir.name
             out.mkdir()
             names = ["course"] + [entry["id"] for entry in course["lessons"]]
-            if (course_dir / "cheatsheet.json").exists():
-                names.append("cheatsheet")
+            names += [name for name in ("cheatsheet", "facts") if (course_dir / f"{name}.json").exists()]
             for name in names:
                 shutil.copyfile(course_dir / f"{name}.json", out / f"{name}.json")
                 written.append(out / f"{name}.json")
-        # `cheatsheet: true` is added here, in the published index only. It is not part of
-        # course.schema.json: a course.json never says it, the folder does.
+        # `cheatsheet: true` and `facts: true` are added here, in the published index only. They are not part of
+        # course.schema.json: a course.json never says so, the folder does.
         # `review` (the steps lessons mark `review: true`, for spaced review) is added the same
         # way, and left out when empty.
         entries = []
         for d, course in courses:
-            entry = {**course, "cheatsheet": True} if (d / "cheatsheet.json").exists() else dict(course)
+            entry = {**course, **{name: True for name in ("cheatsheet", "facts") if (d / f"{name}.json").exists()}}
             marked = review_steps(d, course)
             if marked:
                 entry["review"] = marked
