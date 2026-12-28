@@ -35,6 +35,13 @@ def copy_fixture_content(target: Path) -> None:
     for reading in (target / "maths" / "resources").glob("*.json"):
         if reading.name != "15Axx.json":
             reading.unlink()
+def copy_maps(public: Path):
+    """The maps of every subject, as the app ships them."""
+    for field in vc.load_subjects(ROOT / "schema"):
+        (public / "content" / field).mkdir(parents=True)
+        shutil.copyfile(ROOT / "public" / "content" / field / "map.json", public / "content" / field / "map.json")
+
+
 COURSE = ROOT / "content" / "maths" / "courses" / COURSE_ID
 
 
@@ -94,8 +101,7 @@ class Content(unittest.TestCase):
         self.content = self.tmp / "content"
         copy_fixture_content(self.content)
         self.public = self.tmp / "public"
-        (self.public / "content" / "maths").mkdir(parents=True)
-        shutil.copyfile(ROOT / "public" / "content" / "maths" / "map.json", self.public / "content" / "maths" / "map.json")
+        copy_maps(self.public)
         self.course = self.content / "maths" / "courses" / COURSE_ID
 
     def tearDown(self):
@@ -483,8 +489,7 @@ class Quizzes(unittest.TestCase):
         self.content = self.tmp / "content"
         copy_fixture_content(self.content)
         self.public = self.tmp / "public"
-        (self.public / "content" / "maths").mkdir(parents=True)
-        shutil.copyfile(ROOT / "public" / "content" / "maths" / "map.json", self.public / "content" / "maths" / "map.json")
+        copy_maps(self.public)
         self.course = self.content / "maths" / "courses" / COURSE_ID
 
     def tearDown(self):
@@ -689,8 +694,7 @@ class Reading(unittest.TestCase):
         self.content = self.tmp / "content"
         copy_fixture_content(self.content)
         self.public = self.tmp / "public"
-        (self.public / "content" / "maths").mkdir(parents=True)
-        shutil.copyfile(ROOT / "public" / "content" / "maths" / "map.json", self.public / "content" / "maths" / "map.json")
+        copy_maps(self.public)
         self.dir = self.content / "maths" / "resources"
         self.file = self.dir / "15Axx.json"
 
@@ -826,6 +830,70 @@ class Reading(unittest.TestCase):
         with self.assertRaises(ValueError):
             vc.publish_resources({}, self.public, ["../x"])
 
+
+class Subjects(unittest.TestCase):
+    """schema/subjects.json: more than one map, each with its own courses."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.content = self.tmp / "content"
+        self.public = self.tmp / "public"
+        copy_maps(self.public)
+        self.map = self.public / "content" / "everything-else" / "map.json"
+
+    def problems(self):
+        report = vc.Report()
+        vc.check_maps(self.public, vc.load_subjects(ROOT / "schema"), report)
+        return "\n".join(report.errors)
+
+    def change_map(self, change):
+        document = json.loads(self.map.read_text())
+        change(document)
+        self.map.write_text(json.dumps(document))
+
+    def add_course(self, field, node):
+        target = self.content / field / "courses" / COURSE_ID
+        shutil.copytree(COURSE, target)
+        course = json.loads((target / "course.json").read_text())
+        course["nodeId"] = node
+        course.pop("tunnels", None)
+        (target / "course.json").write_text(json.dumps(course))
+
+    def test_the_maps_as_shipped(self):
+        self.assertEqual(self.problems(), "")
+
+    def test_a_node_id_on_two_maps(self):
+        self.change_map(lambda d: d["root"]["children"][0].update(id="analysis"))
+        self.assertIn("node id 'analysis' is used twice (also on the maths map)", self.problems())
+
+    def test_wrong_totals_wrong_id_and_no_map(self):
+        self.change_map(lambda d: (d["totals"].update(topics=1), d.update(id="other")))
+        self.assertIn("totals say", self.problems())
+        self.assertIn("id 'other' differs from its folder", self.problems())
+        self.map.unlink()
+        self.assertIn("there is no map for 'everything-else'", self.problems())
+
+    def test_a_course_goes_with_its_own_map(self):
+        self.add_course("everything-else", "15Axx")
+        report, _ = vc.validate(self.content, self.public, ROOT / "schema")
+        self.assertIn("'15Axx' is not a node of the everything-else map", "\n".join(report.errors))
+
+    def test_a_folder_that_is_no_subject(self):
+        self.add_course("cookery", "15Axx")
+        report, _ = vc.validate(self.content, self.public, ROOT / "schema")
+        self.assertIn("'cookery' is not a subject", "\n".join(report.errors))
+
+    def test_publishing_gives_every_subject_an_index(self):
+        self.add_course("everything-else", "computer-architecture")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(vc.main(["--publish", "--content", str(self.content), "--public", str(self.public)]), 0)
+        ids = {}
+        for field in ("maths", "everything-else"):
+            index = json.loads((self.public / "content" / field / "courses" / "index.json").read_text())
+            ids[field] = [c["id"] for c in index["courses"]]
+            self.assertTrue((self.public / "content" / field / "resources" / "index.json").exists())
+        self.assertEqual(ids, {"maths": [], "everything-else": [COURSE_ID]})
 
 if __name__ == "__main__":
     unittest.main()

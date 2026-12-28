@@ -45,6 +45,13 @@ const buildTime = new Date(__APP_BUILD__.time).toLocaleString('en-GB', {
   minute: '2-digit',
 })
 
+/** What this map's leaves are called: "section" in maths, "area" elsewhere. */
+function leafNoun(node: Placed): string {
+  let leaf = node
+  while (leaf.children.length) leaf = leaf.children[0]
+  return leaf.node.rank?.toLowerCase() ?? 'part'
+}
+
 const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
 
 /** What the children of a node are called, from their own ranks. */
@@ -314,7 +321,7 @@ export function NodeSheet({ node, document: doc, courses, counts, open, onOpenCh
           <>
             <h2>About this map</h2>
             <p className="note">
-              {plural(doc.totals.leaves, 'section')} and {plural(doc.totals.topics, 'topic')}. A circle's size is its number of topics.
+              {plural(doc.totals.leaves, leafNoun(node))} and {plural(doc.totals.topics, 'topic')}. A circle's size is its number of topics.
             </p>
             {doc.sources.map((source) => (
               <p className="note" key={source.url}>
@@ -328,17 +335,19 @@ export function NodeSheet({ node, document: doc, courses, counts, open, onOpenCh
                   </a>
                 ) : (
                   source.licence
-                )}{' '}
-                (non-commercial, share-alike). {source.note}
+                )}
+                {/\bNC-SA\b/.test(source.licence) && ' (non-commercial, share-alike)'}. {source.note}
               </p>
             ))}
-            <p className="note">
-              Built from{' '}
-              <a href={doc.builtFrom.repo} target="_blank" rel="noopener noreferrer">
-                TreeQuiz
-              </a>{' '}
-              at commit {doc.builtFrom.commit.slice(0, 7)}.
-            </p>
+            {doc.builtFrom && (
+              <p className="note">
+                Built from{' '}
+                <a href={doc.builtFrom.repo} target="_blank" rel="noopener noreferrer">
+                  TreeQuiz
+                </a>{' '}
+                at commit {doc.builtFrom.commit.slice(0, 7)}.
+              </p>
+            )}
 
             <h2>This version</h2>
             <p className="note">

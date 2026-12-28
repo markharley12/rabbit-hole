@@ -44,11 +44,11 @@ export interface ReviewQueue {
   unavailable: Course[]
 }
 
-/** `base` is where courses are served, ending in a slash. */
-export function useReviewQueue(courses: Course[], base: string): ReviewQueue {
+/** `baseOf` is where a course's files are served, ending in a slash. */
+export function useReviewQueue(courses: Course[], baseOf: (course: Course) => string): ReviewQueue {
   const stored = useReview()
   const [, bump] = useState(0)
-  const urls = courses.filter((c) => c.cheatsheet).map((c) => ({ course: c, url: `${base}${c.id}/cheatsheet.json` }))
+  const urls = courses.filter((c) => c.cheatsheet).map((c) => ({ course: c, url: `${baseOf(c)}cheatsheet.json` }))
   const wanted = urls.map((u) => u.url).join('\n')
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export function useReviewQueue(courses: Course[], base: string): ReviewQueue {
   }, [wanted])
 
   const sources: CourseSource[] = courses.map((course) => {
-    const hit = course.cheatsheet ? settled.get(`${base}${course.id}/cheatsheet.json`) : undefined
+    const hit = course.cheatsheet ? settled.get(`${baseOf(course)}cheatsheet.json`) : undefined
     return { course, sheet: hit && hit !== 'failed' ? hit : undefined }
   })
   const unavailable = urls.filter(({ url }) => settled.get(url) === 'failed').map((u) => u.course)

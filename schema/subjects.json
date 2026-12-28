@@ -1,0 +1,8 @@
+{
+  "description": "The maps the app has, in the order its switch shows them; the first is where the app opens. Each `id` is a folder: public/content/<id>/map.json is the map, content/<id>/ its courses and reading. `make`: whether the server on the PC may plan and build new courses there. Read by the app (src/subjects.ts), tools/validate_courses.py and server/rabbit_server.py. Node ids are unique across all maps, because an address (#15Axx) names a node and not its map.",
+  "format": 1,
+  "subjects": [
+    { "id": "maths", "label": "Maths", "make": true },
+    { "id": "everything-else", "label": "Everything else", "make": false }
+  ]
+}

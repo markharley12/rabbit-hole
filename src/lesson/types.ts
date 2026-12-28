@@ -26,6 +26,8 @@ export interface Course {
   format: 1
   id: string
   nodeId: string
+  /** The subject whose folder it came from (src/subjects.ts). Set by the app when it reads the index; not in any file. */
+  field?: string
   title: string
   summary: string
   written: string

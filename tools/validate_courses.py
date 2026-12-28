@@ -24,6 +24,9 @@ What is checked, for every content/<field>/courses/<course-id>/:
 - known slips are not right answers, the first two hints don't give the key away, there is
   no raw HTML, and lesson:/node: links in Markdown resolve.
 
+The maps themselves, one per subject in schema/subjects.json: each exists, its totals are right,
+and no node id is on two maps (an address such as #15Axx does not say which map it means).
+
 Reading links are checked in a second pass, for every content/<field>/resources/<node-id>.json:
 the file is named after its nodeId, which is a node of the map; ids are unique; every url is
 https; `checked` is a real date that is not in the future; 1 to 30 resources. No URL is
@@ -725,14 +728,51 @@ def map_ids(map_path: Path) -> set[str]:
     return ids
 
 
+def load_subjects(schema_dir: Path) -> list[str]:
+    """The subject ids in schema/subjects.json, in the app's order."""
+    return [s["id"] for s in json.loads((schema_dir / "subjects.json").read_text(encoding="utf-8"))["subjects"]]
+
+
+def check_maps(public: Path, subjects: list[str], report: Report):
+    """Every subject has its map, and no node id is on two maps: an address names only a node."""
+    owner: dict[str, str] = {}
+    for field in subjects:
+        path = public / "content" / field / "map.json"
+        if not path.exists():
+            report.add(str(path), f"there is no map for {field!r}, which schema/subjects.json lists")
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        if document["id"] != field:
+            report.add(str(path), f"id {document['id']!r} differs from its folder {field!r}")
+        totals = {"nodes": 0, "leaves": 0, "topics": 0}
+        stack = [document["root"]]
+        while stack:
+            node = stack.pop()
+            children = node.get("children", [])
+            totals["nodes"] += 1
+            if not children:
+                totals["leaves"] += 1
+                totals["topics"] += len(node.get("items", []))
+            stack.extend(children)
+            if node["id"] in owner:
+                report.add(str(path), f"node id {node['id']!r} is used twice" + (f" (also on the {owner[node['id']]} map)" if owner[node["id"]] != field else ""))
+            owner[node["id"]] = field
+        if document["totals"] != totals:
+            report.add(str(path), f"totals say {document['totals']}, the nodes add up to {totals}")
+
+
 def validate(content: Path, public: Path, schema_dir: Path, report: Report | None = None) -> tuple[Report, dict[str, list[tuple[Path, dict]]]]:
     """Check every course; return the report and, per field, the courses found."""
     report = report or Report()
     course_validator, lesson_validator, cheatsheet_validator, widget_validators = validators(schema_dir)
     found: dict[str, list[tuple[Path, dict]]] = {}
     course_ids: set[str] = set()
+    subjects = load_subjects(schema_dir)
     for courses_dir in sorted(content.glob("*/courses")):
         field = courses_dir.parent.name
+        if field not in subjects:
+            report.add(str(courses_dir), f"{field!r} is not a subject in schema/subjects.json")
+            continue
         map_path = public / "content" / field / "map.json"
         if not map_path.exists():
             report.add(str(courses_dir), f"there is no map for {field!r} at {map_path}")
@@ -796,9 +836,13 @@ def validate_resources(content: Path, public: Path, schema_dir: Path, report: Re
     """
     today = today or datetime.date.today()
     validator = resources_validator(schema_dir)
+    subjects = load_subjects(schema_dir)
     found: dict[str, list[tuple[Path, dict]]] = {}
     for resources_dir in sorted(content.glob("*/resources")):
         field = resources_dir.parent.name
+        if field not in subjects:
+            report.add(str(resources_dir), f"{field!r} is not a subject in schema/subjects.json")
+            continue
         map_path = public / "content" / field / "map.json"
         if not map_path.exists():
             report.add(str(resources_dir), f"there is no map for {field!r} at {map_path}")
@@ -922,6 +966,8 @@ def main(argv: list[str] | None = None) -> int:
 
     report, found = validate(args.content, args.public, args.schema)
     resources = validate_resources(args.content, args.public, args.schema, report)
+    subjects = load_subjects(args.schema)
+    check_maps(args.public, subjects, report)
     count = sum(len(c) for c in found.values())
     notes = sum(len(r) for r in resources.values())
     if report.errors:
@@ -931,7 +977,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(f"{count} course(s) valid." + (f" {notes} reading file(s) valid." if notes else ""))
     if args.publish:
-        written = publish(found, args.public) + publish_resources(resources, args.public, sorted(set(found) | set(resources)))
+        # Every subject gets its indexes, even with no courses yet, so the app reads an empty list and not a 404.
+        found = {field: found.get(field, []) for field in subjects}
+        written = publish(found, args.public) + publish_resources(resources, args.public, subjects)
         print(f"Published {len(written)} file(s) to {args.public / 'content'}.")
     return 0
 

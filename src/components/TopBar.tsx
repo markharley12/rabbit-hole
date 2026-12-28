@@ -55,7 +55,7 @@ const ThemeIcon = ({ theme }: { theme: Theme }) => (
   </svg>
 )
 
-/** Home, the trail from Mathematics down to where you are, courses and search, and the theme switch. */
+/** Home, the trail from the map's root down to where you are, courses and search, and the theme switch. */
 export function TopBar({ path, theme, onSelect, onToggleTheme, onOpenCourses, dueCount = 0, onOpenReview }: Props) {
   const trail = useRef<HTMLOListElement>(null)
   const current = path[path.length - 1]

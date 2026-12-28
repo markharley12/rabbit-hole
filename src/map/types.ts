@@ -1,4 +1,4 @@
-/** One node of `content/<field>/map.json`, as tools/build_maths_map.py writes it. */
+/** One node of `content/<field>/map.json`, as tools/build_maths_map.py writes it (or written by hand, as for everything-else). */
 export interface MapNode {
   /** The MSC code when there is one (`15Axx`), otherwise a slug of the name. */
   id: string
@@ -29,6 +29,7 @@ export interface MapDocument {
   title: string
   totals: { nodes: number; leaves: number; topics: number }
   sources: MapSource[]
-  builtFrom: { repo: string; path: string; commit: string; dirty?: boolean }
+  /** Only a map a tool built from another repo has this. */
+  builtFrom?: { repo: string; path: string; commit: string; dirty?: boolean }
   root: MapNode
 }

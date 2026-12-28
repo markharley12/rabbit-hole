@@ -1,0 +1,703 @@
+{
+ "format": 1,
+ "id": "everything-else",
+ "title": "Everything outside maths",
+ "totals": {
+  "nodes": 66,
+  "leaves": 55,
+  "topics": 222
+ },
+ "sources": [
+  {
+   "name": "Rabbit Hole's own grouping",
+   "url": "https://github.com/markharley12/rabbit-hole",
+   "licence": "MIT",
+   "licence_url": "https://github.com/markharley12/rabbit-hole/blob/main/LICENSE",
+   "note": "Broad subjects and areas chosen for this app to give courses a place, not a published classification. The topics are examples of what fits, not a full list."
+  }
+ ],
+ "root": {
+  "id": "everything-else",
+  "name": "Everything else",
+  "rank": "Map",
+  "children": [
+   {
+    "id": "computing",
+    "name": "Computing",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "computer-architecture",
+      "name": "Computer architecture",
+      "rank": "Area",
+      "items": [
+       "Instruction sets and machine code",
+       "Registers, arithmetic units and control",
+       "Pipelines and hazards",
+       "Branch prediction and out-of-order execution",
+       "Caches and the memory hierarchy",
+       "Multicore processors and coherence",
+       "Graphics processors and accelerators"
+      ]
+     },
+     {
+      "id": "operating-systems",
+      "name": "Operating systems",
+      "rank": "Area",
+      "items": [
+       "Processes and threads",
+       "Scheduling",
+       "Virtual memory",
+       "File systems",
+       "Drivers and interrupts"
+      ]
+     },
+     {
+      "id": "networks-and-the-internet",
+      "name": "Networks and the internet",
+      "rank": "Area",
+      "items": [
+       "Packets and routing",
+       "TCP and UDP",
+       "Names and addresses",
+       "The web",
+       "Wireless networks"
+      ]
+     },
+     {
+      "id": "programming-and-software",
+      "name": "Programming and software",
+      "rank": "Area",
+      "items": [
+       "Programming languages",
+       "Compilers and interpreters",
+       "Data structures",
+       "Testing and debugging",
+       "Software design"
+      ]
+     },
+     {
+      "id": "data-and-databases",
+      "name": "Data and databases",
+      "rank": "Area",
+      "items": [
+       "Relational databases",
+       "Queries and indexes",
+       "Transactions",
+       "Distributed storage"
+      ]
+     },
+     {
+      "id": "artificial-intelligence",
+      "name": "Artificial intelligence",
+      "rank": "Area",
+      "items": [
+       "Training a neural network",
+       "Language models",
+       "Computer vision",
+       "Reinforcement learning",
+       "Evaluation and safety"
+      ]
+     },
+     {
+      "id": "computer-security",
+      "name": "Computer security",
+      "rank": "Area",
+      "items": [
+       "Encryption in practice",
+       "Authentication",
+       "Common attacks and defences",
+       "Privacy"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "engineering-and-technology",
+    "name": "Engineering and technology",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "electronics",
+      "name": "Electronics",
+      "rank": "Area",
+      "items": [
+       "Circuits and components",
+       "Transistors and logic gates",
+       "Amplifiers and signals",
+       "Power supplies",
+       "Sensors"
+      ]
+     },
+     {
+      "id": "semiconductor-manufacturing",
+      "name": "Semiconductor manufacturing",
+      "rank": "Area",
+      "items": [
+       "Silicon wafers",
+       "Lithography",
+       "Etching and deposition",
+       "Doping",
+       "Process nodes",
+       "Testing and packaging"
+      ]
+     },
+     {
+      "id": "mechanical-engineering",
+      "name": "Mechanical engineering",
+      "rank": "Area",
+      "items": [
+       "Mechanisms and machines",
+       "Engines",
+       "Heating and cooling",
+       "Manufacturing methods"
+      ]
+     },
+     {
+      "id": "civil-engineering",
+      "name": "Civil engineering and structures",
+      "rank": "Area",
+      "items": [
+       "Bridges",
+       "Buildings and foundations",
+       "Water and drainage",
+       "Roads and tunnels"
+      ]
+     },
+     {
+      "id": "energy-technology",
+      "name": "Energy technology",
+      "rank": "Area",
+      "items": [
+       "Power stations",
+       "Solar and wind power",
+       "The electricity grid",
+       "Batteries and storage",
+       "Nuclear reactors"
+      ]
+     },
+     {
+      "id": "transport-and-aerospace",
+      "name": "Transport and aerospace",
+      "rank": "Area",
+      "items": [
+       "Cars and railways",
+       "Aircraft and flight",
+       "Ships",
+       "Rockets and satellites"
+      ]
+     },
+     {
+      "id": "robotics-and-control",
+      "name": "Robotics and control",
+      "rank": "Area",
+      "items": [
+       "Feedback control in machines",
+       "Motors and actuators",
+       "Navigation"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "physics-and-astronomy",
+    "name": "Physics and astronomy",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "motion-and-forces",
+      "name": "Motion and forces",
+      "rank": "Area",
+      "items": [
+       "Forces and momentum",
+       "Energy and work",
+       "Rotation",
+       "Gravity and orbits"
+      ]
+     },
+     {
+      "id": "heat-and-matter",
+      "name": "Heat and matter",
+      "rank": "Area",
+      "items": [
+       "Temperature and heat",
+       "Gases, liquids and solids",
+       "Entropy",
+       "Phase changes"
+      ]
+     },
+     {
+      "id": "waves-and-light",
+      "name": "Waves, sound and light",
+      "rank": "Area",
+      "items": [
+       "Sound",
+       "Optics and lenses",
+       "Interference",
+       "Colour"
+      ]
+     },
+     {
+      "id": "electricity-and-magnetism",
+      "name": "Electricity and magnetism",
+      "rank": "Area",
+      "items": [
+       "Charge and electric fields",
+       "Magnets and induction",
+       "Electromagnetic waves"
+      ]
+     },
+     {
+      "id": "quantum-and-particle-physics",
+      "name": "Quantum and particle physics",
+      "rank": "Area",
+      "items": [
+       "Atoms and energy levels",
+       "Wave and particle behaviour",
+       "Particles and forces",
+       "Radioactivity"
+      ]
+     },
+     {
+      "id": "relativity",
+      "name": "Relativity",
+      "rank": "Area",
+      "items": [
+       "Time and moving clocks",
+       "Mass and energy",
+       "Curved spacetime"
+      ]
+     },
+     {
+      "id": "astronomy-and-space",
+      "name": "Astronomy and space",
+      "rank": "Area",
+      "items": [
+       "The solar system",
+       "Stars",
+       "Galaxies",
+       "Black holes",
+       "The history of the universe"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "chemistry-and-materials",
+    "name": "Chemistry and materials",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "atoms-and-bonding",
+      "name": "Atoms and bonding",
+      "rank": "Area",
+      "items": [
+       "The periodic table",
+       "Chemical bonds",
+       "Molecular shape"
+      ]
+     },
+     {
+      "id": "chemical-reactions",
+      "name": "Chemical reactions",
+      "rank": "Area",
+      "items": [
+       "Reaction rates",
+       "Acids and bases",
+       "Oxidation and reduction",
+       "Equilibrium"
+      ]
+     },
+     {
+      "id": "organic-chemistry",
+      "name": "Organic chemistry",
+      "rank": "Area",
+      "items": [
+       "Carbon compounds",
+       "Polymers and plastics",
+       "Medicines as molecules"
+      ]
+     },
+     {
+      "id": "materials",
+      "name": "Materials",
+      "rank": "Area",
+      "items": [
+       "Metals and alloys",
+       "Ceramics and glass",
+       "Composites",
+       "Why materials break"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "earth-and-climate",
+    "name": "Earth and climate",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "geology",
+      "name": "Geology",
+      "rank": "Area",
+      "items": [
+       "Plate tectonics",
+       "Rocks and minerals",
+       "Volcanoes and earthquakes",
+       "The age of the Earth"
+      ]
+     },
+     {
+      "id": "weather-and-climate",
+      "name": "Weather and climate",
+      "rank": "Area",
+      "items": [
+       "The atmosphere",
+       "Forecasting",
+       "The greenhouse effect",
+       "Climate change"
+      ]
+     },
+     {
+      "id": "oceans-and-water",
+      "name": "Oceans and water",
+      "rank": "Area",
+      "items": [
+       "Currents and tides",
+       "Rivers",
+       "The water cycle"
+      ]
+     },
+     {
+      "id": "geography",
+      "name": "Geography",
+      "rank": "Area",
+      "items": [
+       "Maps and navigation",
+       "Landscapes",
+       "Cities and population"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "life-sciences",
+    "name": "Life sciences",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "cells-and-molecules",
+      "name": "Cells and molecules",
+      "rank": "Area",
+      "items": [
+       "Parts of a cell",
+       "Proteins and enzymes",
+       "How cells get energy",
+       "Cell division"
+      ]
+     },
+     {
+      "id": "genetics",
+      "name": "Genetics",
+      "rank": "Area",
+      "items": [
+       "DNA and genes",
+       "Inheritance",
+       "Gene expression",
+       "Gene editing"
+      ]
+     },
+     {
+      "id": "evolution",
+      "name": "Evolution",
+      "rank": "Area",
+      "items": [
+       "Natural selection",
+       "Common ancestry",
+       "Fossils",
+       "How species form"
+      ]
+     },
+     {
+      "id": "animals-and-plants",
+      "name": "Animals and plants",
+      "rank": "Area",
+      "items": [
+       "Animal behaviour",
+       "Plant biology",
+       "Fungi",
+       "Classification"
+      ]
+     },
+     {
+      "id": "ecology",
+      "name": "Ecology",
+      "rank": "Area",
+      "items": [
+       "Food webs",
+       "Populations",
+       "Ecosystems",
+       "Conservation"
+      ]
+     },
+     {
+      "id": "microbes",
+      "name": "Microbes",
+      "rank": "Area",
+      "items": [
+       "Bacteria",
+       "Viruses",
+       "The microbiome"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "medicine-and-mind",
+    "name": "Medicine and mind",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "the-human-body",
+      "name": "The human body",
+      "rank": "Area",
+      "items": [
+       "Heart and circulation",
+       "Lungs and breathing",
+       "The immune system",
+       "Digestion",
+       "Hormones"
+      ]
+     },
+     {
+      "id": "disease-and-treatment",
+      "name": "Disease and treatment",
+      "rank": "Area",
+      "items": [
+       "Infections and vaccines",
+       "Cancer",
+       "How medicines work",
+       "Clinical trials"
+      ]
+     },
+     {
+      "id": "the-brain",
+      "name": "The brain",
+      "rank": "Area",
+      "items": [
+       "Neurons",
+       "Senses and perception",
+       "Sleep",
+       "Memory in the brain"
+      ]
+     },
+     {
+      "id": "psychology",
+      "name": "Psychology",
+      "rank": "Area",
+      "items": [
+       "Learning and memory",
+       "Decisions and biases",
+       "Development",
+       "Emotion"
+      ]
+     },
+     {
+      "id": "food-and-fitness",
+      "name": "Food and fitness",
+      "rank": "Area",
+      "items": [
+       "Nutrition",
+       "Exercise and training",
+       "Cooking and food science"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "history",
+    "name": "History",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "ancient-history",
+      "name": "Ancient history",
+      "rank": "Area",
+      "items": [
+       "Mesopotamia and Egypt",
+       "Greece",
+       "Rome",
+       "Ancient China and India"
+      ]
+     },
+     {
+      "id": "medieval-history",
+      "name": "Medieval history",
+      "rank": "Area",
+      "items": [
+       "Medieval Europe",
+       "The Islamic world",
+       "The Mongol Empire",
+       "Trade routes"
+      ]
+     },
+     {
+      "id": "early-modern-history",
+      "name": "Early modern history",
+      "rank": "Area",
+      "items": [
+       "The Renaissance",
+       "Reformation",
+       "Empires and exploration",
+       "The Enlightenment"
+      ]
+     },
+     {
+      "id": "modern-history",
+      "name": "Modern history",
+      "rank": "Area",
+      "items": [
+       "The Industrial Revolution",
+       "The world wars",
+       "The Cold War",
+       "Decolonisation"
+      ]
+     },
+     {
+      "id": "history-of-science-and-technology",
+      "name": "History of science and technology",
+      "rank": "Area",
+      "items": [
+       "The Scientific Revolution",
+       "The history of computing",
+       "The history of medicine",
+       "Inventions"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "society-and-economics",
+    "name": "Society and economics",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "economics",
+      "name": "Economics",
+      "rank": "Area",
+      "items": [
+       "Supply and demand",
+       "Inflation and interest rates",
+       "Trade",
+       "Growth"
+      ]
+     },
+     {
+      "id": "money-and-business",
+      "name": "Money and business",
+      "rank": "Area",
+      "items": [
+       "Banking",
+       "Investing",
+       "Accounting",
+       "How companies work"
+      ]
+     },
+     {
+      "id": "politics-and-government",
+      "name": "Politics and government",
+      "rank": "Area",
+      "items": [
+       "Political systems",
+       "Elections",
+       "International relations"
+      ]
+     },
+     {
+      "id": "law",
+      "name": "Law",
+      "rank": "Area",
+      "items": [
+       "Courts and trials",
+       "Contracts",
+       "Rights",
+       "Intellectual property"
+      ]
+     },
+     {
+      "id": "society-and-culture",
+      "name": "Society and culture",
+      "rank": "Area",
+      "items": [
+       "Anthropology",
+       "Sociology",
+       "Religion",
+       "Education"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "language-thought-and-the-arts",
+    "name": "Language, thought and the arts",
+    "rank": "Subject",
+    "children": [
+     {
+      "id": "philosophy",
+      "name": "Philosophy",
+      "rank": "Area",
+      "items": [
+       "Ethics",
+       "Knowledge",
+       "Mind and consciousness",
+       "Argument and logic in words"
+      ]
+     },
+     {
+      "id": "language",
+      "name": "Language",
+      "rank": "Area",
+      "items": [
+       "Grammar",
+       "How languages change",
+       "Writing systems",
+       "Learning a language"
+      ]
+     },
+     {
+      "id": "literature",
+      "name": "Literature",
+      "rank": "Area",
+      "items": [
+       "Novels",
+       "Poetry",
+       "Drama",
+       "Myths and stories"
+      ]
+     },
+     {
+      "id": "music",
+      "name": "Music",
+      "rank": "Area",
+      "items": [
+       "Rhythm and harmony",
+       "Instruments",
+       "Music history"
+      ]
+     },
+     {
+      "id": "visual-arts-and-design",
+      "name": "Visual arts and design",
+      "rank": "Area",
+      "items": [
+       "Painting",
+       "Architecture of buildings",
+       "Photography and film",
+       "Design"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

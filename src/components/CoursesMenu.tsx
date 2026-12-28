@@ -4,10 +4,11 @@ import { lessonState, nextUp } from '../lesson/progress.ts'
 import { readProgress } from '../lesson/progress-store.ts'
 import type { Course } from '../lesson/types.ts'
 import { ancestry, shortCode } from '../map/layout.ts'
-import type { Layout, Placed } from '../map/layout.ts'
+import type { Nodes, Placed } from '../map/layout.ts'
 
 interface Props {
-  layout: Layout
+  /** The nodes of every map. */
+  nodes: Nodes
   courses: Course[]
   onClose: () => void
   onOpenLesson: (course: Course, lessonId: string) => void
@@ -21,11 +22,11 @@ interface Props {
   onNewCourse?: () => void
 }
 
-const where = (node: Placed) =>
-  ancestry(node)
-    .slice(1, -1)
-    .map((n) => n.node.name)
-    .join(' › ')
+/** The names above a node; a map's own name only when there is nothing nearer to say. */
+const where = (node: Placed) => {
+  const above = ancestry(node).slice(0, -1)
+  return (above.length > 1 ? above.slice(1) : above).map((n) => n.node.name).join(' › ')
+}
 
 /** "Not started", "Lesson 3 of 5", "Done": what the device knows, never a score. */
 function progressText(course: Course) {
@@ -42,7 +43,7 @@ function progressText(course: Course) {
  * Every course in the app, and a search over courses and the map's sections
  * and topics. Full screen over the map; Back or × closes it.
  */
-export function CoursesMenu({ layout, courses, onClose, onOpenLesson, onShowNode, dueCount = 0, onOpenReview, onOpenProgress, onNewCourse }: Props) {
+export function CoursesMenu({ nodes, courses, onClose, onOpenLesson, onShowNode, dueCount = 0, onOpenReview, onOpenProgress, onNewCourse }: Props) {
   const [query, setQuery] = useState('')
   // Which course cards have their lesson list open (this visit only).
   const [open, setOpen] = useState<Set<string>>(new Set())
@@ -52,8 +53,8 @@ export function CoursesMenu({ layout, courses, onClose, onOpenLesson, onShowNode
       if (!next.delete(id)) next.add(id)
       return next
     })
-  const courseHits = useMemo(() => searchCourses(query, courses, layout), [query, courses, layout])
-  const nodeHits = useMemo(() => searchNodes(query, layout), [query, layout])
+  const courseHits = useMemo(() => searchCourses(query, courses, nodes), [query, courses, nodes])
+  const nodeHits = useMemo(() => searchNodes(query, nodes), [query, nodes])
   const searching = query.trim().length > 0
 
   return (

@@ -19,6 +19,13 @@ marking, no Capacitor yet. What is where:
 - **Map.** `tools/build_maths_map.py` → `public/content/maths/map.json` (593 nodes, 517
   sections, 4,810 topics; never hand-edited). `src/map/layout.ts` and `gestures.ts` hold the
   pure, tested geometry; `MapView.tsx` only draws. `src/components/`: top bar and sheet.
+- **Two maps** (28 Dec 2026): `schema/subjects.json` lists the subjects, each with its own `public/content/<id>/map.json` and
+  `content/<id>/` folder; the app (`src/subjects.ts`), validator and server all read it. The second, `everything-else`
+  (10 subjects, 55 areas, written by hand, so its `totals` must be kept right: the validator checks), has a switch under the
+  top bar (`MapSwitch.tsx`). Node ids are unique across maps, because an address names a node and not its map. Courses,
+  search and review take both maps together. `make: false` means the server will not plan or build courses there
+  yet: that waits for the fact check. Plan: four pull requests (second map; boxes-and-arrows widget; facts and
+  sources with a CPU course; any subject from a note).
 - **Course format.** `schema/` (course, lesson, widget catalogue). A lesson is screens; the
   main one is a `step` (define, why, prompt, answer, three hints, check-it-yourself, one
   `next`); also `choice` (quiz question, every option has a `say`) and `order` (puzzle, items listed in
@@ -108,6 +115,8 @@ marking, no Capacitor yet. What is where:
 - Decided with Mark on 15 Nov: map stops at MSC sections; one tap zooms in and opens the
   sheet; name stays `rabbit-hole`; commit straight to `main`; the course hangs on `15Axx`;
   KaTeX bundled; typed answers only until photo marking (Phase 5).
+
+GitHub runs the checks and the build on every pull request (`.github/workflows/checks.yml`).
 
 Run everything with `npm run check` (typecheck, lint, Vitest, Python tests, course
 validation). Build and phone access are in [README.md](README.md). **What to build next, and how work is delegated to subagents, is in [docs/ROADMAP.md](docs/ROADMAP.md)** (written from Mark's brain dump of 15 Nov; stages A to D are built; **next: Mark tests on his phone (since 16 Nov the server runs as the user unit `rabbit-hole.service` and `tailscale serve` port 8443 proxies to it; app, API and a same-origin POST were checked through the tailnet address from the PC), and reads the AI-built eigenvalues course**, then stage E. The AI design and what was built is in [docs/ai-sessions.md](docs/ai-sessions.md)). Course content is written to the contract in [docs/course-authoring.md](docs/course-authoring.md). Older open points and next

@@ -6,6 +6,7 @@ data/feedback.json, and the recent feedback in a planner's context block.
 
 import json
 import os
+import shutil
 import sys
 import unittest
 
@@ -94,6 +95,18 @@ class OverHttpFeedback(OverHttp):
         self.assertLess(up, down)
         self.assertLess(down, old)
         self.assertTrue(first.endswith("\n\nI want to learn eigenvalues"))
+
+    def test_a_lesson_on_another_map_has_its_titles_too(self):
+        there = os.path.join(self.root, "content", "everything-else", "courses", "inside-a-processor")
+        shutil.copytree(os.path.join(self.root, "content", "maths", "courses", "existing-course"), there)
+        path = os.path.join(there, "course.json")
+        with open(path, encoding="utf-8") as fh:
+            course = json.load(fh)
+        course.update(id="inside-a-processor", nodeId="computer-architecture", title="Inside a processor")
+        rs.write_json(path, course)
+        self.api("POST", "/api/feedback", {"items": [item(courseId="inside-a-processor")]})
+        self.assertIn("Inside a processor › Adding two numbers (inside-a-processor/two-numbers): thumbs down",
+                      "\n".join(rs.feedback_lines(self.server)))
 
     def test_no_feedback_no_lines(self):
         self.talk("brief")

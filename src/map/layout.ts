@@ -34,6 +34,9 @@ export interface Layout {
   byId: Map<string, Placed>
 }
 
+/** The nodes of one map or of several: what looking up and searching need. */
+export type Nodes = Pick<Layout, 'all' | 'byId'>
+
 export interface View {
   k: number
   x: number
@@ -93,6 +96,12 @@ export function layoutMap(root: MapNode): Layout {
     return placed
   }
   return { root: place(packed, null, -1), all, byId }
+}
+
+/** Every node of several maps, in order. Ids are unique across maps (the validator checks). */
+export function joinLayouts(layouts: Layout[]): Nodes {
+  const all = layouts.flatMap((layout) => layout.all)
+  return { all, byId: new Map(all.map((node) => [node.id, node])) }
 }
 
 /** The node and everything above it, root first. */
