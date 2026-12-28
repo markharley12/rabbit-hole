@@ -141,9 +141,53 @@ function Entry({ client, onContinue, onStart }: { client: NewCourseClient; onCon
             {UNREACHABLE}
           </p>
         )}
+        <AutoBuild client={client} />
       </div>
       <ChatInput label="What you want to learn" placeholder="I want to learn…" streaming={false} busy={false} onSend={onStart} onStop={() => {}} />
     </>
+  )
+}
+
+/** The switch for courses made from saved chats; not there when the server is older or unreachable. */
+function AutoBuild({ client }: { client: NewCourseClient }) {
+  const [on, setOn] = useState<boolean | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let live = true
+    client
+      .autoBuild()
+      .then((value) => live && setOn(value))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [client])
+
+  if (on === null) return null
+  const change = async (next: boolean) => {
+    setOn(next)
+    setFailed(false)
+    try {
+      setOn(await client.setAutoBuild(next))
+    } catch {
+      setOn(!next)
+      setFailed(true)
+    }
+  }
+  return (
+    <div className="auto-build">
+      <label>
+        <input type="checkbox" checked={on} onChange={(event) => void change(event.target.checked)} />
+        <span>Build courses from saved chats automatically</span>
+      </label>
+      <p className="note small">{on ? 'They are built one at a time in the background.' : 'Each one is planned, then waits in the list above for you to tap Build this.'}</p>
+      {failed && (
+        <p className="note small" role="alert">
+          That could not be saved. Try again.
+        </p>
+      )}
+    </div>
   )
 }
 

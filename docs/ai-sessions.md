@@ -41,6 +41,7 @@ where it may write, its model, its timeout. Adding a kind is adding a row and a 
 | --- | --- | --- | --- | --- | --- |
 | `ask` | The chat button on a lesson screen | `docs/agents/ask.md` | Read, Grep, Glob | nothing | Sonnet |
 | `new-course` (talk) | "New rabbit hole" on the map | `docs/agents/new-course.md` | Read, Grep, Glob, WebSearch, WebFetch | `data/drafts/<id>/brief.md` | Sonnet |
+| `plan-note` | A note handed over by another program (section 11) | `docs/agents/plan-note.md` + `brief.md` | Read, Grep, Glob, WebSearch, WebFetch, Write | `data/drafts/<id>/brief.md` | Sonnet |
 | `new-course` (build) | Accepting the brief | `docs/agents/build-course.md` + [course-authoring.md](course-authoring.md) | above + Write, Edit, Bash limited to `npm run validate` | `content/<field>/courses/<id>/` | Opus |
 | `edit-cheatsheet` | "Add this to my cheat sheet" in an `ask` chat | `docs/agents/edit-cheatsheet.md` | Read, Edit | one `cheatsheet.json` | Sonnet |
 | `mark` | A photo of paper work (PLAN.md Phase 5) | `docs/agents/mark.md` | Read | `data/attempts/` | Opus |
@@ -240,3 +241,33 @@ one repair round fixed them, and it published. One bug found: a source URL with 
 - Routes added: `GET /api/draft?id=`, `GET /api/drafts`, `POST /api/build {draftId}`,
   `GET /api/build?id=`, `POST /api/build/stop {buildId}`, `POST /api/build/seen {buildId}`,
   `GET /api/builds`. `--root` points the server at another copy of the repo (the tests' temp copy).
+
+## 11. Courses from notes (28 Dec 2026)
+
+Another program on the PC hands over a summary of a chat, and a course appears with nobody at the
+app. The first sender is Jarvis, which reads Mark's inbox. The sender decides which notes become
+courses, and tells Mark when one is ready.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/note` `{id, text, retry?}` | Takes a note (`id`: 1 to 128 of `A-Za-z0-9_-`, the sender's own; `text`: up to 16 KB). Posting an id again builds nothing twice and answers with its state. `retry: true` starts a failed one again. |
+| `GET /api/note?id=` | The same state; 404 if the note never arrived. |
+| `POST /api/settings` `{autoBuild}` | Build as soon as a note is planned (the default), or wait for "Build this". `/api/state` has the current `settings`, and lists `note` under `accepts`. |
+
+The state is `{id, state, step, message, reason, title, courseId, link, updated}`. `state` is `building`,
+`waiting` (planned, and automatic building is off), `done` or `failed`; `message` is one sentence fit for a
+notification; `reason` on a failure is `not-maths` (final) or `error` (worth a retry); `link` is the
+hash of the first lesson once done.
+
+How it works (`notes_loop` in `server/rabbit_server.py`): notes are kept in `data/notes/`, and one worker
+thread takes them oldest first, behind the lock that chats and builds share. A `plan-note` session
+(`docs/agents/plan-note.md`) writes the brief, with up to two turns to fix what `check_brief` finds.
+Then the ordinary build runs, with the note beside the brief and a limit of 5 screens a lesson. The
+draft is an ordinary draft, so the app lists it, and its session becomes a `new-course` chat: if a build
+fails, Mark can keep talking. A plan or build cut off by a restart runs again, three tries in all.
+
+- **Kept out of git.** The repo is public and the note is private, so the course's folder and reading
+  file go in `.git/info/exclude` before they are written. `git add -f` adds one on purpose.
+- **Offline.** After any build the server rewrites the file list and version in `dist/sw.js`, so the
+  phone downloads the new course in the background; it opens offline after "Update" or the next full restart.
+- **Chats wait.** Ask is refused while a course is planned or built, as with any build.

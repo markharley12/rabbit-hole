@@ -30,6 +30,13 @@ from fixtures/tiny-course with the id and node put in:
                  file, an existing course), then writes the valid course
   build-slow     writes course.json, then hangs (for stop)
 
+For a note (plan-note, then build-course), one mode that plays both parts:
+  note            the brief as in `brief`, then the course as in `build`
+  note-bad-brief  a taken courseId first, fixed when the app says so
+  note-bad-build  the brief, then a build that never passes
+  note-long       the brief, then a first lesson of 6 screens, cut on repair
+  note-not-maths  writes nothing and says NOT MATHS
+
 An allowed Write or Edit is carried out by this script, as the real tool would.
 FAKE_CLAUDE_LOG, if set, is a file this appends one JSON line to per run:
 {argv, stdin: [every message it read]}.
@@ -153,6 +160,15 @@ def write(path, content, tool="Write"):
 
 TEXT = user["message"]["content"] if isinstance(user["message"]["content"], str) else ""
 
+LONG = MODE == "note-long"
+if MODE == "note-not-maths":
+    finish("NOT MATHS: it is about sourdough.")
+if MODE.startswith("note"):
+    if "[app-note" in TEXT and "[app-brief" not in TEXT or "[app-update" in TEXT:
+        MODE = "brief-taken" if MODE == "note-bad-brief" and "[app-update" not in TEXT else "brief"
+    else:
+        MODE = "build-invalid" if MODE == "note-bad-build" else "build"
+
 BRIEF = """title: A tiny test course
 courseId: {course}
 nodeId: {node}
@@ -179,7 +195,7 @@ None.
 """
 
 if MODE.startswith("brief"):
-    found = re.search(r"to exactly this file and no other: (\S+)", "\n".join(
+    found = re.search(r"(?:to exactly this file and no other:|checked the brief at) (\S+)", "\n".join(
         (m.get("message") or {}).get("content", "") for m in seen if m.get("type") == "user"))
     path = found.group(1) if found else None
     if MODE == "brief-escape":
@@ -211,6 +227,11 @@ def course_files(course_id, node, wrong):
         text = text.replace('"tiny-course"', json.dumps(course_id)).replace('"15Axx"', json.dumps(node))
         if wrong and name != "course.json":
             text = text.replace('"key": "5"', '"key": "6"')
+        if LONG and "[app-validator" not in TEXT and name == "two-numbers.json":
+            lesson = json.loads(text)
+            lesson["blocks"] += [{"type": "text", "id": "more-%d" % i, "title": "More", "body": "More.", "next": "On"}
+                                 for i in range(6 - len(lesson["blocks"]))]
+            text = json.dumps(lesson)
         files[name] = text
     return files
 

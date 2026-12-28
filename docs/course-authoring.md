@@ -318,6 +318,20 @@ incorrect, distinct texts; order: `fixed` and `say` name real items, three movab
 Markdown string; widgets; the lesson rules (one step at least, quizzes at most half). It cannot check
 that distractors are good or that the order is unique: that is for the author and the reviewer.
 
-## 13. Parts that arrive with later stages
+## 13. Short courses, made from a note
+
+A course made from a note (a summary of a chat he had elsewhere; ai-sessions.md section 11) is
+for five spare minutes in an evening. Everything above holds, except:
+
+- **At most 5 screens in every lesson**, and 3 is fine. The server counts them and sends a longer
+  lesson back. If an idea needs more, it is two lessons.
+- **The first screen recaps.** In lesson 1 it recalls what the chat covered, in two or three
+  sentences and with the chat's own example, on a `text` screen or as a `choice` he can answer
+  from memory. In a later lesson it recalls the one result that lesson needs. Then he works.
+- **Every lesson stands alone** after a week away: repeat the numbers it uses, and end on something
+  he worked out himself.
+- Recap only what the note says. Where the chat stopped, the course goes on: most of it is new.
+
+## 14. Parts that arrive with later stages
 
 Added to this file when they exist (ROADMAP.md): prerequisite levels between map nodes (E1).

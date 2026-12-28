@@ -56,6 +56,8 @@ function fakeClient() {
     builds: vi.fn(async () => []),
     stopBuild: vi.fn(async () => {}),
     seen: vi.fn(async () => {}),
+    autoBuild: vi.fn(async (): Promise<boolean | null> => true),
+    setAutoBuild: vi.fn(async (on: boolean): Promise<boolean | null> => on),
   } satisfies NewCourseClient
   return { client, state, replies }
 }
@@ -66,6 +68,41 @@ beforeEach(() => localStorage.clear())
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+})
+
+describe('the switch for courses from saved chats', () => {
+  const open = async (client: NewCourseClient) => {
+    render(<NewCourse node={null} onClose={() => {}} onOpenCourse={async () => true} client={client} />)
+    await flush()
+    return screen.queryByRole<HTMLInputElement>('checkbox', { name: 'Build courses from saved chats automatically' })
+  }
+
+  it('shows the setting and changes it', async () => {
+    const { client } = fakeClient()
+    const box = await open(client)
+    expect(box?.checked).toBe(true)
+    fireEvent.click(box!)
+    await flush()
+    expect(client.setAutoBuild).toHaveBeenCalledWith(false)
+    expect(box?.checked).toBe(false)
+    expect(screen.getByText(/waits in the list above/)).toBeTruthy()
+  })
+
+  it('goes back when the server refuses', async () => {
+    const { client } = fakeClient()
+    client.setAutoBuild.mockRejectedValue(new Error('offline'))
+    const box = await open(client)
+    fireEvent.click(box!)
+    await flush()
+    expect(box?.checked).toBe(true)
+    expect(screen.getByRole('alert').textContent).toContain('could not be saved')
+  })
+
+  it('is not there with a server that has no such setting', async () => {
+    const { client } = fakeClient()
+    client.autoBuild.mockResolvedValue(null)
+    expect(await open(client)).toBeNull()
+  })
 })
 
 describe('the new-course view', () => {

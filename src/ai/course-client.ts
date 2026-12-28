@@ -147,6 +147,15 @@ export interface NewCourseClient extends ChatClient {
   stopBuild(buildId: string): Promise<void>
   /** Mark has opened the course: it is no longer "new, not yet read". */
   seen(buildId: string): Promise<void>
+  /** Whether a course from a saved chat is built as soon as it is planned; null when the server cannot say. */
+  autoBuild(): Promise<boolean | null>
+  /** Switches that, and answers with what the server now has. */
+  setAutoBuild(on: boolean): Promise<boolean | null>
+}
+
+const readAutoBuild = (settings: unknown) => {
+  const value = obj(settings)?.autoBuild
+  return typeof value === 'boolean' ? value : null
 }
 
 export function createCourseClient(base = './api/', fetcher: typeof fetch = (...args) => fetch(...args)): NewCourseClient {
@@ -207,6 +216,14 @@ export function createCourseClient(base = './api/', fetcher: typeof fetch = (...
       } catch {
         // Only a mark; nothing depends on it.
       }
+    },
+    async autoBuild() {
+      return readAutoBuild(obj(await getJson('state'))?.settings)
+    },
+    async setAutoBuild(on) {
+      const response = await post('settings', { autoBuild: on })
+      if (!response.ok) throw await refusal(response, `setting refused (${response.status})`)
+      return readAutoBuild(await response.json())
     },
   }
 }

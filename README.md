@@ -115,6 +115,12 @@ writes the course, checks it with the validator, repairs it up to three times an
 <td align="center" valign="top"><img src="docs/screenshots/tool-ask.png" width="200" alt="Ask inside a lesson"><br><sub>Ask inside a lesson</sub></td>
 </tr></table>
 
+### Courses from a chat you had elsewhere
+
+Another program on the same machine can hand the server a note, a short summary of a chat, with `POST /api/note`.
+The server plans a course from it and builds it in the background with nobody at the app: short lessons of at most
+five screens, starting with a recap. The contract is in [docs/ai-sessions.md](docs/ai-sessions.md), section 11.
+
 ### Everything else
 
 Works offline once installed (PWA, with an **Update** bar when a new build waits); progress, drafts, notes and

@@ -84,6 +84,10 @@ marking, no Capacitor yet. What is where:
   card, Build this; build job (kind `build-course`, Opus, writes only one new course folder; the
   server validates, up to 3 repair rounds, publishes, copies into `dist/content/`, sets a failure
   aside in `data/drafts/<id>/failed-course/`). `server/smoke_new_course.py --build` passed against the real CLI on 16 Nov: brief in one turn, course built in 9 minutes with one repair round.
+- **Courses from notes** (28 Dec 2026): `POST /api/note` takes a summary of a chat from another program on the PC
+  (Jarvis first), plans it with nobody there (kind `plan-note`) and builds it: lessons of at most 5 screens that
+  recap the chat, one course at a time, kept out of git through `.git/info/exclude`. The switch between automatic
+  and "wait for Build this" is on the New course screen. Contract: docs/ai-sessions.md section 11.
 - **Review** (stage C): lessons mark steps `review: true` (11 in the first course; `--publish` lists
   them in the index as `review`), plus cheat-sheet formulas as recall cards. Pure ladder 1/3/7/16/35/90
   days, good/hard/again, local-calendar-day due rule, interleaved sessions of at most 10:

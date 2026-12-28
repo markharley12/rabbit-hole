@@ -16,7 +16,9 @@ Kinds (docs/ai-sessions.md section 10): `ask` (the lesson's tutor, read
 only); `new-course` (a chat from the map that may write only its own
 data/drafts/<draftId>/brief.md); `build-course` (a background job from an
 accepted brief that may write only one new course folder, validated and
-published by this server, never by the session).
+published by this server, never by the session); `plan-note` (writes the brief
+from a note another program on this PC handed over with POST /api/note, with
+nobody to ask; section 11).
 
     python3 server/rabbit_server.py --port 8791
     python3 server/rabbit_server.py --root /tmp/copy --fake-claude server/tests/fake_claude.py
@@ -93,7 +95,7 @@ KINDS = {
     },
     "new-course": {
         "prompt": "docs/agents/new-course.md",
-        "append": [],
+        "append": ["docs/agents/brief.md"],
         "tools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch", "Write"],
         "write": [],
         "grant": "brief",
@@ -101,6 +103,17 @@ KINDS = {
         "model": "sonnet",
         "effort": "medium",
         "timeout": 600,
+    },
+    "plan-note": {
+        "prompt": "docs/agents/plan-note.md",
+        "append": ["docs/agents/brief.md"],
+        "tools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch", "Write"],
+        "write": [],
+        "grant": "brief",
+        "chat": False,
+        "model": "sonnet",
+        "effort": "high",
+        "timeout": 900,
     },
     "build-course": {
         "prompt": "docs/agents/build-course.md",
@@ -124,6 +137,13 @@ BUILD_STATES = BUILD_ACTIVE + ("done", "failed", "stopped")
 MAX_LOG = 400
 MAX_BRIEF = 32 * 1024
 FIELD = "maths"
+
+# Notes (POST /api/note): a summary of a chat, handed over to become a course.
+MAX_NOTE = 16 * 1024
+PLAN_REPAIRS = 2  # turns to fix a brief the server found problems in
+NOTE_TRIES = 3  # plans or builds of one note, counting those cut off by a restart
+NOTE_SCREENS = 5  # screens per lesson in a course from a note: one lesson is about five minutes
+NOT_MATHS = re.compile(r"^\W*NOT MATHS\b", re.M)
 
 # Tools that take a path, and the input field it is in.
 PATH_FIELDS = {"Read": "file_path", "Grep": "path", "Glob": "path", "Edit": "file_path",
@@ -154,6 +174,8 @@ REFUSED_MENTION = re.compile(r"\bsudo\b|\bgit\b.*\bpush\b|\brm\b.*\s(-[A-Za-z]*[
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 # Draft and build ids are ours too: secrets.token_hex(8).
 JOB_ID = re.compile(r"^[0-9a-f]{16}$")
+# A note's id is its sender's (a Google Drive file id, say).
+NOTE_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 NODE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 CLAUDE_SESSION = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -1025,22 +1047,28 @@ class Drafts:
 
 
 def new_course_context(server, record):
-    """The block in front of his first message in a new-course chat. Built by
-    the server from the repo, not by the app: the app sends only the node."""
+    """The block in front of the first message of a new-course chat, or of the
+    note in a plan-note session. Built by the server from the repo, not by the
+    app: the app sends only the node."""
     ctx = record["context"]
     fence = record["fence"]
     library = server.library
     nodes = library.map_nodes()
     brief = server.drafts.brief_path(ctx["draftId"])
-    lines = ["[app-context %s]" % fence,
-             "You are talking with the learner inside the rabbit-hole app, from its map. Today is %s." % time.strftime("%Y-%m-%d")]
+    today = time.strftime("%Y-%m-%d")
+    lines = ["[app-context %s]" % fence]
     node = ctx.get("nodeId")
-    if node and node in nodes:
-        name, trail = nodes[node]
-        lines.append("He opened this from map node %s (%s), under %s. A suggestion only: place the course where it fits."
-                     % (node, name, " › ".join(t for t in trail if t) or "the root"))
+    if record["kind"] == "plan-note":
+        lines.append("The learner saved a note about a chat, to become a course. Nobody is there to answer. Today is %s." % today)
+        lines.append("A lesson of this course has at most %d screens (docs/course-authoring.md section 13)." % NOTE_SCREENS)
     else:
-        lines.append("He opened this from the whole map: no node chosen.")
+        lines.append("You are talking with the learner inside the rabbit-hole app, from its map. Today is %s." % today)
+        if node and node in nodes:
+            name, trail = nodes[node]
+            lines.append("He opened this from map node %s (%s), under %s. A suggestion only: place the course where it fits."
+                         % (node, name, " › ".join(t for t in trail if t) or "the root"))
+        else:
+            lines.append("He opened this from the whole map: no node chosen.")
     lines.append("Write the brief, when it is time, to exactly this file and no other: %s" % brief)
     lines.append("The map: public/content/maths/map.json (search it with Grep and that path; never Read it whole).")
     lines.append("The contract a course must meet: docs/course-authoring.md. The widget catalogue: schema/widgets.json.")
@@ -1088,6 +1116,7 @@ class Server(ThreadingHTTPServer):
         self.store = Store(os.path.join(self.data, "sessions"))
         self.builds = Store(os.path.join(self.data, "builds"), JOB_ID)
         self.drafts = Drafts(os.path.join(self.data, "drafts"))
+        self.notes = Store(os.path.join(self.data, "notes"), NOTE_ID)
         self.library = Library(self.repo)
         self.allow_hosts = set(allow_hosts)
         # The validator's interpreter: python3 from PATH, as `npm run validate` uses.
@@ -1098,6 +1127,17 @@ class Server(ThreadingHTTPServer):
         # The build that holds turn_lock, if any: {"id", "stop", "validator"}.
         self.build = None
         recover_builds(self)
+        recover_notes(self)
+        # Works through the notes, one at a time, for as long as the server runs.
+        self.closing = False
+        self.note_lock = threading.Lock()
+        self.note_wake = threading.Event()
+        threading.Thread(target=notes_loop, args=(self,), daemon=True).start()
+
+    def server_close(self):
+        self.closing = True
+        self.note_wake.set()
+        super().server_close()
 
     def taken_course_ids(self):
         """Course ids a build in progress will create."""
@@ -1255,7 +1295,10 @@ def turn_content(server, record, text, update, first):
                                 record["fence"]) + "\n\n" + text
         line = update_text(update, record["fence"])
         return (line + "\n\n" + text) if line else text
-    if kind_name == "new-course":
+    if kind_name in ("new-course", "plan-note"):
+        if first and kind_name == "plan-note":
+            text = "[app-note %s]\n%s\n[end app-note %s]\n\nWrite the brief for a course from this note." % (
+                record["fence"], text, record["fence"])
         if first:
             return new_course_context(server, record) + "\n\n" + text
         line = brief_problems_text(server, record)
@@ -1453,6 +1496,7 @@ def recover_builds(server):
         if record.get("state") in BUILD_ACTIVE:
             record["state"] = "failed"
             record["problems"] = ["The server stopped while the course was being built."]
+            record["interrupted"] = True
             try:
                 set_aside(server, record)
             except (OSError, Invalid) as error:
@@ -1545,7 +1589,26 @@ def course_problems(server, record, err):
     except (OSError, ValueError):
         if not any("course.json" in p for p in mine):
             mine.append("content/maths/courses/%s/course.json is not a JSON object." % cid)
+    if record.get("maxScreens"):
+        mine += long_lessons(folder, record["maxScreens"])
     return mine, others
+
+
+def long_lessons(folder, limit):
+    """A problem for each lesson with more screens than this course allows."""
+    problems = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name in ("course.json", "cheatsheet.json") or not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                screens = len(json.load(fh)["blocks"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue  # the validator has said what is wrong with it
+        if screens > limit:
+            problems.append("%s: %d screens; a lesson of this course has at most %d. Split it into two lessons, or cut what "
+                            "it does not need." % (name, screens, limit))
+    return problems
 
 
 def build_message(server, record, fence):
@@ -1561,6 +1624,13 @@ def build_message(server, record, fence):
                      % reading)
     else:
         lines.append("Reading links: %s already exists and may not be changed; write no reading file." % reading)
+    if record.get("maxScreens"):
+        lines.append("This is a short course (docs/course-authoring.md section 13): at most %d screens in every lesson."
+                     % record["maxScreens"])
+    if record.get("note"):
+        lines += ["The brief was written from this note, a summary of a chat the learner had. Recap from it what the chat "
+                  "covered; do not claim it covered anything else.",
+                  "[app-note %s]" % fence, record["note"].strip(), "[end app-note %s]" % fence]
     lines.append("You cannot run commands. When you end your turn, the server runs the validator; any problems it "
                  "finds in this course come back to you as the next message.")
     return "\n".join(lines)
@@ -1580,9 +1650,8 @@ def repair_message(server, record, problems, fence, round_no):
 def copy_to_dist(server):
     """Put the freshly published public/content/<field>/{courses,resources}
     into dist/content/, which is what this server serves. Each folder is
-    swapped whole. The service worker's precache list is not changed (that
-    needs a real build); pwa/sw.js fetches the content indexes network-first,
-    and anything not precached comes from the network."""
+    swapped whole. Then the service worker is told of the new files, so the
+    phone keeps them for offline use as it would after a real build."""
     if not os.path.isdir(server.dist):
         return False
     source = os.path.join(server.repo, "public", "content")
@@ -1611,6 +1680,42 @@ def copy_to_dist(server):
                 shutil.rmtree(old, ignore_errors=True)
             else:
                 os.rename(fresh, dst)
+    refresh_service_worker(server.dist)
+    return True
+
+
+def refresh_service_worker(dist):
+    """Rewrite the VERSION and FILES that vite.config.ts filled into dist/sw.js
+    from what dist holds now. To the browser that is a new build: it downloads
+    every file in the background and the app offers "Update"."""
+    path = os.path.join(dist, "sw.js")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            source = fh.read()
+    except OSError:
+        return False
+    files = []
+    for folder, _, names in os.walk(dist):
+        for name in names:
+            rel = os.path.relpath(os.path.join(folder, name), dist).replace(os.sep, "/")
+            if rel != "sw.js" and not name.endswith(".map") and not name.startswith("."):
+                files.append(rel)
+    files.sort()
+    digest = hashlib.sha256()
+    for rel in files:
+        with open(os.path.join(dist, rel), "rb") as fh:
+            digest.update(rel.encode("utf-8") + b"\0" + hashlib.sha256(fh.read()).digest())
+    listed = json.dumps(files, separators=(",", ":"))
+    source, listings = re.subn(r"(?m)^const FILES = \[.*\]$", lambda _: "const FILES = " + listed, source)
+    digest.update(re.sub(r"(?m)^const VERSION = .*$", "", source).encode("utf-8"))
+    source, versions = re.subn(r"(?m)^const VERSION = '[^']*'$", "const VERSION = '%s'" % digest.hexdigest()[:12], source)
+    if (listings, versions) != (1, 1):
+        raise OSError("dist/sw.js changed shape")
+    fd, tmp = tempfile.mkstemp(dir=dist, prefix=".tmp-")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(source)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
     return True
 
 
@@ -1647,6 +1752,76 @@ class BuildProgress:
             build_log(server, record, text)
         elif tool in ("WebSearch", "WebFetch"):
             build_log(server, record, describe(tool, inp, server.repo))
+
+
+class BuildRefused(Exception):
+    """Why a build may not start, with the brief's problems if that is why."""
+
+    def __init__(self, message, problems=()):
+        super().__init__(message)
+        self.problems = list(problems)
+
+
+def prepare_build(server, draft):
+    """Make the records of a build of this draft's brief and return its id;
+    run_build does the work. The caller holds server.turn_lock."""
+    did = draft["id"]
+    text = server.drafts.brief_text(did) or ""
+    brief, problems = check_brief(text, server.library)
+    if problems:
+        raise BuildRefused("The brief has problems.", problems)
+    if os.path.lexists(course_dir(server, brief["courseId"])):
+        raise BuildRefused("A course called %s exists already." % brief["courseId"])
+    note = server.notes.load(draft["noteId"]) if draft.get("noteId") else None
+    bid, sid, at = secrets.token_hex(8), secrets.token_urlsafe(16), now_iso()
+    reading_granted = not os.path.lexists(reading_file(server, brief["nodeId"]))
+    session = {"id": sid, "kind": "build-course", "title": "Build: %s" % brief["title"],
+               "context": {"draftId": did, "buildId": bid, "courseId": brief["courseId"], "nodeId": brief["nodeId"]},
+               "fence": secrets.token_hex(6), "claudeSession": None, "started": at, "updated": at, "turns": 0,
+               "messages": []}
+    record = {"id": bid, "draftId": did, "sessionId": sid, "courseId": brief["courseId"], "nodeId": brief["nodeId"],
+              "nodeName": brief["nodeName"], "title": brief["title"], "state": "queued", "round": 0, "log": [],
+              "problems": [], "started": at, "updated": at, "finished": None, "unread": False,
+              "readingGranted": reading_granted, "brief": text, "briefHash": text_hash(text),
+              "lessonCount": len(brief["lessons"]), "missingWidgets": brief["missingWidgets"], "report": ""}
+    if note:
+        record.update(note=note["text"], maxScreens=NOTE_SCREENS)
+        keep_out_of_git(server, record)
+    server.store.save(session)
+    server.builds.save(record)
+    draft["buildIds"] = (draft.get("buildIds") or []) + [bid]
+    draft["updated"] = at
+    server.drafts.save(draft)
+    server.build = {"id": bid, "session": sid, "stop": False, "validator": None}
+    return bid
+
+
+def keep_out_of_git(server, record):
+    """The repo is public and a course from a note comes from a private chat:
+    list its files in this clone's .git/info/exclude before they are written,
+    so `git add -A` passes them by. `git add -f` still adds them on purpose."""
+    try:
+        found = subprocess.run(["git", "rev-parse", "--show-toplevel", "--git-path", "info/exclude"], cwd=server.repo,
+                               capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise BuildRefused("Could not keep the course out of git (%s)." % error)
+    lines = found.stdout.splitlines()
+    if found.returncode != 0 or len(lines) != 2 or os.path.realpath(lines[0]) != server.repo:
+        return  # not a git checkout: nothing to keep it out of
+    path = os.path.join(server.repo, lines[1])
+    rules = ["/content/%s/courses/%s/" % (FIELD, record["courseId"])]
+    if record["readingGranted"]:
+        rules.append("/content/%s/resources/%s.json" % (FIELD, record["nodeId"]))
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a+", encoding="utf-8") as fh:
+            fh.seek(0)
+            before = fh.read()
+            new = [r for r in rules if r not in before.split("\n")]
+            if new:
+                fh.write(("" if before.endswith("\n") or not before else "\n") + "\n".join(new) + "\n")
+    except OSError as error:
+        raise BuildRefused("Could not keep the course out of git (%s)." % error.strerror)
 
 
 def run_build(server, build_id):
@@ -1777,6 +1952,218 @@ def draft_view(server, draft):
 
 
 # --------------------------------------------------------------------------
+# notes (data/notes/<id>.json): a chat's summary, handed over to become a course
+# --------------------------------------------------------------------------
+#
+# Another program on this PC (Jarvis, reading Mark's inbox) posts a note; the
+# worker thread turns it into a course with nobody there: a plan-note session
+# writes the brief, then the ordinary build runs. One note at a time, behind
+# the same lock as chats. A note's own state is queued, planning, planned or
+# failed; from planned on, what the sender sees is worked out from its draft,
+# which is an ordinary one: the app lists it, and Mark can talk about it or
+# build it by hand. docs/ai-sessions.md section 11 has the contract.
+
+def settings(server):
+    """data/settings.json over the defaults. autoBuild: build a note's course
+    as soon as it is planned, rather than wait for Build this in the app."""
+    out = {"autoBuild": True}
+    try:
+        with open(os.path.join(server.data, "settings.json"), encoding="utf-8") as fh:
+            stored = json.load(fh)
+        out.update({k: v for k, v in stored.items() if k in out and isinstance(v, bool)})
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+
+def note_topic(text):
+    """The note's title: its `Topic:` line, else its first line."""
+    found = re.search(r"(?mi)^\s*topic:[ \t]*(\S.*)$", text)
+    line = found.group(1) if found else next((l for l in text.split("\n") if l.strip()), "")
+    return " ".join(line.split())[:80] or "A note"
+
+
+def save_note(server, note, **changes):
+    note.update(changes, updated=now_iso())
+    server.notes.save(note)
+
+
+def recover_notes(server):
+    """A plan cut off by a restart is made again, a few times at most. (A build
+    cut off is one wants_build says yes to.)"""
+    for note in server.notes.all():
+        if note.get("state") == "planning":
+            if note.get("tries", 0) < NOTE_TRIES:
+                save_note(server, note, state="queued")
+            else:
+                save_note(server, note, state="failed", reason="error",
+                          message="The PC stopped every time the course was being planned.")
+
+
+def last_build(server, draft):
+    ids = (draft or {}).get("buildIds") or []
+    return server.builds.load(ids[-1]) if ids else None
+
+
+def wants_build(server, note):
+    """True if this note's course should be built now without a tap: planned,
+    automatic, and never tried or only cut off by a restart."""
+    if note.get("state") != "planned" or not settings(server)["autoBuild"]:
+        return False
+    draft = server.drafts.load(note["draftId"])
+    if not draft:
+        return False
+    last = last_build(server, draft)
+    return last is None or bool(last.get("interrupted") and len(draft["buildIds"]) < NOTE_TRIES)
+
+
+def notes_loop(server):
+    while not server.closing:
+        server.note_wake.clear()
+        try:
+            notes = sorted(server.notes.all(), key=lambda n: n.get("received") or "")
+            note = next((n for n in notes if n.get("state") == "queued" or wants_build(server, n)), None)
+        except Exception as error:
+            log("could not look through the notes: %r" % error)
+            note = None
+        if note is None:
+            server.note_wake.wait()
+            continue
+        try:
+            (plan_note if note["state"] == "queued" else build_note)(server, note["id"])
+        except Exception as error:  # one bad note must not stop the ones behind it
+            log("note %s failed: %r" % (note["id"], error))
+            try:
+                save_note(server, note, state="failed", reason="error", message="The server hit an error: %s" % error)
+            except Exception as again:
+                log("note %s could not be marked failed: %r" % (note["id"], again))
+                return  # its state cannot be saved, so it would be picked again for ever
+
+
+def plan_note(server, note_id):
+    """Run a plan-note session until its brief passes, then hand the session
+    over to the app as an ordinary new-course chat about that brief."""
+    with server.turn_lock:
+        if server.closing:
+            return
+        with server.note_lock:
+            note = server.notes.load(note_id)
+            did, sid, at = secrets.token_hex(8), secrets.token_urlsafe(16), now_iso()
+            save_note(server, note, state="planning", tries=note.get("tries", 0) + 1, draftId=did)
+        os.makedirs(server.drafts.dir(did))
+        server.drafts.save({"id": did, "sessionId": sid, "created": at, "updated": at, "title": note["title"],
+                            "nodeId": None, "buildIds": [], "noteId": note_id})
+        session = {"id": sid, "kind": "plan-note", "title": "New course", "fence": secrets.token_hex(6),
+                   "context": {"draftId": did, "nodeId": None}, "claudeSession": None, "started": at, "updated": at,
+                   "turns": 0, "messages": []}
+        server.store.save(session)
+        try:
+            save_note(server, note, **plan_outcome(server, session, note["text"]))
+        finally:
+            session["kind"] = "new-course"
+            server.store.save(session)
+
+
+def plan_outcome(server, session, text):
+    """The note's next state, reason and message, after up to PLAN_REPAIRS + 1 turns."""
+    did, problems = session["context"]["draftId"], []
+
+    def failed(message, reason="error"):
+        return {"state": "failed", "reason": reason, "message": message[:500]}
+
+    for _ in range(PLAN_REPAIRS + 1):
+        outcome = {}
+
+        def emit(name, data):
+            if name in ("done", "error"):
+                outcome[name] = data
+
+        run_turn(server, session, text, None, emit)
+        if "error" in outcome:
+            return failed("The course could not be planned: %s" % outcome["error"].get("message"))
+        reply = str(outcome["done"].get("text") or "")
+        if outcome["done"].get("stopped"):
+            return failed("Planning the course was stopped.")
+        brief = server.drafts.brief_text(did)
+        if not brief:
+            if NOT_MATHS.search(reply):
+                return failed("Rabbit Hole only does maths for now, and this note is about something else.", "not-maths")
+            return failed("The planner wrote no plan. It said: %s" % reply[-300:])
+        _, problems = check_brief(brief, server.library)
+        if not problems:
+            return {"state": "planned", "reason": None, "message": None}
+        text = "Fix the problems the app found in the brief."
+    return failed("The plan still had problems: %s" % " ".join(problems))
+
+
+def build_note(server, note_id):
+    """Build a planned note's course in this thread. run_build frees the lock."""
+    server.turn_lock.acquire()
+    handed_over = False
+    try:
+        note = server.notes.load(note_id)
+        # Looked at again now the lock is held: Mark may have built it, or switched automatic off.
+        if server.closing or not wants_build(server, note):
+            return
+        try:
+            bid = prepare_build(server, server.drafts.load(note["draftId"]))
+        except BuildRefused as refused:
+            save_note(server, note, state="failed", reason="error", message=" ".join([str(refused)] + refused.problems)[:500])
+            return
+        handed_over = True
+        run_build(server, bid)
+    finally:
+        if not handed_over:
+            server.build = None
+            server.turn_lock.release()
+
+
+def note_view(server, note):
+    """What the sender sees: building until it is done or failed, or waiting for a tap."""
+    out = {"id": note["id"], "state": "building", "step": note["state"], "reason": note.get("reason"),
+           "message": note.get("message"), "title": note["title"], "courseId": None, "link": None, "updated": note["updated"]}
+    if note["state"] == "failed":
+        out["state"] = "failed"
+    elif note["state"] == "queued":
+        out["message"] = "The course on %s is waiting its turn." % note["title"]
+    elif note["state"] == "planning":
+        out["message"] = "The course on %s is being planned." % note["title"]
+    else:
+        draft = server.drafts.load(note["draftId"])
+        if not draft:
+            return dict(out, state="failed", reason="error", message="The course's plan is gone.")
+        # Before the draft is read: the worker may start the build in between, and it would look like waiting.
+        pending = wants_build(server, note)
+        draft = server.drafts.load(note["draftId"]) or draft
+        view, last = draft_view(server, draft), last_build(server, draft)
+        title = out["title"] = view["title"]
+        out["updated"] = max(note["updated"], (last or {}).get("updated") or "")
+        if view["state"] == "built":
+            link, lessons = course_link(server, last)
+            out.update(state="done", step="done", courseId=last["courseId"], link=link,
+                       message="Your course is ready: %s%s." % (title, ", %d short lessons" % lessons if lessons else ""))
+        elif view["state"] == "building" or pending:
+            out.update(step="building", message="The course %s is being built." % title)
+        elif view["state"] == "failed":
+            out.update(state="failed", step="failed", reason="error",
+                       message="The course %s was not built: %s" % (title, " ".join(last.get("problems") or [])[:300]))
+        else:
+            out.update(state="waiting", step="waiting",
+                       message="The course %s is planned. Tap Build this in Rabbit Hole to make it." % title)
+    return out
+
+
+def course_link(server, build):
+    """(the app's address for the course's first lesson, how many lessons), from its files."""
+    try:
+        with open(os.path.join(course_dir(server, build["courseId"]), "course.json"), encoding="utf-8") as fh:
+            lessons = json.load(fh)["lessons"]
+        return "#%s/learn/%s/%s" % (build["nodeId"], build["courseId"], lessons[0]["id"]), len(lessons)
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None, 0
+
+
+# --------------------------------------------------------------------------
 # HTTP
 # --------------------------------------------------------------------------
 
@@ -1871,7 +2258,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path.startswith("/api/"):
             if url.path == "/api/state":
-                return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS),
+                return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS), "accepts": ["note"],
+                                        "settings": settings(self.server),
                                         "busy": self.server.current["proc"] is not None})
             if url.path == "/api/sessions":
                 records = sorted(self.server.store.all(), key=lambda r: r.get("updated") or "", reverse=True)
@@ -1909,6 +2297,14 @@ class Handler(BaseHTTPRequestHandler):
                 if not record:
                     return self._json(404, {"error": "no such build"})
                 return self._json(200, build_view(record))
+            if url.path == "/api/note":
+                nid = (query.get("id") or [""])[0]
+                if not NOTE_ID.match(nid):
+                    return self._json(400, {"error": "bad note id"})
+                note = self.server.notes.load(nid)
+                if not note:
+                    return self._json(404, {"error": "no such note"})
+                return self._json(200, note_view(self.server, note))
             if url.path == "/api/builds":
                 records = sorted(self.server.builds.all(), key=lambda r: r.get("started") or "", reverse=True)
                 return self._json(200, {"builds": [build_summary(r) for r in records[:50]]})
@@ -1938,6 +2334,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._stop_build(body)
             if path == "/api/build/seen":
                 return self._seen_build(body)
+            if path == "/api/note":
+                return self._note(body)
+            if path == "/api/settings":
+                return self._settings(body)
         except Invalid as error:
             return self._json(error.status, {"error": str(error)})
         return self._json(404, {"error": "no such route"})
@@ -1979,8 +2379,7 @@ class Handler(BaseHTTPRequestHandler):
         draft = server.drafts.load(did)
         if not draft:
             return self._json(404, {"error": "no such draft"})
-        text = server.drafts.brief_text(did)
-        if not text:
+        if not server.drafts.brief_text(did):
             return self._json(409, {"error": "There is no brief yet. Keep talking until the session writes one."})
         if server.build is not None:
             return self._json(409, {"error": "A course is already being built. One at a time."})
@@ -1988,31 +2387,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(409, {"error": "A chat reply is still being written. Build when it has finished."})
         started = False
         try:
-            brief, problems = check_brief(text, server.library)
-            if problems:
-                return self._json(409, {"error": "The brief has problems.", "problems": problems})
-            if os.path.lexists(course_dir(server, brief["courseId"])):
-                return self._json(409, {"error": "A course called %s exists already." % brief["courseId"]})
-            bid, sid, at = secrets.token_hex(8), secrets.token_urlsafe(16), now_iso()
-            reading_granted = not os.path.lexists(reading_file(server, brief["nodeId"]))
-            session = {"id": sid, "kind": "build-course", "title": "Build: %s" % brief["title"],
-                       "context": {"draftId": did, "buildId": bid, "courseId": brief["courseId"], "nodeId": brief["nodeId"]},
-                       "fence": secrets.token_hex(6), "claudeSession": None, "started": at, "updated": at, "turns": 0,
-                       "messages": []}
-            record = {"id": bid, "draftId": did, "sessionId": sid, "courseId": brief["courseId"], "nodeId": brief["nodeId"],
-                      "nodeName": brief["nodeName"], "title": brief["title"], "state": "queued", "round": 0, "log": [],
-                      "problems": [], "started": at, "updated": at, "finished": None, "unread": False,
-                      "readingGranted": reading_granted, "brief": text, "briefHash": text_hash(text),
-                      "lessonCount": len(brief["lessons"]), "missingWidgets": brief["missingWidgets"], "report": ""}
-            server.store.save(session)
-            server.builds.save(record)
-            draft["buildIds"] = (draft.get("buildIds") or []) + [bid]
-            draft["updated"] = at
-            server.drafts.save(draft)
-            server.build = {"id": bid, "session": sid, "stop": False, "validator": None}
+            bid = prepare_build(server, draft)
             threading.Thread(target=run_build, args=(server, bid), daemon=True).start()
             started = True
             return self._json(200, {"buildId": bid})
+        except BuildRefused as refused:
+            return self._json(409, {"error": str(refused), **({"problems": refused.problems} if refused.problems else {})})
         finally:
             if not started:
                 server.build = None
@@ -2033,6 +2413,34 @@ class Handler(BaseHTTPRequestHandler):
         if job.get("validator") is not None:
             _kill(job["validator"])
         return self._json(200, {"stopped": True})
+
+    def _note(self, body):
+        """Take a note, or say how it is going: posting one twice builds it once."""
+        server = self.server
+        nid, text, retry = body.get("id"), body.get("text"), body.get("retry", False)
+        if not isinstance(nid, str) or not NOTE_ID.match(nid):
+            raise Invalid("id must be 1 to 128 letters, digits, _ or -")
+        if not isinstance(text, str) or not text.strip() or len(text.encode("utf-8", "replace")) > MAX_NOTE:
+            raise Invalid("text must be 1 to %d bytes" % MAX_NOTE)
+        if not isinstance(retry, bool):
+            raise Invalid("retry must be true or false")
+        with server.note_lock:
+            note = server.notes.load(nid)
+            if note is None or (retry and note_view(server, note)["state"] == "failed"):
+                at = now_iso()
+                note = {"id": nid, "text": text.strip(), "title": note_topic(text), "state": "queued", "tries": 0,
+                        "draftId": None, "reason": None, "message": None, "received": at, "updated": at}
+                server.notes.save(note)
+                server.note_wake.set()
+            return self._json(200, note_view(server, note))
+
+    def _settings(self, body):
+        """Change data/settings.json; answers with all the settings."""
+        if set(body) != {"autoBuild"} or not isinstance(body["autoBuild"], bool):
+            raise Invalid("send autoBuild, true or false")
+        write_json(os.path.join(self.server.data, "settings.json"), {**settings(self.server), **body})
+        self.server.note_wake.set()  # a plan that was waiting may now be built
+        return self._json(200, settings(self.server))
 
     def _seen_build(self, body):
         bid = body.get("buildId")
