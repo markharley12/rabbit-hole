@@ -52,7 +52,7 @@ describe('making a new course', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Make a course here' }))
     expect(window.location.hash).toBe('#15Axx/new-course')
-    expect(await screen.findByText('Say what you want to learn. A rough idea is enough.', {}, { timeout: 5000 })).toBeTruthy()
+    expect(await screen.findByText('Say what you want to learn. A rough idea is enough.')).toBeTruthy()
     expect(screen.getByText('From Basic linear algebra')).toBeTruthy()
 
     await goTo('15Axx/courses')

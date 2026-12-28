@@ -62,7 +62,6 @@ const goTo = async (hash: string) => {
   })
 }
 
-const LOAD = { timeout: 5000 }
 const NOW = new Date(2026, 10, 16, 12, 0)
 const clockAt = (date: Date) => vi.setSystemTime(date)
 const PROGRESS_KEY = `rabbit-hole:progress:${course.id}`
@@ -146,7 +145,7 @@ describe('the badge and the entry lines', () => {
     earnLesson1()
     serve()
     render(<App />)
-    const button = await screen.findByRole('button', { name: 'Review, 5 due' }, LOAD)
+    const button = await screen.findByRole('button', { name: 'Review, 5 due' })
     expect(button.textContent).toBe('5')
   })
 
@@ -162,19 +161,19 @@ describe('the badge and the entry lines', () => {
     earnLesson1(new Date(2026, 10, 16, 9, 0))
     serve()
     const { unmount } = render(<App />)
-    await screen.findByRole('button', { name: 'Review' }, LOAD)
+    await screen.findByRole('button', { name: 'Review' })
     await waitFor(() => expect(screen.queryByRole('button', { name: /due/ })).toBeNull())
     unmount()
     clockAt(new Date(2026, 10, 17, 8, 0))
     render(<App />)
-    await screen.findByRole('button', { name: /Review, \d+ due/ }, LOAD)
+    await screen.findByRole('button', { name: /Review, \d+ due/ })
   })
 
   it('the root sheet and the Courses menu each offer one quiet line, only when something is due', async () => {
     earnLesson1()
     serve()
     render(<App />)
-    const line = await screen.findByRole('button', { name: '5 to review' }, LOAD)
+    const line = await screen.findByRole('button', { name: '5 to review' })
     expect(line.closest('.sheet')).toBeTruthy()
     // Not on the sheet of a node below the root.
     await goTo('analysis')
@@ -205,7 +204,7 @@ describe('a session', () => {
 
     const seen: string[] = []
     for (let i = 1; i <= 5; i++) {
-      await screen.findByText(`${i} of 5`, {}, LOAD)
+      await screen.findByText(`${i} of 5`)
       const formula = screen.queryByRole('button', { name: 'Show the formula' })
       if (formula) {
         const name = screen.getByRole('heading', { level: 2 }).textContent!
@@ -296,19 +295,19 @@ describe('a session', () => {
       }),
     )
     const { unmount } = render(<App />)
-    await screen.findByRole('button', { name: 'Review' }, LOAD)
+    await screen.findByRole('button', { name: 'Review' })
     expect(document.querySelector('.review-badge')).toBeNull()
     unmount()
     clockAt(new Date(2026, 10, 17, 7, 30))
     render(<App />)
-    await screen.findByRole('button', { name: 'Review, 3 due' }, LOAD)
+    await screen.findByRole('button', { name: 'Review, 3 due' })
   })
 
   it('closing part way keeps what was graded and leaves the rest due', async () => {
     earnLesson1(new Date(2026, 10, 14, 11, 0), false)
     serve()
     await openReview()
-    await screen.findByText('1 of 2', {}, LOAD)
+    await screen.findByText('1 of 2')
     fireEvent.click(screen.getByRole('button', { name: 'Show the formula' }))
     fireEvent.click(screen.getByRole('button', { name: 'Got it' }))
     await screen.findByText('2 of 2')
@@ -322,7 +321,7 @@ describe('a session', () => {
     earnLesson1(new Date(2026, 10, 16, 9, 0))
     serve()
     await openReview()
-    expect(await screen.findByRole('heading', { name: 'Nothing to review today.' }, LOAD)).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Nothing to review today.' })).toBeTruthy()
     expect(screen.getByText('The next review is due tomorrow.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Back to the map' }))
     await waitFor(() => expect(window.location.hash).not.toMatch(/review/))
@@ -331,7 +330,7 @@ describe('a session', () => {
   it('tells a new learner how items arrive', async () => {
     serve()
     await openReview()
-    expect(await screen.findByRole('heading', { name: 'Nothing to review today.' }, LOAD)).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Nothing to review today.' })).toBeTruthy()
     expect(screen.getByText('Finish a lesson and its key steps come back here after a day.')).toBeTruthy()
   })
 
@@ -341,7 +340,7 @@ describe('a session', () => {
     serve([`./content/maths/courses/${course.id}/${L1}.json`, `./content/maths/courses/${course.id}/cheatsheet.json`])
     await openReview()
     for (let i = 1; i <= 3; i++) {
-      await screen.findByText(`${i} of 3`, {}, LOAD)
+      await screen.findByText(`${i} of 3`)
       expect(await screen.findByText('This question could not be loaded, so it is skipped for now.')).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     }
@@ -356,7 +355,7 @@ describe('a session', () => {
     earnLesson1()
     serve()
     await openReview()
-    await screen.findByText('1 of 5', {}, LOAD)
+    await screen.findByText('1 of 5')
     expect(window.location.hash).toMatch(/\/review$/)
     fireEvent.click(screen.getByRole('button', { name: 'Close review' }))
     await waitFor(() => expect(window.location.hash).not.toMatch(/review/))

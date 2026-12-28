@@ -41,7 +41,7 @@ const goTo = async (hash: string) => {
     window.dispatchEvent(new HashChangeEvent('hashchange'))
   })
 }
-const title = (name: string) => screen.findByRole('heading', { level: 1, name }, { timeout: 5000 })
+const title = (name: string) => screen.findByRole('heading', { level: 1, name })
 // The trail above can hold a button of the same name.
 const press = (name: string) =>
   within(screen.getByRole('group', { name: 'Which map' })).getByRole('button', { name }).getAttribute('aria-pressed')
@@ -106,7 +106,7 @@ describe('two maps', () => {
     expect(screen.queryByText(maths.title)).toBeNull()
 
     await goTo(`computer-architecture/learn/${other.id}/${lesson.id}`)
-    expect((await screen.findAllByText(lesson.title, {}, { timeout: 5000 })).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(lesson.title)).length).toBeGreaterThan(0)
     const urls = vi.mocked(fetch).mock.calls.map(([url]) => url)
     expect(urls).toContain(`./content/everything-else/courses/${other.id}/${lesson.id}.json`)
   })

@@ -40,7 +40,6 @@ const finish = (course: Course, upTo = course.lessons.length) => {
   localStorage.setItem(`rabbit-hole:progress:${course.id}`, JSON.stringify({ format: 1, lessons, lastLesson: course.lessons[upTo - 1].id }))
 }
 
-const LOAD = { timeout: 5000 }
 
 beforeEach(() => {
   window.location.hash = ''
@@ -101,7 +100,7 @@ describe('the end of the last lesson', () => {
   it('recommends the next course, with the way back as a quiet second button', async () => {
     finish(lsq)
     await goTo(`15Axx/learn/${lsq.id}/${last(lsq)}`)
-    const next = await screen.findByRole('button', { name: `Next course: ${pca.title}` }, LOAD)
+    const next = await screen.findByRole('button', { name: `Next course: ${pca.title}` })
     expect(screen.getByRole('button', { name: 'Back to the map' }).className).toContain('text-button')
     expect(screen.queryByRole('button', { name: 'Course finished: back to the map' })).toBeNull()
     fireEvent.click(next)
@@ -112,7 +111,7 @@ describe('the end of the last lesson', () => {
   it('is as before when the course leads nowhere', async () => {
     finish(pca)
     await goTo(`62Hxx/learn/${pca.id}/${last(pca)}`)
-    expect(await screen.findByRole('button', { name: 'Course finished: back to the map' }, LOAD)).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Course finished: back to the map' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Next course/ })).toBeNull()
   })
 
@@ -120,13 +119,13 @@ describe('the end of the last lesson', () => {
     finish(lsq)
     finish(pca)
     await goTo(`15Axx/learn/${lsq.id}/${last(lsq)}`)
-    expect(await screen.findByRole('button', { name: 'Course finished: back to the map' }, LOAD)).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Course finished: back to the map' })).toBeTruthy()
   })
 
   it('does not change the end of a lesson that is not the last', async () => {
     finish(lsq, 1)
     await goTo(`15Axx/learn/${lsq.id}/${lsq.lessons[0].id}`)
-    expect(await screen.findByRole('button', { name: `Next lesson: ${lsq.lessons[1].title}` }, LOAD)).toBeTruthy()
+    expect(await screen.findByRole('button', { name: `Next lesson: ${lsq.lessons[1].title}` })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Next course/ })).toBeNull()
   })
 })
