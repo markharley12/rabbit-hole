@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "id": "one-instruction-at-a-time",
+  "title": "One instruction at a time",
+  "summary": "The loop a CPU repeats: fetch, decode, execute, write back.",
+  "data": {
+    "start": 400,
+    "size": 4,
+    "count": 3,
+    "stages": 4,
+    "ghz": 4
+  },
+  "blocks": [
+    {
+      "type": "text",
+      "id": "the-parts",
+      "title": "The loop and its parts",
+      "body": "A program is a list of instructions held in memory. The CPU works through them with one loop: **fetch** an instruction, **decode** it, **execute** it, **write back** the result.\n\nHere is that loop for one instruction that adds two numbers.",
+      "widget": {
+        "name": "box-diagram",
+        "caption": "Go through it once in order. Then tap any box to read what it does.",
+        "params": {
+          "parts": [
+            {
+              "id": "counter",
+              "name": "Program counter",
+              "col": 1,
+              "row": 1,
+              "say": "Holds the address in memory of the next instruction. It belongs to the control unit, and is drawn apart here to show the path."
+            },
+            {
+              "id": "memory",
+              "name": "Memory",
+              "col": 3,
+              "row": 1,
+              "say": "Holds the program's instructions and its data, side by side."
+            },
+            {
+              "id": "instruction",
+              "name": "Instruction register",
+              "col": 3,
+              "row": 2,
+              "say": "Holds the instruction being carried out. It belongs to the control unit too."
+            },
+            {
+              "id": "control",
+              "name": "Control unit",
+              "col": 2,
+              "row": 2,
+              "say": "Drives each instruction through the other parts."
+            },
+            {
+              "id": "registers",
+              "name": "Registers",
+              "col": 1,
+              "row": 3,
+              "say": "A few small, very fast places for the numbers in use."
+            },
+            {
+              "id": "alu",
+              "name": "ALU",
+              "col": 3,
+              "row": 3,
+              "say": "The arithmetic logic unit: it adds, subtracts and does logic such as OR."
+            }
+          ],
+          "arrows": [
+            {
+              "from": "counter",
+              "to": "memory"
+            },
+            {
+              "from": "memory",
+              "to": "instruction"
+            },
+            {
+              "from": "instruction",
+              "to": "control"
+            },
+            {
+              "from": "control",
+              "to": "registers"
+            },
+            {
+              "from": "registers",
+              "to": "alu"
+            },
+            {
+              "from": "alu",
+              "to": "registers"
+            }
+          ],
+          "steps": [
+            {
+              "part": "counter",
+              "say": "Fetch: the program counter gives the address of the next instruction."
+            },
+            {
+              "part": "memory",
+              "say": "Fetch: memory returns the instruction stored at that address."
+            },
+            {
+              "part": "instruction",
+              "say": "Fetch: the instruction goes into the instruction register, and the program counter moves on to the one after."
+            },
+            {
+              "part": "control",
+              "say": "Decode: the instruction's bits say what to do (add), which two registers to read and where the result goes."
+            },
+            {
+              "part": "registers",
+              "say": "Decode: the two numbers are read from their registers."
+            },
+            {
+              "part": "alu",
+              "say": "Execute: the ALU adds them."
+            },
+            {
+              "part": "registers",
+              "say": "Write back: the sum is stored in the result's register."
+            }
+          ]
+        }
+      },
+      "next": "Put the stages in order"
+    },
+    {
+      "type": "order",
+      "id": "order-the-stages",
+      "title": "The four stages",
+      "review": true,
+      "why": "The rest of this course is about running these four stages faster, so it helps to have them in your head.",
+      "prompt": "One instruction adds two registers. Put what the CPU does in order.",
+      "items": [
+        {
+          "id": "fetch",
+          "text": "Copy the instruction from memory into the instruction register."
+        },
+        {
+          "id": "decode",
+          "text": "Split that instruction into its parts, and read the two registers it names."
+        },
+        {
+          "id": "execute",
+          "text": "Add the two numbers just read."
+        },
+        {
+          "id": "write-back",
+          "text": "Store the sum in a register."
+        }
+      ],
+      "say": {
+        "decode": "To split an instruction up, the CPU must already have it.",
+        "execute": "Which numbers? They have to be read first."
+      },
+      "hint": "Ask of each line: what does it need that another line provides?",
+      "solution": "Fetch, decode, execute, write back.",
+      "next": "Follow the program counter"
+    },
+    {
+      "type": "step",
+      "id": "the-counter-moves-on",
+      "title": "The counter moves on",
+      "review": true,
+      "define": [
+        {
+          "term": "program counter",
+          "meaning": "The part of the CPU that holds the address of the next instruction to fetch."
+        }
+      ],
+      "why": "Nothing tells the CPU which instruction comes next except this one number.",
+      "prompt": "Each instruction is 4 bytes long, and every byte in memory has its own address. The program counter holds 400. The CPU fetches 3 instructions, one after another. What does the program counter hold now?",
+      "answer": {
+        "fields": [
+          {
+            "name": "pc",
+            "label": "program counter =",
+            "key": "412"
+          }
+        ],
+        "verify": "start + count*size",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "pc": "403"
+            },
+            "say": "That adds 1 per instruction. Each is 4 bytes, and each byte has its own address."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "pc": "408"
+            },
+            "say": "That is where the third instruction starts. Fetching it moves the counter on once more."
+          }
+        ]
+      },
+      "hints": [
+        "The counter moves on once per fetch. By how much?",
+        "It must point at the first byte of the next instruction, so it moves by the length of one.",
+        "After one fetch it holds 404."
+      ],
+      "check": {
+        "say": "Write down where each of the three instructions starts. The answer is one instruction past the last."
+      },
+      "solution": "The counter points at the fourth instruction, ready for the next fetch.",
+      "next": "What about an if?"
+    },
+    {
+      "type": "choice",
+      "id": "how-to-jump",
+      "title": "Jumping",
+      "why": "Loops and `if`s do not run straight down the list.",
+      "prompt": "An `if` turns out false, so the program must skip its next 5 instructions. What does the CPU change to do that?",
+      "options": [
+        {
+          "id": "counter",
+          "text": "The program counter",
+          "correct": true,
+          "say": "Right. The next fetch uses whatever address is in it, so writing a new address there is a jump."
+        },
+        {
+          "id": "register",
+          "text": "The instruction register",
+          "correct": false,
+          "say": "That holds the instruction being carried out. By then the choice of what to fetch has been made."
+        },
+        {
+          "id": "memory",
+          "text": "The instructions in memory",
+          "correct": false,
+          "say": "The program stays as it is. Skipping only means not fetching some of it."
+        },
+        {
+          "id": "alu",
+          "text": "The ALU",
+          "correct": false,
+          "say": "The ALU can do the comparison, but it does not decide where the next instruction comes from."
+        }
+      ],
+      "hint": "What decides which instruction is fetched next?",
+      "solution": "Loops, `if`s and function calls all work this way: they change the program counter.",
+      "next": "How long does it take?"
+    },
+    {
+      "type": "step",
+      "id": "time-for-one",
+      "title": "How long one instruction takes",
+      "define": [
+        {
+          "term": "clock cycle",
+          "meaning": "The gap between two ticks of the CPU's clock. Clock speed is 1 divided by it."
+        }
+      ],
+      "why": "The next lesson makes this faster, so first find out what there is to beat.",
+      "prompt": "A CPU's clock runs at 4 GHz, which is 4 ticks every nanosecond. Each of the 4 stages takes one clock cycle. How long is one cycle, and how long does one instruction take?",
+      "answer": {
+        "fields": [
+          {
+            "name": "c",
+            "label": "one cycle, in ns =",
+            "key": "1/4"
+          },
+          {
+            "name": "i",
+            "label": "one instruction, in ns =",
+            "key": "1"
+          }
+        ],
+        "verify": "vec(1/ghz, stages/ghz)",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "c": "4"
+            },
+            "say": "That is the number of ticks in a nanosecond. The gap between them is 1 divided by it."
+          }
+        ]
+      },
+      "hints": [
+        "If 4 ticks fit in one nanosecond, how long is the gap between two ticks?",
+        "An instruction needs one cycle for each stage. Count the stages.",
+        "One cycle is $1 \\div 4$ ns, and there are 4 of them."
+      ],
+      "check": {
+        "say": "Multiply the cycle time by the clock speed: ticks per nanosecond times nanoseconds per tick is 1."
+      },
+      "solution": "One instruction per nanosecond. In that time each part of the CPU was busy for only one cycle in four.",
+      "next": "Finish the lesson"
+    }
+  ]
+}

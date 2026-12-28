@@ -1,0 +1,197 @@
+{
+  "format": 1,
+  "id": "more-cores",
+  "title": "More cores, and their limit",
+  "summary": "Why CPUs grew more cores, and why ten cores are rarely ten times faster.",
+  "data": {
+    "serial": 10,
+    "split": 30,
+    "few": 3,
+    "many": 30
+  },
+  "blocks": [
+    {
+      "type": "choice",
+      "id": "why-cores",
+      "title": "Why not a faster clock?",
+      "why": "A recap: pipelines, branch prediction and caches all make one stream of instructions run faster. Until the early 2000s, clocks kept getting faster too.",
+      "prompt": "Why did CPU makers then turn to putting several cores on a chip, rather than keep raising the clock speed?",
+      "options": [
+        {
+          "id": "power",
+          "text": "A faster clock would have used far too much power",
+          "correct": true,
+          "say": "Right. Clock speeds could not go on rising without a great increase in power."
+        },
+        {
+          "id": "transistors",
+          "text": "They could not fit more transistors on a chip",
+          "correct": false,
+          "say": "The number of transistors went on growing. The extra ones are what the added cores are made of."
+        },
+        {
+          "id": "pipeline",
+          "text": "A pipeline works only with a slow clock",
+          "correct": false,
+          "say": "Pipelines and fast clocks go together. The limit was somewhere else."
+        }
+      ],
+      "hint": "Think of what a chip turns electricity into.",
+      "solution": "A **core** is a complete CPU of its own: it can fetch and run its own instructions.",
+      "next": "What do more cores do?"
+    },
+    {
+      "type": "choice",
+      "id": "one-stream",
+      "title": "One program, eight cores",
+      "why": "This is why a new computer with more cores may not make an old program faster.",
+      "prompt": "A program is written as a single stream of instructions. It has a CPU with 8 cores to itself. How does it run, compared with one of those cores alone?",
+      "options": [
+        {
+          "id": "same",
+          "text": "About the same speed",
+          "correct": true,
+          "say": "Right. One stream runs on one core at a time. The programmer has to split the work before the others can help."
+        },
+        {
+          "id": "eight",
+          "text": "8 times faster",
+          "correct": false,
+          "say": "Only if its work were split into 8 streams that never wait for each other. The CPU does not do that split by itself."
+        },
+        {
+          "id": "slower",
+          "text": "8 times slower",
+          "correct": false,
+          "say": "The other cores do not slow it down. They sit idle, or run other programs."
+        }
+      ],
+      "hint": "What would the other 7 cores fetch?",
+      "next": "Split the work"
+    },
+    {
+      "type": "step",
+      "id": "three-cores",
+      "title": "Three cores",
+      "define": [
+        {
+          "term": "speedup",
+          "meaning": "The time on one core divided by the time on several."
+        }
+      ],
+      "why": "Often only part of a program can be split: some of the work has to happen in one go.",
+      "prompt": "Take a program that needs 40 minutes on one core. 10 of those minutes cannot be split. The other 30 split evenly over any number of cores. How long does it take on 3 cores, and what is the speedup?",
+      "answer": {
+        "fields": [
+          {
+            "name": "t",
+            "label": "minutes =",
+            "key": "20"
+          },
+          {
+            "name": "s",
+            "label": "speedup =",
+            "key": "2"
+          }
+        ],
+        "verify": "vec(serial + split/few, (serial + split)/(serial + split/few))",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "t": "40/3"
+            },
+            "say": "That splits all 40 minutes. 10 of them cannot be split."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "t": "10"
+            },
+            "say": "That is the split part alone. The 10 minutes still have to happen."
+          }
+        ]
+      },
+      "hints": [
+        "Only one of the two parts gets shorter.",
+        "The 30 minutes are shared by 3 cores. The 10 minutes are not.",
+        "The time is $10 + 30 \\div 3$."
+      ],
+      "check": {
+        "say": "Speedup times the new time should give back 40 minutes."
+      },
+      "solution": "Three cores, but only twice as fast.",
+      "next": "Add many more"
+    },
+    {
+      "type": "step",
+      "id": "thirty-cores",
+      "title": "Thirty cores",
+      "why": "Ten times more cores should show what is really in the way.",
+      "prompt": "The same program: 10 minutes that cannot be split, and 30 that split evenly. How many minutes does it take on 30 cores?",
+      "answer": {
+        "fields": [
+          {
+            "name": "t",
+            "label": "minutes =",
+            "key": "11"
+          }
+        ],
+        "verify": "serial + split/many",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "t": "1"
+            },
+            "say": "That is the split part alone. The 10 minutes still have to happen."
+          }
+        ]
+      },
+      "hints": [
+        "Again, only the 30 minutes get shorter.",
+        "How much of the 30 does each of the 30 cores get?",
+        "Each core gets 1 minute of the split part."
+      ],
+      "solution": "Ten times the cores took it only from 20 minutes to 11. Almost all that is left is the part that cannot be split.",
+      "next": "Where does it stop?"
+    },
+    {
+      "type": "step",
+      "id": "the-limit",
+      "title": "The limit",
+      "review": true,
+      "why": "This is **Amdahl's law**: the part that cannot be split sets a limit that no number of cores can pass.",
+      "prompt": "A program needs 40 minutes on one core, and 10 of those minutes cannot be split. However many cores it gets, which speedup can it never pass?",
+      "answer": {
+        "fields": [
+          {
+            "name": "s",
+            "label": "speedup =",
+            "key": "4"
+          }
+        ],
+        "verify": "(serial + split)/serial",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "s": "3"
+            },
+            "say": "That compares the part that splits with the part that does not. Speedup compares the whole time on one core."
+          }
+        ]
+      },
+      "hints": [
+        "Imagine so many cores that the split part takes no time at all.",
+        "What is left is the part that cannot be split. Compare it with the 40 minutes.",
+        "The speedup is $40 \\div 10$."
+      ],
+      "check": {
+        "say": "The part that cannot be split is a quarter of the program. The limit is 1 divided by that fraction."
+      },
+      "solution": "A quarter of the program cannot be split, so 4 times is the most there is. To go further, shrink that quarter.",
+      "next": "Finish the course"
+    }
+  ]
+}

@@ -80,6 +80,13 @@ export const SheetIcon = () => (
   </Icon>
 )
 
+export const SourcesIcon = () => (
+  <Icon>
+    <path d="M10 14a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7L12 6.3" />
+    <path d="M14 10a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1.2-1.2" />
+  </Icon>
+)
+
 export const AskIcon = () => (
   <Icon>
     <path d="M4 5h16v11H10l-4 4v-4H4z" />

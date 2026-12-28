@@ -1,0 +1,215 @@
+{
+  "format": 1,
+  "id": "pipelining",
+  "title": "Pipelining: an assembly line",
+  "summary": "Start the next instruction before the last one has finished.",
+  "data": {
+    "stages": 4,
+    "n": 5,
+    "many": 1000
+  },
+  "blocks": [
+    {
+      "type": "choice",
+      "id": "idle-parts",
+      "title": "What sits idle?",
+      "why": "A recap: each instruction is fetched, decoded, executed and written back, one clock cycle each.",
+      "prompt": "Suppose the CPU finishes each instruction before it starts the next. While an instruction is being executed, what is the hardware that fetches instructions doing?",
+      "options": [
+        {
+          "id": "nothing",
+          "text": "Nothing: it waits",
+          "correct": true,
+          "say": "Right. It works for one cycle in four, and so does the hardware of every other stage."
+        },
+        {
+          "id": "next",
+          "text": "Fetching the next instruction",
+          "correct": false,
+          "say": "That is the idea this lesson is about. But here the CPU finishes one instruction before starting the next."
+        },
+        {
+          "id": "same",
+          "text": "Fetching the same instruction again",
+          "correct": false,
+          "say": "One fetch is enough: the instruction stays in the instruction register."
+        }
+      ],
+      "hint": "Only one instruction is in the CPU at a time.",
+      "next": "Count the cost"
+    },
+    {
+      "type": "step",
+      "id": "without-a-pipeline",
+      "title": "One at a time",
+      "why": "This is the number to beat.",
+      "prompt": "Each instruction takes 4 cycles, and each one finishes before the next starts. How many cycles do 5 instructions take?",
+      "answer": {
+        "fields": [
+          {
+            "name": "c",
+            "label": "cycles =",
+            "key": "20"
+          }
+        ],
+        "verify": "stages*n",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "c": "8"
+            },
+            "say": "That is what they take when they overlap. Here each waits for the one before."
+          }
+        ]
+      },
+      "hints": [
+        "The second instruction starts only when the first is done.",
+        "So the cycles of each instruction add up.",
+        "Two instructions take $4 + 4$ cycles."
+      ],
+      "next": "Now overlap them"
+    },
+    {
+      "type": "step",
+      "id": "with-a-pipeline",
+      "title": "Overlapped",
+      "review": true,
+      "define": [
+        {
+          "term": "pipeline",
+          "meaning": "A CPU's stages working like an assembly line: each stage handles a different instruction in the same cycle."
+        }
+      ],
+      "why": "A CPU with a pipeline starts a new instruction every cycle, as an assembly line starts a new car before the last one is done.",
+      "prompt": "There are 4 stages of one cycle each. A new instruction starts every cycle, and nothing ever has to wait. How many cycles pass from the start of the first instruction to the end of the fifth?",
+      "answer": {
+        "fields": [
+          {
+            "name": "c",
+            "label": "cycles =",
+            "key": "8"
+          }
+        ],
+        "verify": "stages + n - 1",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "c": "20"
+            },
+            "say": "That is without overlap. Here the second instruction starts in cycle 2."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "c": "5"
+            },
+            "say": "In cycle 5 the fifth instruction only starts. It still has stages to go."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "c": "9"
+            },
+            "say": "One too many: the first instruction finishes in cycle 4 itself, and 4 more finish after it."
+          }
+        ]
+      },
+      "hints": [
+        "Draw a row for each instruction, each row starting one cycle later than the row above.",
+        "The first instruction is done after cycle 4. When is the second one done?",
+        "The second is done after cycle 5 and the third after cycle 6."
+      ],
+      "check": {
+        "say": "Count the finishes: the first in cycle 4, then one in every cycle until five are done."
+      },
+      "solution": "8 cycles instead of 20. Once the pipeline is full, one instruction finishes every cycle.",
+      "next": "What got faster?"
+    },
+    {
+      "type": "choice",
+      "id": "what-got-faster",
+      "title": "What got faster?",
+      "why": "“The CPU is faster” can mean two different things.",
+      "review": true,
+      "prompt": "A CPU gets a pipeline of 4 one-cycle stages. What does that shorten?",
+      "options": [
+        {
+          "id": "program",
+          "text": "The time for a long run of instructions",
+          "correct": true,
+          "say": "Right. More instructions finish in the same time. That is called throughput."
+        },
+        {
+          "id": "instruction",
+          "text": "The time for a single instruction",
+          "correct": false,
+          "say": "Each instruction still passes through all 4 stages, so it takes 4 cycles as before."
+        },
+        {
+          "id": "both",
+          "text": "Both of them",
+          "correct": false,
+          "say": "Only the first. One instruction on its own still needs its 4 cycles."
+        },
+        {
+          "id": "cycle",
+          "text": "The length of a clock cycle",
+          "correct": false,
+          "say": "The clock is the same here. More of the CPU is at work in each cycle."
+        }
+      ],
+      "hint": "Follow the first instruction alone. When does it finish, with and without a pipeline?",
+      "next": "A longer program"
+    },
+    {
+      "type": "step",
+      "id": "a-thousand-instructions",
+      "title": "A thousand instructions",
+      "why": "For a long program the start hardly matters.",
+      "prompt": "Now 1000 instructions, with 4 one-cycle stages and nothing ever waiting. How many cycles do they take one at a time, and how many with a pipeline?",
+      "answer": {
+        "fields": [
+          {
+            "name": "a",
+            "label": "one at a time =",
+            "key": "4000"
+          },
+          {
+            "name": "b",
+            "label": "with a pipeline =",
+            "key": "1003"
+          }
+        ],
+        "verify": "vec(stages*many, stages + many - 1)",
+        "slips": [
+          {
+            "detect": "known",
+            "when": {
+              "b": "1000"
+            },
+            "say": "Nearly. The first instruction needs 4 cycles, and only then do the other 999 follow."
+          },
+          {
+            "detect": "known",
+            "when": {
+              "b": "1004"
+            },
+            "say": "The first instruction is counted twice: 999 more follow it, not 1000."
+          }
+        ]
+      },
+      "hints": [
+        "One at a time, every instruction costs all its stages.",
+        "With a pipeline, the first takes 4 cycles. How many more instructions finish after it, one per cycle?",
+        "$4 \\cdot 1000$, and $4 + 999$."
+      ],
+      "check": {
+        "say": "Divide each by 1000. That gives cycles per instruction (CPI): about 4, then about 1."
+      },
+      "solution": "Almost 4 times faster, at about 1 cycle per instruction. This is the best case: the next lesson is about what spoils it.",
+      "next": "Finish the lesson"
+    }
+  ]
+}

@@ -40,6 +40,8 @@ export interface Course {
    * published index only; it is NOT part of course.schema.json or of course.json.
    */
   cheatsheet?: boolean
+  /** True when the course folder has a facts.json. Set the same way: the published index only. */
+  facts?: boolean
   /**
    * The steps its lessons mark `review: true`, for spaced review. Set by the validator in the
    * published index only (omitted when there are none); not part of course.json.
@@ -205,4 +207,33 @@ export interface CheatSection {
 export interface CheatSheet {
   format: 1
   sections: CheatSection[]
+}
+
+/** A published page that facts rest on. */
+export interface FactSource {
+  id: string
+  title: string
+  by: string
+  url: string
+  /** ISO date the page was read. */
+  checked: string
+}
+
+export interface Fact {
+  id: string
+  claim: string
+  /** Ids of the sources that say it. */
+  sources: string[]
+  /** Where on the page: a section, table or slide. */
+  at?: string
+  /** When a fact that goes out of date was true: YYYY, YYYY-MM or YYYY-MM-DD. */
+  asOf?: string
+  used: { lesson: string; screens: string[] }[]
+}
+
+/** facts.json beside course.json. Mirrors schema/facts.schema.json. */
+export interface FactFile {
+  format: 1
+  sources: FactSource[]
+  facts: Fact[]
 }

@@ -1,0 +1,609 @@
+{
+  "format": 1,
+  "sources": [
+    {
+      "id": "dis-von-neumann",
+      "title": "5.2 The von Neumann Architecture",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C5-Arch/von.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dis-execution",
+      "title": "5.6 The Processor's Execution of Program Instructions",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C5-Arch/instrexec.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dis-pipelining",
+      "title": "5.7 Pipelining: Making the CPU Faster",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C5-Arch/pipelining.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dis-hazards",
+      "title": "5.8 Advanced Pipelined Instruction Considerations",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C5-Arch/pipelining_advanced.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "penn-pipelining",
+      "title": "CIS 501 Computer Architecture, unit 4: Pipelining (slides, autumn 2010)",
+      "by": "Amir Roth and Milo Martin, University of Pennsylvania",
+      "url": "https://acg.cis.upenn.edu/milom/cis501-Fall10/lectures/04_pipeline.pdf",
+      "checked": "2026-12-15"
+    },
+    {
+      "id": "dis-devices",
+      "title": "11.2 Storage Devices",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C11-MemHierarchy/devices.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dis-locality",
+      "title": "11.3 Locality",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C11-MemHierarchy/locality.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dis-caching",
+      "title": "11.4 CPU Caches",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C11-MemHierarchy/caching.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "amat",
+      "title": "CS 232, lecture 17: cache performance (slides, spring 2010)",
+      "by": "University of Illinois",
+      "url": "https://courses.grainger.illinois.edu/cs232/sp2010/lectures/L17.pdf",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dis-modern",
+      "title": "5.9 Looking Ahead: CPUs Today",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C5-Arch/modern.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "dis-multicore",
+      "title": "14.1 Programming Multicore Systems",
+      "by": "Matthews, Newhall and Webb, Dive into Systems",
+      "url": "https://diveintosystems.org/book/C14-SharedMemory/multicore.html",
+      "checked": "2026-12-28"
+    },
+    {
+      "id": "uva-amdahl",
+      "title": "Parallel performance analysis",
+      "by": "Research Computing, University of Virginia",
+      "url": "https://learning.rc.virginia.edu/courses/parallel-computing-introduction/performance_analysis/",
+      "checked": "2026-12-25"
+    }
+  ],
+  "facts": [
+    {
+      "id": "memory-holds-both",
+      "claim": "Memory holds both a program's instructions and its data.",
+      "sources": [
+        "dis-von-neumann"
+      ],
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "the-parts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "control-unit",
+      "claim": "The control unit drives the execution of instructions, and contains the program counter and the instruction register.",
+      "sources": [
+        "dis-von-neumann"
+      ],
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "the-parts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "counter-and-register",
+      "claim": "The program counter holds the address of the next instruction; the instruction register holds the one being executed.",
+      "sources": [
+        "dis-von-neumann"
+      ],
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "the-parts",
+            "the-counter-moves-on",
+            "how-to-jump"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alu-and-registers",
+      "claim": "The ALU does arithmetic and logic; registers are small, fast storage for the values in use.",
+      "sources": [
+        "dis-von-neumann"
+      ],
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "the-parts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "four-stages",
+      "claim": "An instruction such as ADD is fetched into the instruction register, decoded while its registers are read, executed by the ALU, and its result written back to a register.",
+      "sources": [
+        "dis-execution"
+      ],
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "the-parts",
+            "order-the-stages"
+          ]
+        },
+        {
+          "lesson": "pipelining",
+          "screens": [
+            "idle-parts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "counter-steps-by-four",
+      "claim": "The program counter moves on during the fetch, by 4 when instructions are 32 bits long, because every byte has its own address.",
+      "sources": [
+        "dis-execution"
+      ],
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "the-counter-moves-on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jumps-change-the-counter",
+      "claim": "Loops, if-else and function calls change the program counter to jump to another instruction.",
+      "sources": [
+        "dis-execution"
+      ],
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "how-to-jump"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clock-speed",
+      "claim": "Clock speed is 1 divided by the clock cycle time, and a four-stage instruction takes four cycles: 4 ns at 1 GHz, 2 ns at 2 GHz.",
+      "sources": [
+        "dis-execution"
+      ],
+      "at": "5.6.1",
+      "used": [
+        {
+          "lesson": "one-instruction-at-a-time",
+          "screens": [
+            "time-for-one"
+          ]
+        },
+        {
+          "lesson": "caches",
+          "screens": [
+            "the-long-wait"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unpipelined-cost",
+      "claim": "Without a pipeline, N four-cycle instructions take 4N cycles, a CPI (average cycles per instruction) of 4.",
+      "sources": [
+        "dis-pipelining"
+      ],
+      "used": [
+        {
+          "lesson": "pipelining",
+          "screens": [
+            "idle-parts",
+            "without-a-pipeline",
+            "a-thousand-instructions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pipelining",
+      "claim": "With a pipeline the CPU starts the next instruction before the last is finished; once it is full, one instruction completes every cycle, a CPI of 1.",
+      "sources": [
+        "dis-pipelining"
+      ],
+      "used": [
+        {
+          "lesson": "pipelining",
+          "screens": [
+            "with-a-pipeline",
+            "a-thousand-instructions"
+          ]
+        },
+        {
+          "lesson": "guessing-at-a-branch",
+          "screens": [
+            "the-problem",
+            "never-jump"
+          ]
+        },
+        {
+          "lesson": "caches",
+          "screens": [
+            "the-long-wait"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "throughput-not-latency",
+      "claim": "Pipelining raises the number of instructions finished in a given time, but each instruction still takes its four cycles.",
+      "sources": [
+        "dis-pipelining"
+      ],
+      "used": [
+        {
+          "lesson": "pipelining",
+          "screens": [
+            "what-got-faster"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "branches-force-a-guess",
+      "claim": "At a branch the pipeline has to guess whether it will be taken, or stall until it is sure.",
+      "sources": [
+        "dis-hazards"
+      ],
+      "at": "Control hazards",
+      "used": [
+        {
+          "lesson": "guessing-at-a-branch",
+          "screens": [
+            "the-problem"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "predictors-use-history",
+      "claim": "A branch predictor predicts which way a branch will go from previous executions.",
+      "sources": [
+        "dis-hazards"
+      ],
+      "at": "Control hazards",
+      "used": [
+        {
+          "lesson": "guessing-at-a-branch",
+          "screens": [
+            "a-good-guess"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flush-on-a-wrong-guess",
+      "claim": "After a wrong guess the instructions fetched from the wrong side are flushed; they have not yet changed registers or memory, so this is safe.",
+      "sources": [
+        "penn-pipelining",
+        "dis-hazards"
+      ],
+      "at": "Branch recovery",
+      "used": [
+        {
+          "lesson": "guessing-at-a-branch",
+          "screens": [
+            "a-wrong-guess"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cost-of-never-jumping",
+      "claim": "With 20% branches, 75% of them taken and 2 cycles lost for each, the CPI is 1.3.",
+      "sources": [
+        "penn-pipelining"
+      ],
+      "at": "Branch performance",
+      "used": [
+        {
+          "lesson": "guessing-at-a-branch",
+          "screens": [
+            "never-jump"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cost-with-a-predictor",
+      "claim": "With 20% branches, a predictor that is 95% right and 2 cycles lost for each wrong guess, the CPI is 1.02.",
+      "sources": [
+        "penn-pipelining"
+      ],
+      "used": [
+        {
+          "lesson": "guessing-at-a-branch",
+          "screens": [
+            "a-good-guess"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deep-pipeline-penalty",
+      "claim": "In longer pipelines a wrong branch prediction typically costs 10 cycles or more.",
+      "sources": [
+        "penn-pipelining"
+      ],
+      "at": "Multi-cycle prediction",
+      "asOf": "2010",
+      "used": [
+        {
+          "lesson": "guessing-at-a-branch",
+          "screens": [
+            "a-deeper-pipeline"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storage-speeds",
+      "claim": "On a typical workstation, registers answer in under 1 ns, the CPU cache in about 5 ns and main memory in about 100 ns.",
+      "sources": [
+        "dis-devices"
+      ],
+      "at": "Table 1",
+      "asOf": "2020",
+      "used": [
+        {
+          "lesson": "caches",
+          "screens": [
+            "the-long-wait",
+            "the-cache",
+            "average-time"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storage-sizes",
+      "claim": "On a typical workstation, a register holds 4 to 8 bytes, the CPU cache 1 to 32 megabytes and main memory 4 to 64 gigabytes.",
+      "sources": [
+        "dis-devices"
+      ],
+      "at": "Table 1",
+      "asOf": "2020",
+      "used": [
+        {
+          "lesson": "caches",
+          "screens": [
+            "the-cache"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hits-and-misses",
+      "claim": "Data found in the cache is a hit. On a miss the CPU waits for memory, and the data is then loaded into the cache.",
+      "sources": [
+        "dis-caching"
+      ],
+      "used": [
+        {
+          "lesson": "caches",
+          "screens": [
+            "the-cache"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-localities",
+      "claim": "Programs tend to use the same data again (temporal locality) and data near what they used before (spatial locality).",
+      "sources": [
+        "dis-locality"
+      ],
+      "used": [
+        {
+          "lesson": "caches",
+          "screens": [
+            "which-locality"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blocks-bring-neighbours",
+      "claim": "On a miss a whole block is copied: with 16-byte blocks, reading one 4-byte integer brings in the next three, which are then served from the cache.",
+      "sources": [
+        "dis-locality"
+      ],
+      "used": [
+        {
+          "lesson": "caches",
+          "screens": [
+            "the-cache",
+            "which-locality",
+            "count-the-misses"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "average-access-time",
+      "claim": "Average memory access time is the time for a hit plus the miss rate times the miss penalty.",
+      "sources": [
+        "amat"
+      ],
+      "used": [
+        {
+          "lesson": "caches",
+          "screens": [
+            "average-time"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clocks-hit-a-power-limit",
+      "claim": "After the early 2000s, clock speeds could no longer rise without greatly increasing power use, which led to multicore designs.",
+      "sources": [
+        "dis-modern"
+      ],
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "why-cores"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transistors-kept-doubling",
+      "claim": "Moore's law: the number of transistors on a chip doubles about every two years. Multicore designs are the main way performance keeps up with it without a faster clock.",
+      "sources": [
+        "dis-modern"
+      ],
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "why-cores"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-a-core-is",
+      "claim": "Each core is complete: it has everything it needs to execute instructions by itself.",
+      "sources": [
+        "dis-modern"
+      ],
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "why-cores",
+            "one-stream"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-stream-one-core",
+      "claim": "To run one program faster on several cores, the programmer has to write it to run in parallel.",
+      "sources": [
+        "dis-modern"
+      ],
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "one-stream"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "idle-cores",
+      "claim": "On a multicore CPU the operating system can give each free core a different process.",
+      "sources": [
+        "dis-multicore"
+      ],
+      "at": "14.1.1",
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "one-stream"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "splitting-over-cores",
+      "claim": "Ideally, work split evenly over c cores takes 1/c of the time.",
+      "sources": [
+        "dis-multicore"
+      ],
+      "at": "14.1.2",
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "three-cores",
+            "thirty-cores"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speedup",
+      "claim": "Speedup is the time of the sequential run divided by the time of the parallel run.",
+      "sources": [
+        "uva-amdahl"
+      ],
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "three-cores",
+            "the-limit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amdahls-law",
+      "claim": "Amdahl's law: the part of a program that must run in sequence limits the speedup, which can never pass 1 divided by that part's fraction.",
+      "sources": [
+        "uva-amdahl"
+      ],
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "thirty-cores",
+            "the-limit"
+          ]
+        }
+      ]
+    }
+  ]
+}

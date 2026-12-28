@@ -43,6 +43,7 @@ def copy_maps(public: Path):
 
 
 COURSE = ROOT / "content" / "maths" / "courses" / COURSE_ID
+CPU_COURSE = ROOT / "content" / "everything-else" / "courses" / "how-a-cpu-runs-a-program"
 
 
 class Grammar(unittest.TestCase):
@@ -885,7 +886,7 @@ class Subjects(unittest.TestCase):
         self.assertIn("'cookery' is not a subject", "\n".join(report.errors))
 
     def test_publishing_gives_every_subject_an_index(self):
-        self.add_course("everything-else", "computer-architecture")
+        shutil.copytree(CPU_COURSE, self.content / "everything-else" / "courses" / CPU_COURSE.name)
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(vc.main(["--publish", "--content", str(self.content), "--public", str(self.public)]), 0)
         ids = {}
@@ -893,7 +894,105 @@ class Subjects(unittest.TestCase):
             index = json.loads((self.public / "content" / field / "courses" / "index.json").read_text())
             ids[field] = [c["id"] for c in index["courses"]]
             self.assertTrue((self.public / "content" / field / "resources" / "index.json").exists())
-        self.assertEqual(ids, {"maths": [], "everything-else": [COURSE_ID]})
+        self.assertEqual(ids, {"maths": [], "everything-else": [CPU_COURSE.name]})
+        self.assertTrue(index["courses"][0]["facts"])
+        self.assertTrue((self.public / "content/everything-else/courses" / CPU_COURSE.name / "facts.json").exists())
+
+
+class Facts(unittest.TestCase):
+    """Courses in a subject with `facts: true`: the public CPU course, and broken copies of it."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.content = self.tmp / "content"
+        self.public = self.tmp / "public"
+        copy_maps(self.public)
+        self.course = self.content / "everything-else" / "courses" / CPU_COURSE.name
+        shutil.copytree(CPU_COURSE, self.course)
+
+    def errors(self):
+        report, _ = vc.validate(self.content, self.public, ROOT / "schema")
+        return "\n".join(report.errors)
+
+    def edit(self, name, change):
+        path = self.course / f"{name}.json"
+        document = json.loads(path.read_text())
+        change(document)
+        path.write_text(json.dumps(document))
+
+    def test_the_course_passes_with_a_lesson_that_is_mostly_quizzes(self):
+        self.assertEqual(self.errors(), "")
+
+    def test_facts_are_required_here_and_optional_in_maths(self):
+        (self.course / "facts.json").unlink()
+        self.assertIn("has no facts.json", self.errors())
+        shutil.rmtree(self.course)
+        copy = self.content / "maths" / "courses" / COURSE_ID
+        shutil.copytree(COURSE, copy)
+        self.assertEqual(self.errors(), "")
+
+    def test_problems_in_the_list_are_named(self):
+        def fact(**change):
+            return lambda d: d["facts"][0].update(change)
+
+        def source(**change):
+            return lambda d: d["sources"][0].update(change)
+
+        cases = [
+            (lambda d: d["facts"].append(dict(d["facts"][0])), "fact id repeats"),
+            (lambda d: d["sources"].append(dict(d["sources"][0])), "source id repeats"),
+            (fact(sources=["nowhere"]), "names the source 'nowhere'"),
+            (lambda d: d["sources"].append({**d["sources"][0], "id": "spare"}), "'spare': no fact uses it"),
+            (source(url="http://example.org/"), "sources/0/url"),
+            (source(checked="2026-02-30"), "checked '2026-02-30' is not a real date"),
+            (source(checked="2999-01-01"), "checked 2999-01-01 is in the future"),
+            (fact(asOf="2999"), "asOf 2999 is in the future"),
+            (fact(asOf="2020-13"), "asOf '2020-13' is not a real date"),
+            (fact(claim="The newest chips hold a program's instructions."), "says 'newest', so it goes out of date"),
+            (fact(used=[{"lesson": "nowhere", "screens": ["x"]}]), "'nowhere', which is not a lesson"),
+            (fact(used=[{"lesson": "caches", "screens": ["x"]}]), "the screen 'x', which 'caches' does not have"),
+        ]
+        original = (self.course / "facts.json").read_text()
+        for change, needle in cases:
+            (self.course / "facts.json").write_text(original)
+            self.edit("facts", change)
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.errors())
+
+    def test_a_chat_or_a_private_page_is_no_source(self):
+        for url in ("https://claude.ai/share/x", "https://chatgpt.com/share/x", "https://box.tail1.ts.net/x", "https://192.168.0.9/x", "https://[fd00::1]/x", "https://localhost/x"):
+            self.assertFalse(vc.public_page(url), url)
+        for url in ("https://diveintosystems.org/", "https://notclaude.ai.example.org/x"):
+            self.assertTrue(vc.public_page(url), url)
+        self.edit("facts", lambda d: d["sources"][0].update(url="https://claude.ai/share/x"))
+        self.assertIn("is not a published page", self.errors())
+
+    def test_a_screen_with_no_fact(self):
+        def drop(document):
+            for fact in document["facts"]:
+                for use in fact["used"]:
+                    use["screens"] = [s for s in use["screens"] if s != "the-limit"]
+                fact["used"] = [use for use in fact["used"] if use["screens"]]
+            document["facts"] = [fact for fact in document["facts"] if fact["used"]]
+        self.edit("facts", drop)
+        self.assertIn("more-cores.json, screen 'the-limit': rests on no listed fact", self.errors())
+
+    def test_wording_about_now_needs_a_dated_fact(self):
+        # Inside a widget too. The cache screen has facts dated 2020; the first screen of all has none.
+        self.edit("caches", lambda d: d["blocks"][1].update(body="Caches today are large."))
+        self.assertEqual(self.errors(), "")
+        self.edit("one-instruction-at-a-time", lambda d: d["blocks"][0]["widget"]["params"]["parts"][0].update(say="Today it is 64 bits."))
+        self.assertIn("screen 'the-parts': says 'Today', but no fact with a date", self.errors())
+
+    def test_a_short_lesson_that_ends_on_work(self):
+        self.edit("caches", lambda d: d["blocks"].append({"type": "text", "id": "bye", "body": "Bye.", "next": "The end"}))
+        self.assertIn("6 screens; a lesson in this subject has at most 5", self.errors())
+        self.assertIn("the last screen must be something to work out", self.errors())
+
+    def test_a_lesson_called_facts(self):
+        self.edit("course", lambda d: d["lessons"][0].update(id="facts"))
+        self.assertIn("a lesson cannot be called 'facts'", self.errors())
 
 
 class BoxDiagrams(unittest.TestCase):
@@ -902,7 +1001,7 @@ class BoxDiagrams(unittest.TestCase):
     def setUp(self):
         self.diagrams = json.loads((ROOT / "tools/tests/fixtures/box-diagrams.json").read_text())
         self.cpu = self.diagrams["cpu"]
-        self.widgets = vc.validators(ROOT / "schema")[3]
+        self.widgets = vc.validators(ROOT / "schema")[-1]
 
     def errors(self, params):
         report = vc.Report()

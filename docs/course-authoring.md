@@ -18,6 +18,7 @@ content/maths/courses/<course-id>/
   course.json          title, summary, the map node it hangs on, sources, lesson order
   <lesson-id>.json     one per lesson: screens ("blocks"), shown one at a time
   cheatsheet.json      optional: the formulas the course uses (section 9)
+  facts.json           every fact and its page; needed outside maths (section 14)
 ```
 
 - `<course-id>` equals `course.json`'s `id` (kebab-case). `nodeId` is an id in
@@ -36,7 +37,7 @@ and the long form of a name ("singular value decomposition (SVD)") so search fin
 Never edit `map.json`.
 
 There is one map per subject (`schema/subjects.json`), and a course goes in the folder of the map its node is
-on: `content/<subject>/courses/`. This contract is written for maths; the rules for the other subjects are still to come.
+on: `content/<subject>/courses/`. This contract is written for maths; section 14 says what is different where `subjects.json` has `facts: true`.
 
 ## 3. Before writing: research and sources
 
@@ -58,7 +59,7 @@ A lesson has one idea and ends on something the learner worked out himself.
 Three kinds of screen: the **step** below (one task, a typed answer), a **text** screen, and the
 two quiz screens, **choice** (pick the right option) and **order** (put the lines in order),
 for what a typed number cannot test (section 12). Quizzes support the worked problems and never
-replace them: a lesson has at least one step, and at most half its screens are choice or order.
+replace them: a maths lesson has at least one step, and at most half its screens are choice or order.
 Aim for 0 to 2 a lesson.
 
 The main screen is a **step**: one task. In order it gives:
@@ -324,7 +325,7 @@ itself, not "the matrix above".
 
 The schema; ids unique; choice: one correct option (or at least one when `multiple`), at least one
 incorrect, distinct texts; order: `fixed` and `say` name real items, three movable, distinct texts; every
-Markdown string; widgets; the lesson rules (one step at least, quizzes at most half). It cannot check
+Markdown string; widgets; the lesson rules (in maths one step at least, quizzes at most half). It cannot check
 that distractors are good or that the order is unique: that is for the author and the reviewer.
 
 ## 13. Short courses, made from a note
@@ -341,6 +342,42 @@ for five spare minutes in an evening. Everything above holds, except:
   he worked out himself.
 - Recap only what the note says. Where the chat stopped, the course goes on: most of it is new.
 
-## 14. Parts that arrive with later stages
+## 14. Courses that rest on facts
+
+In maths, sympy proves an answer. In a subject with `facts: true` in `schema/subjects.json` nothing can prove
+that a CPU works as the lesson says, so the course lists every fact it states with the page that says it, in
+`facts.json` (`schema/facts.schema.json`). The learner sees the list as the lesson's Sources. The example to
+copy is `content/everything-else/courses/how-a-cpu-runs-a-program/`.
+
+```
+{ "format": 1,
+  "sources": [ { "id": "dis-devices", "title": "11.2 Storage Devices", "by": "Matthews, Newhall and Webb, Dive into Systems",
+                 "url": "https://...", "checked": "2026-12-28" } ],
+  "facts": [ { "id": "storage-speeds", "claim": "On a typical workstation, main memory answers in about 100 ns.",
+               "sources": ["dis-devices"], "at": "Table 1", "asOf": "2020",
+               "used": [ { "lesson": "caches", "screens": ["the-long-wait"] } ] } ] }
+```
+
+- **Find the page first, then write the screen.** Open it in this session and read the sentence that says it.
+  `checked` is the day the page was read. If no page says it, the course does not say it either.
+- **A chat is not a source**, and neither is the note a course is made from: they are what gets checked. Nor is a
+  page only one person can open. Prefer textbooks, university pages, standards and the maker's own documents.
+- **One claim, one fact**, in your own words, exact enough for someone else to hold it against the page. Do not
+  make a claim say more than its page does.
+- **List what a wrong option or a hint asserts too**, when it states something about the subject.
+- **`asOf`** for anything that goes out of date: sizes, speeds, records, who makes what. Put the date in the
+  screen's own words as well ("a typical workstation in 2020"). Wording such as "newest" or "today" is refused on a
+  screen with no dated fact; a plain date is better anyway.
+- **Numbers you made up** for a sum ("a program needs 40 minutes") are not facts. Write them so that nobody could
+  take them for one, and never give an invented number to a real product.
+- Every screen is named by at least one fact: the one it states, or the one its question rests on.
+- **The lesson rules are different.** At most 5 screens. Quiz screens may be most of a lesson, and no typed step is
+  needed, but the last screen is something to work out. Use a step where there is an honest sum. There are no
+  typed words: spelling and synonyms would mark right answers wrong. As in section 13, start with a recap.
+- `sources` in `course.json` is still needed; one line that names the main source and points to `facts.json` is enough.
+- The validator checks the list against the lessons, the dates, and that no source is a chat or a private address.
+  It cannot tell whether a page really says what the claim says: that takes a second reader.
+
+## 15. Parts that arrive with later stages
 
 Added to this file when they exist (ROADMAP.md): prerequisite levels between map nodes (E1).

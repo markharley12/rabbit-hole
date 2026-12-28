@@ -19,6 +19,7 @@ import type { Course, Lesson, TextBlock } from './types.ts'
 import { readingNodes } from '../resources.ts'
 import type { ReadingSource } from '../resources.ts'
 import { useLessonTools } from '../tools/lesson-tools.tsx'
+import { Sources } from '../tools/Sources.tsx'
 import { ToolDock } from '../tools/ToolDock.tsx'
 import { Widget } from '../widgets/Widget.tsx'
 import 'katex/dist/katex.min.css'
@@ -200,6 +201,12 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
             <details className="side-quest">
               <summary>Optional: {lesson.sideQuest.title}</summary>
               <Md text={lesson.sideQuest.body} />
+            </details>
+          )}
+          {course.facts && (
+            <details className="side-quest">
+              <summary>Sources for this lesson</summary>
+              <Sources lessonId={lessonId} base={base} />
             </details>
           )}
           <LessonRating

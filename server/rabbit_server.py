@@ -319,6 +319,8 @@ def describe(tool, inp, repo):
         name = os.path.basename(where)
         if name == "cheatsheet.json":
             return "Reading the cheat sheet"
+        if name == "facts.json":
+            return "Reading the facts and sources"
         if where.startswith("content" + os.sep) and os.sep + "courses" + os.sep in where and name.endswith(".json"):
             return "Reading the course file" if name == "course.json" else "Reading the lesson file"
         return "Reading %s" % (where or "a file")
@@ -640,7 +642,7 @@ def course_files(course_id, lesson_id, repo):
         folder = os.path.join(content, field, "courses", course_id)
         if not os.path.isdir(folder):
             continue
-        for key, name in (("lesson", lesson_id + ".json"), ("cheatsheet", "cheatsheet.json")):
+        for key, name in (("lesson", lesson_id + ".json"), ("cheatsheet", "cheatsheet.json"), ("facts", "facts.json")):
             path = os.path.realpath(os.path.join(folder, name))
             if _inside(path, repo) and os.path.isfile(path):
                 found[key] = os.path.relpath(path, repo)
@@ -704,6 +706,8 @@ def context_text(ctx, files, fence):
         lines.append("Lesson file: %s" % files["lesson"])
     if files.get("cheatsheet"):
         lines.append("Cheat sheet: %s" % files["cheatsheet"])
+    if files.get("facts"):
+        lines.append("Facts and their sources: %s" % files["facts"])
     lines.append("[end app-context %s]" % fence)
     return "\n".join(lines)
 

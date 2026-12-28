@@ -9,11 +9,14 @@ import { check } from './check.ts'
 import { gradeChoice } from './choice.ts'
 import { correctOrder, gradeOrder, initialOrder } from './order.ts'
 import { plainLabel, renderMarkdown } from './markdown.ts'
+import { SUBJECTS } from '../subjects.ts'
 import type { Block, CheatSheet, Course, Lesson, WidgetRef } from './types.ts'
 import { registry } from '../widgets/registry.ts'
 
-const ROOT = 'content/maths/courses'
-const courses = readdirSync(ROOT).map((dir) => {
+const folders = SUBJECTS.map((subject) => `content/${subject.id}/courses`)
+  .filter((root) => existsSync(root))
+  .flatMap((root) => readdirSync(root).map((dir) => ({ ROOT: root, dir })))
+const courses = folders.map(({ ROOT, dir }) => {
   const course = JSON.parse(readFileSync(`${ROOT}/${dir}/course.json`, 'utf8')) as Course
   const lessons = course.lessons.map((entry) => JSON.parse(readFileSync(`${ROOT}/${dir}/${entry.id}.json`, 'utf8')) as Lesson)
   const sheetPath = `${ROOT}/${dir}/cheatsheet.json`

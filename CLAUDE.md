@@ -43,7 +43,7 @@ marking, no Capacitor yet. What is where:
   `#<node>/learn/<course>/<lesson>` (`src/route.ts`; the old `#<node>/learn/<lesson>` still opens the
   first course on the node with that lesson). A lazy chunk with KaTeX (woff2 only).
 - **Widgets:** `src/widgets/` (line fitter, dependent columns, SVD geometry, PCA scatter, descent path, and `box-diagram`: boxes and arrows to tap
-  or step through, which no course uses yet), pure maths in
+  or step through), pure maths in
   `*-math.ts`, registry kept equal to `schema/widgets.json` by a test.
 - **Finding courses:** every node counts the courses under it (`src/courses.ts`), the sheet
   says "1 course inside" instead of "No course yet" on any ancestor, the map rings each node
@@ -51,6 +51,12 @@ marking, no Capacitor yet. What is where:
   (`src/components/CoursesMenu.tsx`, route `#<node>/courses`) that lists every course and
   searches courses, sections and topics. Added after Mark's first look on 15 Nov: he saw no
   course at the top level and assumed there were none.
+- **Facts and sources** (28 Dec 2026): a subject with `facts: true` in `schema/subjects.json` needs a `facts.json` in every
+  course (`schema/facts.schema.json`): each fact with its published page, a date (`asOf`) if it goes out of date, and the
+  screens that use it. The validator (`check_facts`) refuses a screen with no fact, a chat as a source, and "newest" with no
+  date; lessons there have at most 5 screens and need no typed step. Shown by `src/tools/Sources.tsx` (dock tool, and the end
+  of a lesson). First course: `how-a-cpu-runs-a-program` on `computer-architecture`, five lessons, written from published
+  sources and read by nobody yet. Rules: course-authoring.md section 14.
 - **Course packs:** `tools/pack_course.py pack|unpack` (`npm run pack -- …`) turns a course into one
   `.rhpack` file and back, treating the file as untrusted; tests in `tools/tests/test_pack_course.py`.
 - **Lesson tools** (`src/tools/`): a row of round buttons at the right of the lesson,

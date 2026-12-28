@@ -102,7 +102,7 @@ export function CheatSheet({ courseId, lessonId, base }: Props) {
         </p>
       )}
       {loaded.state === 'ready' &&
-        loaded.sheet.sections.map((section) => (
+        loaded.value.sections.map((section) => (
           <section className="cheat-section" key={section.title} aria-label={section.title}>
             <h3>{section.title}</h3>
             <ul className="cheat-items">

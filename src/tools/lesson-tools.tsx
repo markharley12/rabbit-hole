@@ -6,9 +6,10 @@ import type { Course, Lesson } from '../lesson/types.ts'
 import type { ReadingNode } from '../resources.ts'
 import { Chat, Opened } from './Chat.tsx'
 import { CheatSheet } from './CheatSheet.tsx'
-import { AskIcon, BookIcon, CalculatorIcon, PadIcon, SheetIcon, SoFarIcon } from './icons.tsx'
+import { AskIcon, BookIcon, CalculatorIcon, PadIcon, SheetIcon, SoFarIcon, SourcesIcon } from './icons.tsx'
 import { ScratchPad } from './ScratchPad.tsx'
 import { SoFar } from './SoFar.tsx'
+import { Sources } from './Sources.tsx'
 import { hasEarlierSteps } from './so-far.ts'
 import type { Tool } from './ToolDock.tsx'
 import type { CalcLine } from './calculator.ts'
@@ -44,7 +45,7 @@ interface Options {
  * above the overlay, so closing it and opening it again finds them still
  * there (kept while the lesson is open, not stored). The pad keeps its own
  * strokes on the device. The cheat sheet is offered only to a course that has
- * one (the published index says so), Reading only where the course's node or
+ * one (the published index says so), Sources likewise, Reading only where the course's node or
  * an ancestor has links, Ask only when the tutor's server answered.
  */
 export function useLessonTools({ course, lessonId, lesson, at = 0, base, reading, ask, onOpen }: Options): Tool[] {
@@ -53,6 +54,7 @@ export function useLessonTools({ course, lessonId, lesson, at = 0, base, reading
   const lines = tape.lessonId === lessonId ? tape.lines : NO_LINES
   const courseId = course.id
   const hasSheet = course.cheatsheet === true
+  const hasFacts = course.facts === true
   const readingNodes = reading?.nodes
   const readingBase = reading?.base ?? ''
 
@@ -87,6 +89,18 @@ export function useLessonTools({ course, lessonId, lesson, at = 0, base, reading
         render: () => <CheatSheet courseId={courseId} lessonId={lessonId} base={base} />,
       })
     }
+    if (hasFacts) {
+      tools.push({
+        id: 'sources',
+        label: 'Sources',
+        icon: <SourcesIcon />,
+        render: () => (
+          <div className="reading-panel">
+            <Sources lessonId={lessonId} base={base} />
+          </div>
+        ),
+      })
+    }
     if (readingNodes && readingNodes.length > 0) {
       tools.push({
         id: 'reading',
@@ -117,5 +131,5 @@ export function useLessonTools({ course, lessonId, lesson, at = 0, base, reading
         </>
       ),
     }))
-  }, [course, courseId, lessonId, lesson, at, base, hasSheet, lines, readingNodes, readingBase, ask, onOpen])
+  }, [course, courseId, lessonId, lesson, at, base, hasSheet, hasFacts, lines, readingNodes, readingBase, ask, onOpen])
 }
