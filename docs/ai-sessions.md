@@ -254,9 +254,9 @@ courses, and tells Mark when one is ready.
 | `GET /api/note?id=` | The same state; 404 if the note never arrived. |
 | `POST /api/settings` `{autoBuild}` | Build as soon as a note is planned (the default), or wait for "Build this". `/api/state` has the current `settings`, and lists `note` under `accepts`. |
 
-The state is `{id, state, step, message, reason, title, courseId, link, updated}`. `state` is `building`,
+The state is `{id, state, step, message, detail, reason, title, courseId, link, updated}`. `state` is `building`,
 `waiting` (planned, and automatic building is off), `done` or `failed`; `message` is one sentence fit for a
-notification; `reason` on a failure is `not-maths` (final) or `error` (worth a retry); `link` is the
+notification, and `detail` is what went wrong, for a person debugging; `reason` on a failure is `not-maths` (final) or `error` (worth a retry); `link` is the
 hash of the first lesson once done.
 
 How it works (`notes_loop` in `server/rabbit_server.py`): notes are kept in `data/notes/`, and one worker

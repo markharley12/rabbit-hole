@@ -733,7 +733,8 @@ class Notes(OverHttp):
         # The fake planner picks the same id every time, now taken; the second fails and nothing is overwritten.
         two = self.wait_note("two")
         self.assertEqual((two["state"], two["reason"]), ("failed", "error"))
-        self.assertIn("is taken", two["message"])
+        self.assertEqual(two["message"], "The course could not be planned.")
+        self.assertIn("is taken", two["detail"])
 
     def test_a_bad_brief_goes_back_to_the_planner(self):
         self.post("note-bad-brief")
@@ -753,7 +754,8 @@ class Notes(OverHttp):
         self.post("note-bad-build")
         note = self.wait_note()
         self.assertEqual((note["state"], note["reason"]), ("failed", "error"))
-        self.assertIn("was not built", note["message"])
+        self.assertEqual(note["message"], "The course A tiny test course could not be finished.")
+        self.assertIn("two-numbers.json", note["detail"])
         self.assertFalse(os.path.exists(self.content("courses", "tiny-course")))
         self.assertEqual(self.post()["state"], "failed")
         self.assertEqual(self.post(retry=True)["state"], "building")

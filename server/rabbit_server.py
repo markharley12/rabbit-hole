@@ -2034,7 +2034,8 @@ def notes_loop(server):
         except Exception as error:  # one bad note must not stop the ones behind it
             log("note %s failed: %r" % (note["id"], error))
             try:
-                save_note(server, note, state="failed", reason="error", message="The server hit an error: %s" % error)
+                save_note(server, note, state="failed", reason="error", message="Rabbit Hole hit an error making the course.",
+                          detail=repr(error)[:1000])
             except Exception as again:
                 log("note %s could not be marked failed: %r" % (note["id"], again))
                 return  # its state cannot be saved, so it would be picked again for ever
@@ -2068,8 +2069,8 @@ def plan_outcome(server, session, text):
     """The note's next state, reason and message, after up to PLAN_REPAIRS + 1 turns."""
     did, problems = session["context"]["draftId"], []
 
-    def failed(message, reason="error"):
-        return {"state": "failed", "reason": reason, "message": message[:500]}
+    def failed(message, reason="error", detail=None):
+        return {"state": "failed", "reason": reason, "message": message, "detail": detail and detail[:1000]}
 
     for _ in range(PLAN_REPAIRS + 1):
         outcome = {}
@@ -2080,7 +2081,7 @@ def plan_outcome(server, session, text):
 
         run_turn(server, session, text, None, emit)
         if "error" in outcome:
-            return failed("The course could not be planned: %s" % outcome["error"].get("message"))
+            return failed("The course could not be planned.", detail=outcome["error"].get("message"))
         reply = str(outcome["done"].get("text") or "")
         if outcome["done"].get("stopped"):
             return failed("Planning the course was stopped.")
@@ -2088,12 +2089,12 @@ def plan_outcome(server, session, text):
         if not brief:
             if NOT_MATHS.search(reply):
                 return failed("Rabbit Hole only does maths for now, and this note is about something else.", "not-maths")
-            return failed("The planner wrote no plan. It said: %s" % reply[-300:])
+            return failed("The course could not be planned.", detail="No brief was written. The session said: %s" % reply[-800:])
         _, problems = check_brief(brief, server.library)
         if not problems:
-            return {"state": "planned", "reason": None, "message": None}
+            return {"state": "planned", "reason": None, "message": None, "detail": None}
         text = "Fix the problems the app found in the brief."
-    return failed("The plan still had problems: %s" % " ".join(problems))
+    return failed("The course could not be planned.", detail=" ".join(problems))
 
 
 def build_note(server, note_id):
@@ -2108,7 +2109,8 @@ def build_note(server, note_id):
         try:
             bid = prepare_build(server, server.drafts.load(note["draftId"]))
         except BuildRefused as refused:
-            save_note(server, note, state="failed", reason="error", message=" ".join([str(refused)] + refused.problems)[:500])
+            save_note(server, note, state="failed", reason="error", message="The course was planned but could not be built.",
+                      detail=" ".join([str(refused)] + refused.problems)[:1000])
             return
         handed_over = True
         run_build(server, bid)
@@ -2119,9 +2121,10 @@ def build_note(server, note_id):
 
 
 def note_view(server, note):
-    """What the sender sees: building until it is done or failed, or waiting for a tap."""
+    """What the sender sees: building until it is done or failed, or waiting for a tap.
+    `message` is plain enough for a notification; `detail` says what went wrong."""
     out = {"id": note["id"], "state": "building", "step": note["state"], "reason": note.get("reason"),
-           "message": note.get("message"), "title": note["title"], "courseId": None, "link": None, "updated": note["updated"]}
+           "message": note.get("message"), "detail": note.get("detail"), "title": note["title"], "courseId": None, "link": None, "updated": note["updated"]}
     if note["state"] == "failed":
         out["state"] = "failed"
     elif note["state"] == "queued":
@@ -2146,7 +2149,9 @@ def note_view(server, note):
             out.update(step="building", message="The course %s is being built." % title)
         elif view["state"] == "failed":
             out.update(state="failed", step="failed", reason="error",
-                       message="The course %s was not built: %s" % (title, " ".join(last.get("problems") or [])[:300]))
+                       message="The course %s %s." % (title, "was stopped before it was finished" if last["state"] == "stopped"
+                                                     else "could not be finished"),
+                       detail=" ".join(last.get("problems") or [])[:1000])
         else:
             out.update(state="waiting", step="waiting",
                        message="The course %s is planned. Tap Build this in Rabbit Hole to make it." % title)
@@ -2429,7 +2434,7 @@ class Handler(BaseHTTPRequestHandler):
             if note is None or (retry and note_view(server, note)["state"] == "failed"):
                 at = now_iso()
                 note = {"id": nid, "text": text.strip(), "title": note_topic(text), "state": "queued", "tries": 0,
-                        "draftId": None, "reason": None, "message": None, "received": at, "updated": at}
+                        "draftId": None, "reason": None, "message": None, "detail": None, "received": at, "updated": at}
                 server.notes.save(note)
                 server.note_wake.set()
             return self._json(200, note_view(server, note))
