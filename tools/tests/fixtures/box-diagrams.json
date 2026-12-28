@@ -1,0 +1,46 @@
+{
+  "about": "Two pictures for the box-diagram widget's tests, here and in src/widgets/. Written for the tests: simplified, and not lesson content.",
+  "cpu": {
+    "parts": [
+      { "id": "counter", "name": "Program counter", "col": 1, "row": 1, "say": "Holds the address of the next instruction." },
+      { "id": "memory", "name": "Memory", "col": 3, "row": 1, "say": "Holds the instructions and the data." },
+      { "id": "instruction", "name": "Instruction register", "col": 3, "row": 2, "say": "Holds the instruction being carried out." },
+      { "id": "control", "name": "Control unit", "col": 2, "row": 2, "say": "Works out what the instruction asks for and tells the other parts." },
+      { "id": "registers", "name": "Registers", "col": 1, "row": 3, "say": "A few very fast places for the numbers in use." },
+      { "id": "alu", "name": "ALU", "col": 3, "row": 3, "say": "Adds, subtracts and compares numbers." }
+    ],
+    "arrows": [
+      { "from": "counter", "to": "memory" },
+      { "from": "memory", "to": "instruction" },
+      { "from": "instruction", "to": "control" },
+      { "from": "control", "to": "registers" },
+      { "from": "registers", "to": "alu" },
+      { "from": "alu", "to": "registers" }
+    ],
+    "steps": [
+      { "part": "counter", "say": "The program counter gives the address of the next instruction." },
+      { "part": "memory", "say": "Memory looks up that address." },
+      { "part": "instruction", "say": "The instruction found there is copied into the instruction register." },
+      { "part": "control", "say": "The control unit works out that it says: add two registers." },
+      { "part": "registers", "say": "The two numbers are read from the registers." },
+      { "part": "alu", "say": "The ALU adds them." },
+      { "part": "registers", "say": "The sum is written back to a register." }
+    ]
+  },
+  "wafer": {
+    "parts": [
+      { "id": "layer", "name": "Add a layer", "col": 1, "row": 1, "say": "A thin film is laid over the whole wafer." },
+      { "id": "resist", "name": "Coat with resist", "col": 2, "row": 1, "say": "A coating that light changes." },
+      { "id": "expose", "name": "Expose to light", "col": 2, "row": 2, "say": "Light through a mask prints the pattern in the coating." },
+      { "id": "etch", "name": "Etch and clean", "col": 1, "row": 2, "say": "The uncovered film is removed, then the coating." },
+      { "id": "test", "name": "Test and cut", "col": 1, "row": 3, "say": "The finished chips are tested and cut apart." }
+    ],
+    "arrows": [
+      { "from": "layer", "to": "resist" },
+      { "from": "resist", "to": "expose" },
+      { "from": "expose", "to": "etch" },
+      { "from": "etch", "to": "layer" },
+      { "from": "etch", "to": "test" }
+    ]
+  }
+}

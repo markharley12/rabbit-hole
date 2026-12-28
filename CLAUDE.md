@@ -42,7 +42,8 @@ marking, no Capacitor yet. What is where:
 - **Lesson UI:** `src/lesson/LessonView.tsx`, `StepScreen.tsx`; routes are
   `#<node>/learn/<course>/<lesson>` (`src/route.ts`; the old `#<node>/learn/<lesson>` still opens the
   first course on the node with that lesson). A lazy chunk with KaTeX (woff2 only).
-- **Widgets:** `src/widgets/` (line fitter, dependent columns, SVD geometry, PCA scatter), pure maths in
+- **Widgets:** `src/widgets/` (line fitter, dependent columns, SVD geometry, PCA scatter, descent path, and `box-diagram`: boxes and arrows to tap
+  or step through, which no course uses yet), pure maths in
   `*-math.ts`, registry kept equal to `schema/widgets.json` by a test.
 - **Finding courses:** every node counts the courses under it (`src/courses.ts`), the sheet
   says "1 course inside" instead of "No course yet" on any ancestor, the map rings each node
