@@ -343,6 +343,6 @@ Classification by zbMATH Open and Mathematical Reviews, under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), via the curated tree in
 the author's [TreeQuiz](https://github.com/markharley12/TreeQuiz).
 
-The code is MIT licensed ([LICENSE](LICENSE)). The map data (`public/content/maths/map.json`) is derived
+The code is MIT licensed ([LICENSE](LICENSE)). The maths map data (`public/content/maths/map.json`) is derived
 from MSC2020 and stays under CC BY-NC-SA 4.0, so the repository as a whole is for non-commercial use.
 The course content in `content/` was written with Claude Code.

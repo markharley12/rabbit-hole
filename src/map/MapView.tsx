@@ -143,7 +143,7 @@ export function MapView({ layout, focusId, refit, screen, area, courseIds, onSel
       width={screen.width}
       height={screen.height}
       role="img"
-      aria-label={`Map of mathematics, centred on ${focus.node.name}`}
+      aria-label={`Map of ${layout.root.node.name}, centred on ${focus.node.name}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

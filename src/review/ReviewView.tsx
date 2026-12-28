@@ -16,8 +16,8 @@ import 'katex/dist/katex.min.css'
 interface Props {
   /** Every item earned so far (the session takes those due today when it opens). */
   items: ReviewItem[]
-  /** Where courses are served, ending in a slash. */
-  base: string
+  /** Where a course's files are served, ending in a slash. */
+  baseOf: (course: Course) => string
   /** Courses whose cheat sheet could not be fetched, so their formula cards are missing. */
   unavailable?: Course[]
   onClose: () => void
@@ -59,7 +59,7 @@ const isQuestion = (block: Lesson['blocks'][number] | undefined): block is Quest
  * wrong try or the hint is hard, shown is again). A quiz or puzzle opens with a fresh shuffle each
  * time, because the screen draws a new seed when the record has no draft.
  */
-function StepItem({ item, base, cache, onDone }: { item: ReviewItem & { kind: 'step' }; base: string; cache: LessonCache; onDone: (grade?: Grade) => void }) {
+function StepItem({ item, baseOf, cache, onDone }: { item: ReviewItem & { kind: 'step' }; baseOf: Props['baseOf']; cache: LessonCache; onDone: (grade?: Grade) => void }) {
   const [loaded, setLoaded] = useState<{ state: 'loading' } | { state: 'failed' } | { state: 'ready'; block: Question }>({ state: 'loading' })
   const [record, setRecord] = useState<StepRecord>(freshStep)
   const links = useMemo(() => ({ nodeId: item.course.nodeId, courseId: item.course.id }), [item.course.nodeId, item.course.id])
@@ -67,7 +67,7 @@ function StepItem({ item, base, cache, onDone }: { item: ReviewItem & { kind: 's
 
   useEffect(() => {
     let live = true
-    fetchLesson(cache, `${base}${item.course.id}/${item.lessonId}.json`)
+    fetchLesson(cache, `${baseOf(item.course)}${item.lessonId}.json`)
       .then((lesson) => {
         const block = lesson.blocks.find((b) => b.id === item.stepId)
         if (!live) return
@@ -77,7 +77,7 @@ function StepItem({ item, base, cache, onDone }: { item: ReviewItem & { kind: 's
     return () => {
       live = false
     }
-  }, [base, cache, item.course.id, item.lessonId, item.stepId])
+  }, [baseOf, cache, item.course, item.lessonId, item.stepId])
 
   if (loaded.state !== 'ready') {
     return (
@@ -163,7 +163,7 @@ function FormulaItem({ item, onDone }: { item: ReviewItem & { kind: 'formula' };
 }
 
 /** A session of spaced review, full screen over the map: today's due items, one at a time. */
-export default function ReviewView({ items, base, unavailable = [], onClose }: Props) {
+export default function ReviewView({ items, baseOf, unavailable = [], onClose }: Props) {
   // The session is fixed when it opens: grading must not reshuffle what is left.
   const [session] = useState(() => {
     const now = new Date()
@@ -239,7 +239,7 @@ export default function ReviewView({ items, base, unavailable = [], onClose }: P
         ))}
       </div>
       {item.kind === 'step' ? (
-        <StepItem key={item.key} item={item} base={base} cache={cache.current} onDone={finish} />
+        <StepItem key={item.key} item={item} baseOf={baseOf} cache={cache.current} onDone={finish} />
       ) : (
         <FormulaItem key={item.key} item={item} onDone={finish} />
       )}

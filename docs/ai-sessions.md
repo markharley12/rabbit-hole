@@ -271,3 +271,5 @@ fails, Mark can keep talking. A plan or build cut off by a restart runs again, t
 - **Offline.** After any build the server rewrites the file list and version in `dist/sw.js`, so the
   phone downloads the new course in the background; it opens offline after "Update" or the next full restart.
 - **Chats wait.** Ask is refused while a course is planned or built, as with any build.
+- **Subjects.** A course goes in the folder of the map its node is on. The server plans and builds only on maps that
+  `schema/subjects.json` marks `make: true`, which is maths for now, so a note about anything else still fails with `not-maths`.

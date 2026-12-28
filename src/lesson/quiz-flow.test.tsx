@@ -206,7 +206,7 @@ describe('a review session with a quiz question and a puzzle', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(NOW)
     serve()
-    render(<ReviewView items={items()} base="./" onClose={() => {}} />)
+    render(<ReviewView items={items()} baseOf={(c) => `./${c.id}/`} onClose={() => {}} />)
 
     // Whichever comes first: a quiz is answered right first try (good), a puzzle after a wrong try (hard).
     for (let n = 0; n < 2; n++) {
@@ -237,7 +237,7 @@ describe('a review session with a quiz question and a puzzle', () => {
     vi.setSystemTime(NOW)
     serve()
     const only = items().filter((i) => i.key.endsWith(':q'))
-    render(<ReviewView items={only} base="./" onClose={() => {}} />)
+    render(<ReviewView items={only} baseOf={(c) => `./${c.id}/`} onClose={() => {}} />)
     await screen.findByRole('radiogroup')
     for (const name of [/Three/, /Five/]) {
       fireEvent.click(screen.getByRole('radio', { name }))

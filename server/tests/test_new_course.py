@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,6 +31,7 @@ rs.log = lambda message: None
 FAKE = os.path.join(HERE, "fake_claude.py")
 FIXTURE = os.path.join(HERE, "fixtures", "tiny-course")
 REPO = rs.REPO
+rs.RESOLVE = lambda host: ["93.184.216.34"]  # no test may touch the network
 
 
 def make_root():
@@ -38,8 +40,9 @@ def make_root():
     shutil.copytree(os.path.join(REPO, "schema"), os.path.join(root, "schema"))
     os.makedirs(os.path.join(root, "tools"))
     shutil.copy(os.path.join(REPO, "tools", "validate_courses.py"), os.path.join(root, "tools"))
-    os.makedirs(os.path.join(root, "public", "content", "maths"))
-    shutil.copy(os.path.join(REPO, "public", "content", "maths", "map.json"), os.path.join(root, "public", "content", "maths"))
+    for field in ("maths", "everything-else"):
+        os.makedirs(os.path.join(root, "public", "content", field))
+        shutil.copy(os.path.join(REPO, "public", "content", field, "map.json"), os.path.join(root, "public", "content", field))
     os.makedirs(os.path.join(root, "docs", "agents"))
     for name in ("new-course.md", "build-course.md", "ask.md", "brief.md", "plan-note.md"):
         shutil.copy(os.path.join(REPO, "docs", "agents", name), os.path.join(root, "docs", "agents"))
@@ -114,6 +117,30 @@ class Briefs(unittest.TestCase):
         self.assertEqual([s["url"] for s in brief["sources"]],
                          ["https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors", "https://example.org/notes"])
         self.assertEqual(brief["sources"][1]["note"], "the order of topics")
+
+    def test_only_a_subject_that_makes_courses_takes_one(self):
+        self.assertEqual(rs.check_brief(GOOD_BRIEF, self.library)[0]["field"], "maths")
+        elsewhere = GOOD_BRIEF.replace("nodeId: 15Axx", "nodeId: computer-architecture")
+        self.assertIn("not a node of the map (public/content/maths/map.json)", " ".join(rs.check_brief(elsewhere, self.library)[1]))
+        self.assertIsNone(self.library.field_of("computer-architecture"))
+
+    def test_a_build_writes_in_its_own_subject(self):
+        root = make_root()
+        self.addCleanup(shutil.rmtree, root)
+        path = os.path.join(root, "schema", "subjects.json")
+        with open(path, encoding="utf-8") as fh:
+            subjects = json.load(fh)
+        for subject in subjects["subjects"]:
+            subject["make"] = True
+        rs.write_json(path, subjects)
+        server = types.SimpleNamespace(repo=root, library=rs.Library(root))
+        brief, problems = rs.check_brief(GOOD_BRIEF.replace("nodeId: 15Axx", "nodeId: computer-architecture"), server.library)
+        self.assertEqual((problems, brief["field"]), ([], "everything-else"))
+        self.assertEqual(os.path.relpath(rs.course_dir(server, brief), root), "content/everything-else/courses/eigen-two")
+        self.assertEqual(os.path.relpath(rs.reading_file(server, brief), root),
+                         "content/everything-else/resources/computer-architecture.json")
+        # A build record from before there were subjects.
+        self.assertEqual(os.path.relpath(rs.course_dir(server, {"courseId": "old"}), root), "content/maths/courses/old")
 
     def test_problems_are_named(self):
         cases = [

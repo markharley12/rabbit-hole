@@ -1,7 +1,7 @@
 // Courses on the map: how many sit under each node, and searching courses and
 // map sections by words. Pure, so it is tested without React.
 
-import type { Layout, Placed } from './map/layout.ts'
+import type { Nodes, Placed } from './map/layout.ts'
 import type { CourseRecord } from './lesson/progress.ts'
 import type { Course } from './lesson/types.ts'
 
@@ -13,10 +13,10 @@ export function groupByNode(courses: Course[]): Map<string, Course[]> {
 }
 
 /** Courses in each node's subtree (its own included, each one counted). Nodes with none are absent. */
-export function countCourses(layout: Layout, courses: Map<string, Course[]>): Map<string, number> {
+export function countCourses(nodes: Nodes, courses: Map<string, Course[]>): Map<string, number> {
   const counts = new Map<string, number>()
   for (const [nodeId, onNode] of courses) {
-    for (let n: Placed | null = layout.byId.get(nodeId) ?? null; n; n = n.parent) counts.set(n.id, (counts.get(n.id) ?? 0) + onNode.length)
+    for (let n: Placed | null = nodes.byId.get(nodeId) ?? null; n; n = n.parent) counts.set(n.id, (counts.get(n.id) ?? 0) + onNode.length)
   }
   return counts
 }
@@ -45,10 +45,10 @@ export interface CourseHit {
 }
 
 /** Courses whose title, summary, lessons or place on the map match. An empty query lists them all. */
-export function searchCourses(query: string, courses: Course[], layout: Layout): CourseHit[] {
+export function searchCourses(query: string, courses: Course[], nodes: Nodes): CourseHit[] {
   const q = words(query)
   return courses
-    .map((course) => ({ course, node: layout.byId.get(course.nodeId) }))
+    .map((course) => ({ course, node: nodes.byId.get(course.nodeId) }))
     .filter(({ course, node }) => {
       if (!q.length) return true
       const place = node ? placeText(node) : ''
@@ -77,12 +77,12 @@ export interface NodeHit {
  * Map nodes matching the query: by name or MSC code first, then by one of
  * their topics. Two letters at least, so one keystroke doesn't list hundreds.
  */
-export function searchNodes(query: string, layout: Layout, limit = 30): NodeHit[] {
+export function searchNodes(query: string, nodes: Nodes, limit = 30): NodeHit[] {
   const q = words(query)
   if (!q.length || q.join('').length < 2) return []
   const byName: NodeHit[] = []
   const byTopic: NodeHit[] = []
-  for (const node of layout.all) {
+  for (const node of nodes.all) {
     if (!node.parent) continue
     const name = fold([node.node.name, node.node.code ?? '', ...(node.node.aliases ?? [])].join(' '))
     if (matches(name, q)) {

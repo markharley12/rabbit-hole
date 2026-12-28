@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { CheatItem, Course } from '../lesson/types.ts'
 import ReviewView from './ReviewView.tsx'
+import { courseBase } from '../subjects.ts'
 import type { ReviewItem } from './queue.ts'
 import { forgetCachedReview } from './review-store.ts'
 
@@ -20,7 +21,7 @@ const card = (extra: Partial<CheatItem> = {}): ReviewItem => ({
   formula: { id: 'residual', name: 'Residual', formula: '$r = b - Ax$', when: WHEN, ...extra },
 })
 
-const show = (item: ReviewItem) => render(<ReviewView items={[item]} base="./content/maths/courses/" onClose={() => {}} />)
+const show = (item: ReviewItem) => render(<ReviewView items={[item]} baseOf={courseBase} onClose={() => {}} />)
 
 beforeEach(() => {
   localStorage.clear()

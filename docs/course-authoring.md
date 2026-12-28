@@ -35,6 +35,9 @@ subject. Say in `course.json`'s `summary` what it covers in plain words, with bo
 and the long form of a name ("singular value decomposition (SVD)") so search finds either.
 Never edit `map.json`.
 
+There is one map per subject (`schema/subjects.json`), and a course goes in the folder of the map its node is
+on: `content/<subject>/courses/`. This contract is written for maths; the rules for the other subjects are still to come.
+
 ## 3. Before writing: research and sources
 
 - **Nothing from recall alone.** Every definition, theorem and worked number rests on a

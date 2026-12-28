@@ -136,7 +136,7 @@ BUILD_ACTIVE = ("queued", "running", "validating", "repairing")
 BUILD_STATES = BUILD_ACTIVE + ("done", "failed", "stopped")
 MAX_LOG = 400
 MAX_BRIEF = 32 * 1024
-FIELD = "maths"
+DEFAULT_FIELD = "maths"
 
 # Notes (POST /api/note): a summary of a chat, handed over to become a course.
 MAX_NOTE = 16 * 1024
@@ -798,18 +798,43 @@ class Library:
     def __init__(self, repo):
         self.repo = repo
         self.lock = threading.Lock()
-        self._map = (None, None)
+        self._maps = {}  # field: (mtime, nodes)
+
+    def fields(self):
+        """The subjects a course may be made in (schema/subjects.json, `make`)."""
+        try:
+            with open(os.path.join(self.repo, "schema", "subjects.json"), encoding="utf-8") as fh:
+                listed = json.load(fh)["subjects"]
+            return [s["id"] for s in listed if s.get("make") is True and SLUG.match(s["id"])]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            log("could not read schema/subjects.json: %r" % error)
+            return []
+
+    def map_paths(self):
+        """The maps a course may be placed on, relative to the repo."""
+        return ["public/content/%s/map.json" % field for field in self.fields()]
 
     def map_nodes(self):
-        """{node id: (name, [ancestor names, root first])} for the maths map."""
-        path = os.path.join(self.repo, "public", "content", FIELD, "map.json")
+        """{node id: (name, [ancestor names, root first])} over those maps."""
+        out = {}
+        for field in self.fields():
+            out.update(self._field_nodes(field))
+        return out
+
+    def field_of(self, node_id):
+        """The subject whose map has this node, or None. Ids are unique across maps."""
+        return next((field for field in self.fields() if node_id in self._field_nodes(field)), None)
+
+    def _field_nodes(self, field):
+        path = os.path.join(self.repo, "public", "content", field, "map.json")
         try:
             stamp = os.stat(path).st_mtime_ns
         except OSError:
             return {}
         with self.lock:
-            if self._map[0] == stamp:
-                return self._map[1]
+            cached = self._maps.get(field)
+            if cached and cached[0] == stamp:
+                return cached[1]
             nodes = {}
             try:
                 with open(path, encoding="utf-8") as fh:
@@ -823,7 +848,7 @@ class Library:
                         stack.append((child, trail + [str(node.get("name") or "")]))
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 nodes = {}
-            self._map = (stamp, nodes)
+            self._maps[field] = (stamp, nodes)
             return nodes
 
     def course_folders(self):
@@ -945,7 +970,7 @@ def check_brief(text, library, taken=()):
     if not node_id:
         problems.append("nodeId: missing.")
     elif node_id not in nodes:
-        problems.append("nodeId %r is not a node of the map (public/content/maths/map.json)." % node_id)
+        problems.append("nodeId %r is not a node of the map (%s)." % (node_id, " or ".join(library.map_paths())))
 
     lessons = []
     for item in _items(sections.get("lessons")):
@@ -986,7 +1011,7 @@ def check_brief(text, library, taken=()):
         problems.append("No sources: list every page you opened for this brief, as '- <URL> — what it was for'.")
 
     brief = {"title": title or None, "courseId": course_id or None, "nodeId": node_id or None,
-             "nodeName": nodes[node_id][0] if node_id in nodes else None,
+             "nodeName": nodes[node_id][0] if node_id in nodes else None, "field": library.field_of(node_id),
              "who": sections.get("who", "")[:2000], "lessons": lessons[:20],
              "examples": sections.get("examples", "")[:3000], "widgets": widgets[:20],
              "missingWidgets": [m[:1000] for m in missing[:10]], "sources": sources[:30]}
@@ -1070,7 +1095,8 @@ def new_course_context(server, record):
         else:
             lines.append("He opened this from the whole map: no node chosen.")
     lines.append("Write the brief, when it is time, to exactly this file and no other: %s" % brief)
-    lines.append("The map: public/content/maths/map.json (search it with Grep and that path; never Read it whole).")
+    for path in library.map_paths():
+        lines.append("The map: %s (search it with Grep and that path; never Read it whole)." % path)
     lines.append("The contract a course must meet: docs/course-authoring.md. The widget catalogue: schema/widgets.json.")
     lines.append("Courses that exist (their ids are taken):")
     for course in library.courses()[:60]:
@@ -1270,19 +1296,20 @@ def session_grant(server, record):
         build = server.builds.load(ctx["buildId"]) or {}
         out = {"files": [], "folders": []}
         if build.get("courseId") and SLUG.match(build["courseId"]):
-            out["folders"].append(course_dir(server, build["courseId"]))
+            out["folders"].append(course_dir(server, build))
         if build.get("readingGranted") and build.get("nodeId") and NODE_ID.match(build["nodeId"]):
-            out["files"].append(reading_file(server, build["nodeId"]))
+            out["files"].append(reading_file(server, build))
         return out
     return {"files": [], "folders": []}
 
 
-def course_dir(server, course_id):
-    return os.path.join(server.repo, "content", FIELD, "courses", course_id)
+def course_dir(server, record):
+    """A build's course folder. A build made before there were subjects has no `field`: it was maths."""
+    return os.path.join(server.repo, "content", record.get("field") or DEFAULT_FIELD, "courses", record["courseId"])
 
 
-def reading_file(server, node_id):
-    return os.path.join(server.repo, "content", FIELD, "resources", node_id + ".json")
+def reading_file(server, record):
+    return os.path.join(server.repo, "content", record.get("field") or DEFAULT_FIELD, "resources", record["nodeId"] + ".json")
 
 
 def turn_content(server, record, text, update, first):
@@ -1510,7 +1537,7 @@ def set_aside(server, record):
     notes = []
     course_id, node_id = record.get("courseId"), record.get("nodeId")
     if isinstance(course_id, str) and SLUG.match(course_id):
-        folder = course_dir(server, course_id)
+        folder = course_dir(server, record)
         if os.path.lexists(folder):
             target = os.path.join(server.drafts.dir(record["draftId"]), "failed-course")
             if os.path.lexists(target):
@@ -1520,7 +1547,7 @@ def set_aside(server, record):
             notes.append("Moved the unfinished course to %s" % os.path.relpath(target, server.repo)
                          if _inside(target, server.repo) else target)
     if record.get("readingGranted") and isinstance(node_id, str) and NODE_ID.match(node_id):
-        reading = reading_file(server, node_id)
+        reading = reading_file(server, record)
         if os.path.lexists(reading):
             target = os.path.join(server.drafts.dir(record["draftId"]), "failed-reading")
             os.makedirs(target, exist_ok=True)
@@ -1576,7 +1603,7 @@ def course_problems(server, record, err):
             continue
         problem = line.strip()
         (mine if any(m in problem for m in marks) else others).append(problem[:500])
-    folder = course_dir(server, cid)
+    folder = course_dir(server, record)
     try:
         with open(os.path.join(folder, "course.json"), encoding="utf-8") as fh:
             course = json.load(fh)
@@ -1585,10 +1612,10 @@ def course_problems(server, record, err):
         if course.get("nodeId") != node:
             mine.append("course.json: nodeId is %r; the brief says %r." % (course.get("nodeId"), node))
     except FileNotFoundError:
-        mine.append("content/maths/courses/%s/course.json was not written." % cid)
+        mine.append("%s/course.json was not written." % os.path.relpath(folder, server.repo))
     except (OSError, ValueError):
         if not any("course.json" in p for p in mine):
-            mine.append("content/maths/courses/%s/course.json is not a JSON object." % cid)
+            mine.append("%s/course.json is not a JSON object." % os.path.relpath(folder, server.repo))
     if record.get("maxScreens"):
         mine += long_lessons(folder, record["maxScreens"])
     return mine, others
@@ -1612,8 +1639,8 @@ def long_lessons(folder, limit):
 
 
 def build_message(server, record, fence):
-    folder = course_dir(server, record["courseId"])
-    reading = reading_file(server, record["nodeId"])
+    folder = course_dir(server, record)
+    reading = reading_file(server, record)
     lines = ["[app-brief %s]" % fence, record["brief"].strip(), "[end app-brief %s]" % fence, "",
              "Build the course in this brief. Today is %s." % time.strftime("%Y-%m-%d"),
              "Write it to exactly this folder, which does not exist yet: %s/" % folder,
@@ -1642,7 +1669,7 @@ def repair_message(server, record, problems, fence, round_no):
                      + ["- %s" % p for p in problems[:60]]
                      + ["[end app-validator %s]" % fence,
                         "Fix them in the course files (Read a file before you Edit or Write it). The course is still in "
-                        "exactly this folder: %s/" % course_dir(server, record["courseId"]),
+                        "exactly this folder: %s/" % course_dir(server, record),
                         "Its course.json (id %r, nodeId %r) stays as the brief says." % (record["courseId"], record["nodeId"]),
                         "This is repair round %d of %d; end your turn when the files are fixed." % (round_no, BUILD_REPAIRS)])
 
@@ -1770,17 +1797,17 @@ def prepare_build(server, draft):
     brief, problems = check_brief(text, server.library)
     if problems:
         raise BuildRefused("The brief has problems.", problems)
-    if os.path.lexists(course_dir(server, brief["courseId"])):
+    if os.path.lexists(course_dir(server, brief)):
         raise BuildRefused("A course called %s exists already." % brief["courseId"])
     note = server.notes.load(draft["noteId"]) if draft.get("noteId") else None
     bid, sid, at = secrets.token_hex(8), secrets.token_urlsafe(16), now_iso()
-    reading_granted = not os.path.lexists(reading_file(server, brief["nodeId"]))
+    reading_granted = not os.path.lexists(reading_file(server, brief))
     session = {"id": sid, "kind": "build-course", "title": "Build: %s" % brief["title"],
                "context": {"draftId": did, "buildId": bid, "courseId": brief["courseId"], "nodeId": brief["nodeId"]},
                "fence": secrets.token_hex(6), "claudeSession": None, "started": at, "updated": at, "turns": 0,
                "messages": []}
-    record = {"id": bid, "draftId": did, "sessionId": sid, "courseId": brief["courseId"], "nodeId": brief["nodeId"],
-              "nodeName": brief["nodeName"], "title": brief["title"], "state": "queued", "round": 0, "log": [],
+    record = {"id": bid, "draftId": did, "sessionId": sid, "courseId": brief["courseId"], "field": brief["field"],
+              "nodeId": brief["nodeId"], "nodeName": brief["nodeName"], "title": brief["title"], "state": "queued", "round": 0, "log": [],
               "problems": [], "started": at, "updated": at, "finished": None, "unread": False,
               "readingGranted": reading_granted, "brief": text, "briefHash": text_hash(text),
               "lessonCount": len(brief["lessons"]), "missingWidgets": brief["missingWidgets"], "report": ""}
@@ -1809,9 +1836,9 @@ def keep_out_of_git(server, record):
     if found.returncode != 0 or len(lines) != 2 or os.path.realpath(lines[0]) != server.repo:
         return  # not a git checkout: nothing to keep it out of
     path = os.path.join(server.repo, lines[1])
-    rules = ["/content/%s/courses/%s/" % (FIELD, record["courseId"])]
+    rules = ["/%s/" % os.path.relpath(course_dir(server, record), server.repo)]
     if record["readingGranted"]:
-        rules.append("/content/%s/resources/%s.json" % (FIELD, record["nodeId"]))
+        rules.append("/%s" % os.path.relpath(reading_file(server, record), server.repo))
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "a+", encoding="utf-8") as fh:
@@ -2161,7 +2188,7 @@ def note_view(server, note):
 def course_link(server, build):
     """(the app's address for the course's first lesson, how many lessons), from its files."""
     try:
-        with open(os.path.join(course_dir(server, build["courseId"]), "course.json"), encoding="utf-8") as fh:
+        with open(os.path.join(course_dir(server, build), "course.json"), encoding="utf-8") as fh:
             lessons = json.load(fh)["lessons"]
         return "#%s/learn/%s/%s" % (build["nodeId"], build["courseId"], lessons[0]["id"]), len(lessons)
     except (OSError, ValueError, KeyError, IndexError, TypeError):

@@ -2,6 +2,7 @@
 
 :root {
   --bar: 56px;
+  --switch: 52px;
   --peek: 150px;
   --bg: #f6f3ec;
   --surface: #fffdf8;
@@ -16,6 +17,12 @@
   --b2: #2a8a57;
   --b3: #8450b3;
   --b4: #b0821a;
+  /* A map with more than five. */
+  --b5: #1b8790;
+  --b6: #b53a72;
+  --b7: #7c5c3c;
+  --b8: #5057c2;
+  --b9: #6c7c1c;
   --inner-fill: 0.13;
   --leaf-fill: 0.5;
   color-scheme: light;
@@ -33,6 +40,11 @@
   --b2: #4fbf85;
   --b3: #b585e3;
   --b4: #dcae3f;
+  --b5: #4dbfc8;
+  --b6: #ea7bad;
+  --b7: #c49d76;
+  --b8: #9297f2;
+  --b9: #b1c350;
   --inner-fill: 0.14;
   --leaf-fill: 0.42;
   color-scheme: dark;
@@ -114,6 +126,26 @@ a {
 .node.b4 {
   fill: var(--b4);
   stroke: var(--b4);
+}
+.node.b5 {
+  fill: var(--b5);
+  stroke: var(--b5);
+}
+.node.b6 {
+  fill: var(--b6);
+  stroke: var(--b6);
+}
+.node.b7 {
+  fill: var(--b7);
+  stroke: var(--b7);
+}
+.node.b8 {
+  fill: var(--b8);
+  stroke: var(--b8);
+}
+.node.b9 {
+  fill: var(--b9);
+  stroke: var(--b9);
 }
 /* Nested see-through circles: each level down reads a little deeper. */
 .node.inner {
@@ -227,6 +259,35 @@ a {
   font-weight: 600;
   max-width: 62vw;
   cursor: default;
+}
+
+/* ---------- The switch between maps ---------- */
+
+.map-switch {
+  position: fixed;
+  top: calc(var(--bar) + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  height: var(--switch);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.map-switch button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.map-switch button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--fg);
+  font-weight: 600;
 }
 
 /* ---------- Bottom sheet ---------- */
@@ -413,6 +474,21 @@ a {
 }
 .b4 .dot {
   background: var(--b4);
+}
+.b5 .dot {
+  background: var(--b5);
+}
+.b6 .dot {
+  background: var(--b6);
+}
+.b7 .dot {
+  background: var(--b7);
+}
+.b8 .dot {
+  background: var(--b8);
+}
+.b9 .dot {
+  background: var(--b9);
 }
 
 /* ---------- The course entry in the sheet ---------- */
