@@ -1,8 +1,8 @@
 // Making a new course by talking to the app (docs/ai-sessions.md section 5 and
 // 10). Three screens over the map, at #<node>/new-course:
 //
-// 1. the entry: one sentence and the box, with any unfinished draft or
-//    running build listed first ("Continue: <title>");
+// 1. the entry: one sentence and the box, under the courses in the works
+//    (Pending.tsx) and any other unfinished draft ("Continue: <title>");
 // 2. the talk: a chat with a new-course session; once the session has
 //    written a brief, a card under the chat shows it with Build this and
 //    Keep talking (or, if the server found problems in it, the problems and
@@ -18,7 +18,10 @@ import { ChatStore } from './chat-store.ts'
 import type { ChatTarget } from './chat-store.ts'
 import { ChatInput, MessageList } from './ChatParts.tsx'
 import { BUILD_ACTIVE, buildStateText, createCourseClient } from './course-client.ts'
-import type { Build, Draft, NewCourseClient } from './course-client.ts'
+import type { Build, Draft, NewCourseClient, PendingCourse } from './course-client.ts'
+import { PendingList } from './Pending.tsx'
+import { timeLeft, timeTaken } from './pending.ts'
+import { usePending } from './use-pending.ts'
 
 const defaultClient = createCourseClient()
 
@@ -52,6 +55,21 @@ export default function NewCourse({ node, onClose, onOpenCourse, client = defaul
     else setView({ kind: 'chat', key: `new-course:${draft.id}`, draftId: draft.id, sessionId: draft.sessionId })
   }, [])
 
+  /** Where a tap on a course in the works leads. False if there is nothing to open. */
+  const openPending = async (course: PendingCourse) => {
+    if (course.state === 'done' && course.buildId && course.courseId) {
+      void client.seen(course.buildId)
+      if (await onOpenCourse(course.courseId)) return true
+    }
+    if (course.buildId && course.draftId) {
+      setView({ kind: 'build', buildId: course.buildId, draftId: course.draftId })
+      return true
+    }
+    const draft = course.draftId ? await client.draft(course.draftId).catch(() => null) : null
+    if (draft) openDraft(draft)
+    return draft !== null
+  }
+
   return (
     <div className="lesson menu new-course" role="dialog" aria-label="New course">
       <header className="lesson-bar">
@@ -70,6 +88,7 @@ export default function NewCourse({ node, onClose, onOpenCourse, client = defaul
         <Entry
           client={client}
           onContinue={openDraft}
+          onOpenPending={openPending}
           onStart={(text) => setView({ kind: 'chat', key: `new-course:fresh-${nextKey++}`, draftId: null, sessionId: null, first: text })}
         />
       )}
@@ -99,8 +118,20 @@ export default function NewCourse({ node, onClose, onOpenCourse, client = defaul
   )
 }
 
-/** Unfinished drafts and running builds first, then the box. */
-function Entry({ client, onContinue, onStart }: { client: NewCourseClient; onContinue: (draft: Draft) => void; onStart: (text: string) => void }) {
+/** The courses in the works and unfinished drafts first, then the box. */
+function Entry({
+  client,
+  onContinue,
+  onOpenPending,
+  onStart,
+}: {
+  client: NewCourseClient
+  onContinue: (draft: Draft) => void
+  onOpenPending: (course: PendingCourse) => Promise<boolean>
+  onStart: (text: string) => void
+}) {
+  const pending = usePending(client)
+  const [notOpened, setNotOpened] = useState(false)
   const [drafts, setDrafts] = useState<Draft[] | null>(null)
   const [reachable, setReachable] = useState(true)
 
@@ -108,7 +139,7 @@ function Entry({ client, onContinue, onStart }: { client: NewCourseClient; onCon
     let live = true
     client
       .drafts()
-      .then((all) => live && setDrafts(all.filter((d) => d.state !== 'built').slice(0, 3)))
+      .then((all) => live && setDrafts(all.filter((d) => d.state !== 'built')))
       .catch(() => {
         if (live) {
           setReachable(false)
@@ -120,12 +151,21 @@ function Entry({ client, onContinue, onStart }: { client: NewCourseClient; onCon
     }
   }, [client])
 
+  // A draft that is in the list above is not offered twice.
+  const others = (drafts ?? []).filter((d) => !pending?.some((p) => p.draftId === d.id)).slice(0, 3)
+
   return (
     <>
       <div className="lesson-body new-course-entry">
-        {drafts && drafts.length > 0 && (
+        {pending && <PendingList courses={pending} onOpen={(course) => void onOpenPending(course).then((opened) => setNotOpened(!opened))} />}
+        {notOpened && (
+          <p className="note" role="alert">
+            That could not be opened. Try again.
+          </p>
+        )}
+        {others.length > 0 && (
           <ul className="menu-list">
-            {drafts.map((draft) => (
+            {others.map((draft) => (
               <li key={draft.id}>
                 <button className="text-button new-course-continue" onClick={() => onContinue(draft)}>
                   Continue: {draft.title}
@@ -275,6 +315,7 @@ function Talk({
             <p className="course-card-meta">
               On the map: {brief.nodeName ?? '?'} ({brief.nodeId ?? '?'})
             </p>
+            {brief.minutes !== null && draft.state !== 'built' && <p className="course-card-meta">About {brief.minutes} min to write</p>}
             {brief.lessons.length > 0 && (
               <ol className="brief-lessons">
                 {brief.lessons.map((lesson, i) => (
@@ -421,6 +462,7 @@ function Progress({
             {build.round > 0 && active ? `, round ${build.round + 1}` : ''}
           </p>
         )}
+        {build && <p className="course-card-meta">{active ? timeLeft(build.estimate, build.elapsed) : build.state === 'done' ? timeTaken(build.estimate, build.elapsed) : ''}</p>}
         {lost && <p className="note">The server cannot be reached right now. The build carries on there; trying again…</p>}
         {build && (
           <ol className="build-log">
@@ -429,7 +471,7 @@ function Progress({
             ))}
           </ol>
         )}
-        {active && <p className="ask-quiet">A course takes a while: often tens of minutes. You can close this; it carries on, and this screen finds it again.</p>}
+        {active && <p className="ask-quiet">{build?.estimate ? '' : 'A course takes a while: often tens of minutes. '}You can close this; it carries on, and this screen finds it again.</p>}
         {build?.state === 'done' && (
           <>
             <h2 className="new-course-done">Your course is ready</h2>

@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import NewCourse, { POLL_MS } from './NewCourse.tsx'
-import type { Build, Draft, NewCourseClient } from './course-client.ts'
+import type { Build, Draft, NewCourseClient, PendingCourse } from './course-client.ts'
 import type { TurnHandlers, TurnResult } from './client.ts'
 
 const SID = 'S'.repeat(22)
@@ -22,16 +22,17 @@ const brief = {
   ],
   missingWidgets: ['A matrix acting on a draggable vector.'],
   sources: [{ url: 'https://en.wikipedia.org/wiki/Eigenvalues', note: '' }],
+  minutes: 20,
 }
 
 const draft = (change: Partial<Draft> = {}): Draft => ({ id: DID, sessionId: SID, title: 'Eigen', state: 'ready', brief, problems: [], build: null, ...change })
 const build = (change: Partial<Build> = {}): Build => ({
   id: BID, draftId: DID, courseId: 'eigen-two', title: 'Eigenvalues of a 2x2 matrix', state: 'running', round: 0,
-  log: [{ at: 't', text: 'Writing the course' }], problems: [], missingWidgets: [], unread: false, ...change,
+  log: [{ at: 't', text: 'Writing the course' }], problems: [], missingWidgets: [], unread: false, estimate: 20, elapsed: 5, ...change,
 })
 
 function fakeClient() {
-  const state = { drafts: [] as Draft[], draft: null as Draft | null, build: build(), unreachable: false }
+  const state = { drafts: [] as Draft[], draft: null as Draft | null, build: build(), pending: null as PendingCourse[] | null, unreachable: false }
   const replies: { text: string; handlers: TurnHandlers; resolve: (r: TurnResult) => void }[] = []
   const client = {
     available: vi.fn(async () => true),
@@ -54,6 +55,7 @@ function fakeClient() {
     startBuild: vi.fn(async () => BID),
     build: vi.fn(async () => state.build),
     builds: vi.fn(async () => []),
+    pending: vi.fn(async () => state.pending),
     stopBuild: vi.fn(async () => {}),
     seen: vi.fn(async () => {}),
     autoBuild: vi.fn(async (): Promise<boolean | null> => true),
@@ -126,6 +128,7 @@ describe('the new-course view', () => {
     expect(screen.getByText('Eigenvalues of a 2x2 matrix')).toBeTruthy()
     expect(screen.getByText('On the map: Basic linear algebra (15Axx)')).toBeTruthy()
     expect(screen.getByText(/Missing picture/)).toBeTruthy()
+    expect(screen.getByText('About 20 min to write')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'en.wikipedia.org' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Build this' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Keep talking' })).toBeTruthy()
@@ -161,18 +164,20 @@ describe('the new-course view', () => {
     await flush()
     expect(client.startBuild).toHaveBeenCalledWith(DID)
     expect(screen.getByText('Writing the course', { selector: 'li' })).toBeTruthy()
+    expect(screen.getByText('About 15 min left')).toBeTruthy()
 
     // Stop needs two taps.
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(client.stopBuild).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Tap again to stop the build' })).toBeTruthy()
 
-    state.build = build({ state: 'done', log: [{ at: 't', text: 'Writing lesson 1 of 3' }, { at: 't', text: 'Your course is ready' }] })
+    state.build = build({ state: 'done', elapsed: 24, log: [{ at: 't', text: 'Writing lesson 1 of 3' }, { at: 't', text: 'Your course is ready' }] })
     await act(async () => {
       vi.advanceTimersByTime(POLL_MS)
     })
     await flush()
     expect(screen.getByRole('heading', { name: 'Your course is ready' })).toBeTruthy()
+    expect(screen.getByText('Took 24 min (20 expected)')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Open the course' }))
     await flush()
     expect(client.seen).toHaveBeenCalledWith(BID)
@@ -202,5 +207,53 @@ describe('the new-course view', () => {
     render(<NewCourse node={null} onClose={() => {}} onOpenCourse={async () => true} client={client} />)
     await flush()
     expect(screen.getByRole('alert').textContent).toMatch(/cannot be reached now/)
+  })
+})
+
+describe('the courses in the works', () => {
+  const course = (change: Partial<PendingCourse>): PendingCourse => ({
+    id: 'n', state: 'waiting', title: 'A course', place: null, message: null, draftId: null, buildId: null, buildState: null,
+    courseId: null, estimate: null, elapsed: null, ...change,
+  })
+  const open = async (client: NewCourseClient, onOpenCourse = async () => true) => {
+    render(<NewCourse node={null} onClose={() => {}} onOpenCourse={onOpenCourse} client={client} />)
+    await flush()
+  }
+
+  it('lists them with their state, and only what leads somewhere can be tapped', async () => {
+    const { client, state } = fakeClient()
+    state.pending = [
+      course({ id: 'a', state: 'writing', title: 'Chips', draftId: DID, buildId: BID, buildState: 'checking', estimate: 25, elapsed: 10 }),
+      course({ id: 'b', title: 'Rome', place: 1 }),
+      course({ id: 'c', title: 'Rust', place: 2 }),
+    ]
+    state.drafts = [draft({ state: 'building', build: { id: BID, state: 'checking' } })]
+    await open(client)
+    expect(screen.getByText('Checking the facts against their sources · About 15 min left')).toBeTruthy()
+    expect(screen.getByText('Waiting, next in line')).toBeTruthy()
+    expect(screen.getByText('Waiting, 2nd in line')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Continue/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Rome/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Chips/ }))
+    await flush()
+    expect(client.build).toHaveBeenCalledWith(BID)
+  })
+
+  it('opens the plan of one that waits for a tap, and a finished course', async () => {
+    const { client, state } = fakeClient()
+    state.pending = [
+      course({ id: 'a', state: 'ready', title: 'Planned one', draftId: DID, estimate: 20 }),
+      course({ id: 'b', state: 'done', title: 'Finished one', draftId: DID, buildId: BID, buildState: 'done', courseId: 'eigen-two' }),
+    ]
+    state.draft = draft()
+    const onOpenCourse = vi.fn(async () => true)
+    await open(client, onOpenCourse)
+    fireEvent.click(screen.getByRole('button', { name: /Finished one/ }))
+    await flush()
+    expect(client.seen).toHaveBeenCalledWith(BID)
+    expect(onOpenCourse).toHaveBeenCalledWith('eigen-two')
+    fireEvent.click(screen.getByRole('button', { name: /Planned one/ }))
+    await flush()
+    expect(screen.getByRole('button', { name: 'Build this' })).toBeTruthy()
   })
 })

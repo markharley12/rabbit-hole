@@ -20,6 +20,7 @@ import threading
 import time
 import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -117,6 +118,12 @@ class Briefs(unittest.TestCase):
         self.assertEqual([s["url"] for s in brief["sources"]],
                          ["https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors", "https://example.org/notes"])
         self.assertEqual(brief["sources"][1]["note"], "the order of topics")
+
+    def test_the_planners_estimate_is_optional(self):
+        self.assertIsNone(rs.check_brief(GOOD_BRIEF, self.library)[0]["minutes"])
+        for said, minutes in (("25", 25), ("about 25 minutes", 25), ("~40", 40), ("0", None), ("999", None), ("1500", None), ("soon", None)):
+            brief, problems = rs.check_brief(GOOD_BRIEF.replace("nodeId: 15Axx", "nodeId: 15Axx\nbuildMinutes: " + said), self.library)
+            self.assertEqual((brief["minutes"], problems), (minutes, []), said)
 
     def test_only_a_subject_that_makes_courses_takes_one(self):
         self.assertEqual(rs.check_brief(GOOD_BRIEF, self.library)[0]["field"], "maths")
@@ -910,6 +917,96 @@ class Notes(OverHttp):
         found = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "content"], cwd=self.root,
                                capture_output=True, text=True, check=True).stdout
         self.assertNotIn("tiny-course", found)
+
+    def pending(self):
+        status, body = self.api("GET", "/api/pending")
+        self.assertEqual(status, 200)
+        return body["courses"]
+
+    def test_the_list_of_courses_in_the_works(self):
+        self.assertEqual(self.pending(), [])
+        self.server.turn_lock.acquire()
+        try:
+            self.post(nid="one")
+            self.post(nid="two")
+            self.assertEqual([(c["id"], c["state"], c["place"], c["title"], c["estimate"]) for c in self.pending()],
+                             [("one", "waiting", 1, "Adding small numbers", None), ("two", "waiting", 2, "Adding small numbers", None)])
+        finally:
+            self.server.turn_lock.release()
+        self.wait_note("one")
+        self.wait_note("two")
+        two, one = self.pending()
+        self.assertEqual((one["id"], one["state"], one["courseId"], one["title"], one["estimate"], one["message"]),
+                         ("one", "done", "tiny-course", "A tiny test course", 25, None))
+        self.assertIsInstance(one["elapsed"], int)
+        # The fake planner picks a taken id, so the second is never planned.
+        self.assertEqual((two["id"], two["state"], two["buildId"], two["message"]),
+                         ("two", "failed", None, "The course could not be planned."))
+        # What is over leaves the list after a few days.
+        for nid in ("one", "two"):
+            note = self.server.notes.load(nid)
+            self.server.notes.save({**note, "updated": "2026-01-01T00:00:00+0000"})
+        self.assertEqual([c["id"] for c in self.pending()], ["one"])
+        build = self.server.builds.load(one["buildId"])
+        self.server.builds.save({**build, "updated": "2026-01-01T00:00:00+0000"})
+        self.assertEqual(self.pending(), [])
+
+    def test_notes_sent_in_the_same_second_keep_their_order(self):
+        self.server.turn_lock.acquire()
+        self.addCleanup(self.server.turn_lock.release)
+        at = rs.now_iso()
+        with mock.patch.object(rs, "now_iso", lambda: at):
+            for nid in ("b", "a", "c"):
+                self.post(nid=nid)
+        listed = self.server.notes.all
+        for order in (lambda: listed(), lambda: listed()[::-1]):  # the file system's order is any order
+            with mock.patch.object(self.server.notes, "all", order):
+                self.assertEqual([n["id"] for n in rs.notes_in_line(self.server)], ["b", "a", "c"])
+                self.assertEqual([(c["id"], c["place"]) for c in self.pending()], [("b", 1), ("a", 2), ("c", 3)])
+
+    def test_the_list_while_planning_and_writing(self):
+        self.api("POST", "/api/settings", {"autoBuild": False})
+        self.post()
+        self.wait_note()
+        ready, = self.pending()
+        self.assertEqual((ready["state"], ready["estimate"], ready["place"]), ("ready", 25, None))
+        note = self.server.notes.load("1AbC_d-9")
+        self.server.notes.save({**note, "state": "planning"})
+        self.assertEqual([(c["state"], c["elapsed"]) for c in self.pending()], [("planning", 0)])
+        self.server.notes.save(note)
+        os.environ["FAKE_CLAUDE_MODE"] = "build-slow"
+        bid = self.api("POST", "/api/build", {"draftId": ready["draftId"]})[1]["buildId"]
+        writing, = self.pending()
+        self.assertEqual((writing["state"], writing["buildId"], writing["estimate"], writing["elapsed"]), ("writing", bid, 25, 0))
+        view = self.api("GET", "/api/build?id=" + bid)[1]
+        self.assertEqual((view["estimate"], view["elapsed"]), (25, 0))
+        self.api("POST", "/api/build/stop", {"buildId": bid})
+        self.wait_build(bid)
+        stopped, = self.pending()
+        self.assertEqual((stopped["state"], stopped["buildState"], stopped["message"]), ("failed", "stopped", None))
+
+    def test_a_course_made_in_the_app_is_listed_once_it_is_built(self):
+        _, did = self.brief_for_build()
+        self.assertEqual(self.pending(), [])
+        os.environ["FAKE_CLAUDE_MODE"] = "build"
+        self.wait_build(self.api("POST", "/api/build", {"draftId": did})[1]["buildId"])
+        self.assertEqual([(c["draftId"], c["state"]) for c in self.pending()], [(did, "done")])
+
+    def test_estimates_go_by_earlier_builds(self):
+        maths, facts = ({"minutes": None, "field": field, "lessons": [{}] * 6} for field in ("maths", "everything-else"))
+        self.assertEqual((rs.build_estimate(self.server, maths), rs.build_estimate(self.server, facts)), (15, 25))
+        self.assertIn("none finished yet", rs.timing_lines(self.server)[0])
+        done = {"id": "00000000000000ab", "state": "done", "field": "everything-else", "lessonCount": 4, "round": 1, "log": [],
+                "started": "2026-12-28T10:00:00+0000", "updated": "x", "finished": "2026-12-28T10:40:00+0000"}
+        self.server.builds.save(done)
+        self.server.builds.save({**done, "id": "00000000000000ac", "state": "failed"})
+        self.server.builds.save({**done, "id": "00000000000000ad", "started": "x"})
+        self.assertEqual((rs.build_estimate(self.server, maths), rs.build_estimate(self.server, facts)), (15, 60))
+        self.assertEqual(rs.build_estimate(self.server, {**facts, "minutes": 33}), 33)
+        self.assertEqual(rs.timing_lines(self.server)[1:], ["- 40 minutes: 4 lessons, facts checked, 1 repair round"])
+        self.post()
+        self.wait_note()
+        self.assertIn("- 40 minutes: 4 lessons", self.messages(self.runs()[0])[0])
 
     def test_a_failed_build_says_so_and_can_be_retried(self):
         self.post("note-bad-build")

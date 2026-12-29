@@ -108,6 +108,9 @@ marking, no Capacitor yet. What is where:
   `facts.json` and judges every fact; the server (`FactCheck`, `judge_verdict`) publishes only a course whose every fact is
   backed. First real run on 29 Dec: a note from Jarvis became six
   lessons in about 24 minutes, 49 facts against 19 pages, two problems found and fixed in one repair round. docs/ai-sessions.md section 11.
+- **Courses in the works** (29 Dec 2026): `GET /api/pending` lists notes waiting, being planned, written, done or failed;
+  shown on the New course screen (`src/ai/Pending.tsx`) and as one line in the Courses menu. The planner estimates the
+  build time (`buildMinutes:` in the brief, from what earlier builds took). docs/ai-sessions.md section 11.
 - **Review** (stage C): lessons mark steps `review: true` (11 in the first course; `--publish` lists
   them in the index as `review`), plus cheat-sheet formulas as recall cards. Pure ladder 1/3/7/16/35/90
   days, good/hard/again, local-calendar-day due rule, interleaved sessions of at most 10:

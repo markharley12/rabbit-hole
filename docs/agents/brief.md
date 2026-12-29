@@ -41,6 +41,7 @@ the sections, with these headings:
 title: Eigenvalues of a 2×2 matrix
 courseId: eigenvalues-of-a-2x2-matrix
 nodeId: 15Axx
+buildMinutes: 10
 
 ## Who it is for
 Mark: can multiply matrices and solve a quadratic; has met eigenvectors only by name.
@@ -73,6 +74,10 @@ Rules the app checks (it shows him the problems and sends them back to you):
 - `courseId`: kebab-case (a-z, 0-9, single hyphens), at most 60, **not one of the existing
   course ids**.
 - `nodeId`: an `id` that exists in map.json (checked with Grep, not guessed).
+- `buildMinutes`: your estimate of how long the builder will take, one whole number of minutes. Mark sees
+  it while he waits. Go by the recent builds in the context block: more lessons take longer, and so do many
+  facts to check, new ground with few good pages, and the repair rounds most courses need. Give the
+  likely time, not the best case.
 - `## Lessons`: **3 to 8** list items, one line each: title, a dash, what the lesson does.
 - `## Who it is for` and `## Worked examples`: not empty. A worked example has numbers that
   are clean by hand (small integers, simple fractions). Outside maths it can be one concrete case to

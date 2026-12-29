@@ -24,6 +24,8 @@ export interface Brief {
   lessons: BriefLesson[]
   missingWidgets: string[]
   sources: { url: string; note: string }[]
+  /** How long the build should take, as the planning session reckoned it; null from an older server. */
+  minutes: number | null
 }
 
 export type DraftState = 'talking' | 'ready' | 'problems' | 'building' | 'built' | 'failed'
@@ -52,11 +54,36 @@ export interface Build {
   problems: string[]
   missingWidgets: string[]
   unread: boolean
+  /** Minutes the build was expected to take, and has taken so far (or in all, once over). */
+  estimate: number | null
+  elapsed: number | null
+}
+
+/** A course in the works: a note waiting its turn, or what became of it (GET /api/pending). */
+export type PendingState = 'writing' | 'planning' | 'waiting' | 'ready' | 'failed' | 'done'
+
+export interface PendingCourse {
+  id: string
+  state: PendingState
+  title: string
+  /** 1 for the next in line; null unless waiting. */
+  place: number | null
+  message: string | null
+  draftId: string | null
+  buildId: string | null
+  buildState: BuildState | null
+  courseId: string | null
+  estimate: number | null
+  elapsed: number | null
 }
 
 const DRAFT_STATES: DraftState[] = ['talking', 'ready', 'problems', 'building', 'built', 'failed']
 const BUILD_STATES: BuildState[] = [...BUILD_ACTIVE, 'done', 'failed', 'stopped']
 
+const PENDING_STATES: PendingState[] = ['writing', 'planning', 'waiting', 'ready', 'failed', 'done']
+
+const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null)
+const jobId = (value: unknown) => (typeof value === 'string' && JOB_ID.test(value) ? value : null)
 const str = (value: unknown, limit = 2000) => (typeof value === 'string' ? value.slice(0, limit) : '')
 const strs = (value: unknown, limit = 2000) => (Array.isArray(value) ? value.filter((v) => typeof v === 'string').map((v: string) => v.slice(0, limit)) : [])
 const obj = (value: unknown): Record<string, unknown> | null => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null)
@@ -81,6 +108,7 @@ export function parseBrief(value: unknown): Brief | null {
       .filter((s): s is Record<string, unknown> => !!s)
       .map((s) => ({ url: str(s.url, 500), note: str(s.note, 300) }))
       .filter((s) => /^https?:\/\//.test(s.url)),
+    minutes: num(b.minutes),
   }
 }
 
@@ -122,6 +150,27 @@ export function parseBuild(value: unknown): Build | null {
     problems: strs(b.problems, 600),
     missingWidgets: strs(b.missingWidgets, 1000),
     unread: b.unread === true,
+    estimate: num(b.estimate),
+    elapsed: num(b.elapsed),
+  }
+}
+
+/** A line of the list of courses in the works, or null if it is not one. */
+export function parsePending(value: unknown): PendingCourse | null {
+  const p = obj(value)
+  if (!p || typeof p.id !== 'string' || !PENDING_STATES.includes(p.state as PendingState)) return null
+  return {
+    id: p.id.slice(0, 128),
+    state: p.state as PendingState,
+    title: str(p.title, 200) || 'New course',
+    place: num(p.place),
+    message: orNull(p.message),
+    draftId: jobId(p.draftId),
+    buildId: jobId(p.buildId),
+    buildState: BUILD_STATES.includes(p.buildState as BuildState) ? (p.buildState as BuildState) : null,
+    courseId: orNull(p.courseId),
+    estimate: num(p.estimate),
+    elapsed: num(p.elapsed),
   }
 }
 
@@ -144,6 +193,8 @@ export interface NewCourseClient extends ChatClient {
   startBuild(draftId: string): Promise<string>
   build(buildId: string): Promise<Build | null>
   builds(): Promise<Build[]>
+  /** The courses in the works, the one being made first; null from a server without the list. */
+  pending(): Promise<PendingCourse[] | null>
   stopBuild(buildId: string): Promise<void>
   /** Mark has opened the course: it is no longer "new, not yet read". */
   seen(buildId: string): Promise<void>
@@ -202,6 +253,10 @@ export function createCourseClient(base = './api/', fetcher: typeof fetch = (...
     async builds() {
       const body = obj(await getJson('builds'))
       return (Array.isArray(body?.builds) ? body.builds : []).map((b) => parseBuild({ log: [], ...obj(b) })).filter((b): b is Build => !!b)
+    },
+    async pending() {
+      const body = obj(await getJson('pending'))
+      return body && Array.isArray(body.courses) ? body.courses.map(parsePending).filter((p): p is PendingCourse => !!p) : null
     },
     async stopBuild(buildId) {
       try {
