@@ -339,7 +339,7 @@ for either thumb. Tapping the other thumb changes it. It replaces the earlier id
 ## 13. Changing a course that exists (29 Dec 2026)
 
 Mark asked for it: feedback on a course should also be able to prompt an update to it. Two ways in: **Update this
-course to fix it**, under the reason box at the end of a lesson, and **Ask for a change to this course**, under
+course to fix it** ("with this" after a thumb up), under the reason box at the end of a lesson, and **Ask for a change to this course**, under
 the lessons on the course's sheet. A tap is the whole go-ahead: the change is made in the background and takes the
 old version's place, which can be put back.
 

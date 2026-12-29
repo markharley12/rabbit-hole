@@ -80,7 +80,7 @@ export function LessonRating({ feedback, onThumb, onReason, onReasonDone, onAskC
           </p>
           {onAskChange && !asked && (
             <button type="button" className="update-ask" disabled={!reason} onClick={onAskChange}>
-              Update this course to fix it
+              {thumb === 'down' ? 'Update this course to fix it' : 'Update this course with this'}
             </button>
           )}
         </>
