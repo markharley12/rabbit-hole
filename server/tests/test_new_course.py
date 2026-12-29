@@ -20,6 +20,7 @@ import threading
 import time
 import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -949,6 +950,19 @@ class Notes(OverHttp):
         build = self.server.builds.load(one["buildId"])
         self.server.builds.save({**build, "updated": "2026-01-01T00:00:00+0000"})
         self.assertEqual(self.pending(), [])
+
+    def test_notes_sent_in_the_same_second_keep_their_order(self):
+        self.server.turn_lock.acquire()
+        self.addCleanup(self.server.turn_lock.release)
+        at = rs.now_iso()
+        with mock.patch.object(rs, "now_iso", lambda: at):
+            for nid in ("b", "a", "c"):
+                self.post(nid=nid)
+        listed = self.server.notes.all
+        for order in (lambda: listed(), lambda: listed()[::-1]):  # the file system's order is any order
+            with mock.patch.object(self.server.notes, "all", order):
+                self.assertEqual([n["id"] for n in rs.notes_in_line(self.server)], ["b", "a", "c"])
+                self.assertEqual([(c["id"], c["place"]) for c in self.pending()], [("b", 1), ("a", 2), ("c", 3)])
 
     def test_the_list_while_planning_and_writing(self):
         self.api("POST", "/api/settings", {"autoBuild": False})

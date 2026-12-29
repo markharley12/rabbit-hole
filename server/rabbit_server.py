@@ -2426,11 +2426,16 @@ def wants_build(server, note):
     return last is None or bool(last.get("interrupted") and len(draft["buildIds"]) < NOTE_TRIES)
 
 
+def notes_in_line(server):
+    """Every note, oldest first. `received` is in whole seconds, so `order` settles notes sent together."""
+    return sorted(server.notes.all(), key=lambda n: (n.get("received") or "", n.get("order") or 0))
+
+
 def notes_loop(server):
     while not server.closing:
         server.note_wake.clear()
         try:
-            notes = sorted(server.notes.all(), key=lambda n: n.get("received") or "")
+            notes = notes_in_line(server)
             note = next((n for n in notes if n.get("state") == "queued" or wants_build(server, n)), None)
         except Exception as error:
             log("could not look through the notes: %r" % error)
@@ -2575,7 +2580,7 @@ def pending_view(server):
     finished or failed in the last PENDING_DAYS. A talk with no build yet is
     not here: the app lists it as a draft to continue."""
     items, place = [], 0
-    for note in sorted(server.notes.all(), key=lambda n: n.get("received") or ""):
+    for note in notes_in_line(server):
         view = note_view(server, note)
         # The note's step, except that a planned course whose build has not begun is still in line.
         state = {"queued": "waiting", "planned": "failed", "waiting": "ready", "building": "writing"}.get(view["step"], view["step"])
@@ -2904,7 +2909,8 @@ class Handler(BaseHTTPRequestHandler):
             if note is None or (retry and note_view(server, note)["state"] == "failed"):
                 at = now_iso()
                 note = {"id": nid, "text": text.strip(), "title": note_topic(text), "state": "queued", "tries": 0,
-                        "draftId": None, "reason": None, "message": None, "detail": None, "received": at, "updated": at}
+                        "draftId": None, "reason": None, "message": None, "detail": None, "received": at, "order": time.time_ns(),
+                        "updated": at}
                 server.notes.save(note)
                 server.note_wake.set()
             return self._json(200, note_view(server, note))
