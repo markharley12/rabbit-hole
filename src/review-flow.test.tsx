@@ -219,7 +219,7 @@ describe('a session', () => {
       }
       const title = screen.getByRole('heading', { level: 2 }).textContent!
       seen.push(title)
-      expect(screen.getByText('From Normal equations from your three points')).toBeTruthy()
+      expect(screen.getByText('From Normal equations from your points')).toBeTruthy()
       if (title === 'A guess, scored') {
         // Right first try, no hint.
         const block = step('guess-y-equals-x')

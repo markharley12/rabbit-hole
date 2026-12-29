@@ -99,7 +99,7 @@ describe('the first course', () => {
     expect(window.location.hash).toBe(`#15Axx/learn/${course.id}/normal-equations-from-your-points`)
 
     expect(await screen.findByText('1 of 8')).toBeTruthy()
-    expect(screen.getByRole('dialog', { name: 'Normal equations from your three points' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Normal equations from your points' })).toBeTruthy()
 
     // One clear action: Check, disabled until there is something to check.
     const checkButton = screen.getByRole('button', { name: 'Check' })
