@@ -24,12 +24,12 @@ const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ([
 export function pendingText(course: PendingCourse): string {
   const toBuild = course.estimate === null ? '' : `about ${course.estimate} min to write`
   const parts = {
-    writing: [course.buildState ? buildStateText(course.buildState) : 'Being written', timeLeft(course.estimate, course.elapsed)],
+    writing: [course.buildState ? buildStateText(course.buildState, course.update) : 'Being written', timeLeft(course.estimate, course.elapsed)],
     planning: ['Being planned', timeLeft(null, course.elapsed)],
     waiting: [course.place === null ? 'Waiting' : course.place <= 1 ? 'Waiting, next in line' : `Waiting, ${ordinal(course.place)} in line`, toBuild],
     ready: ['Planned: tap to read the plan and build it', toBuild],
     failed: [course.buildState === 'stopped' ? 'Stopped' : (course.message ?? 'Could not be finished')],
-    done: ['Ready to read', timeTaken(course.estimate, course.elapsed)],
+    done: [course.update ? (course.message ?? 'Updated') : 'Ready to read', timeTaken(course.estimate, course.elapsed)],
   }[course.state]
   return parts.filter(Boolean).join(' · ')
 }

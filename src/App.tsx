@@ -23,6 +23,8 @@ import { parseIndex } from './resources.ts'
 import type { ReadingSource } from './resources.ts'
 import { useReviewQueue } from './review/use-review-queue.ts'
 import { useServerOffers } from './ai/server-offers.ts'
+import { createCourseClient } from './ai/course-client.ts'
+import { refreshCourse } from './course-files.ts'
 
 // The lesson screens, KaTeX and the widgets load only when a lesson opens.
 const LessonView = lazy(() => import('./lesson/LessonView.tsx'))
@@ -30,6 +32,8 @@ const LessonView = lazy(() => import('./lesson/LessonView.tsx'))
 const ReviewView = lazy(() => import('./review/ReviewView.tsx'))
 // Making a course by talking to the server on the PC: the chat and KaTeX.
 const NewCourse = lazy(() => import('./ai/NewCourse.tsx'))
+
+const courseMaker = createCourseClient()
 
 // Heights the map must keep clear of, in CSS pixels. They match styles.css
 // (--bar, --switch and --peek); the map only uses them to centre things, so a few
@@ -140,6 +144,7 @@ export default function App() {
   // The new-course entries show only when the server offers that kind; checked
   // at start and again on every change of address (opening the menu, a node).
   const canMakeCourses = useServerOffers('new-course', hash)
+  const canChangeCourses = useServerOffers('update-course', hash)
 
   const maps = loaded.state === 'ready' ? loaded.maps : null
   // Every map's nodes together, for what does not care which map a node is on.
@@ -219,7 +224,8 @@ export default function App() {
     window.location.hash = `${focus.id}/new-course`
   }
   const menuToNewCourse = () => window.location.replace(`#${focus.id}/new-course`)
-  // A course just built: read the index again (the server has republished it), then open it.
+  // A course just built or changed: read the index again (the server has republished it), get its files
+  // afresh, then open it where he is in it.
   const openBuiltCourse = async (courseId: string) => {
     let fresh: Course[]
     try {
@@ -227,10 +233,11 @@ export default function App() {
     } catch {
       return false
     }
-    setCourseList(fresh)
     const course = fresh.find((c) => c.id === courseId)
+    if (course) await refreshCourse(course, courseBase(course))
+    setCourseList(fresh)
     if (!course) return false
-    window.location.replace(`#${lessonHash(course, course.lessons[0].id)}`)
+    openCourse(course)
     return true
   }
   const menuToNode = (id: string) => {
@@ -349,6 +356,8 @@ export default function App() {
             allCourses={courseList}
             onShowCourse={showCourse}
             onMakeCourse={canMakeHere ? openNewCourse : undefined}
+            onAskChange={canChangeCourses ? (course, text) => courseMaker.askUpdate(course.id, text) : undefined}
+            onSeeWorks={openNewCourse}
           />
         </>
       )}

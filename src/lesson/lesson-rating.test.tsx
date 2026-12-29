@@ -3,9 +3,11 @@
 // thumb, and each change asks for a send to the PC.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import LessonView from './LessonView.tsx'
-import { forgetCachedProgress, readProgress } from './progress-store.ts'
+import { pendingIn } from './feedback-sync.ts'
+import { markFeedbackSent } from './progress.ts'
+import { forgetCachedProgress, readProgress, writeProgress } from './progress-store.ts'
 import type { Course, Lesson } from './types.ts'
 
 const course: Course = {
@@ -95,5 +97,36 @@ describe('rating a lesson', () => {
     await screen.findByRole('heading', { name: 'Lesson done' })
     expect(screen.getByRole('button', { name: 'Thumbs down' }).getAttribute('aria-pressed')).toBe('true')
     expect((screen.getByRole('textbox', { name: 'Why? (optional)' }) as HTMLTextAreaElement).value).toBe('Too long.')
+  })
+
+  it('asks for the course to be changed, once there is a reason, and again only for a new one', async () => {
+    const send = await mount()
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish the lesson' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thumbs down' }))
+    const button = () => screen.queryByRole<HTMLButtonElement>('button', { name: 'Update this course to fix it' })
+    expect(button()!.disabled).toBe(true)
+    const reason = screen.getByRole('textbox', { name: 'Why? (optional)' })
+    fireEvent.change(reason, { target: { value: 'Needs a drawing. ' } })
+    send.mockClear()
+    fireEvent.click(button()!)
+    expect(send).toHaveBeenCalledTimes(1)
+    const kept = readProgress('demo').lessons.one.feedback!
+    expect(kept.change).toEqual({ text: 'Needs a drawing.', at: kept.at })
+    expect(pendingIn('demo', readProgress('demo'))[0].change).toEqual(kept.change)
+    expect(button()).toBeNull()
+    expect(screen.getByRole('status').textContent).toMatch(/^Asked for\. It goes to your PC the next time/)
+    act(() => writeProgress('demo', (r) => markFeedbackSent(r, 'one', kept.at)))
+    expect(screen.getByRole('status').textContent).toMatch(/^Asked for\. Your PC will change the course/)
+    fireEvent.change(reason, { target: { value: 'Needs two drawings.' } })
+    expect(button()!.disabled).toBe(false)
+  })
+
+  it('does not offer that when the PC has an older server', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => (url === './api/state' ? { ok: true, kinds: ['ask'] } : lesson) })))
+    render(<LessonView course={course} lessonId="one" base="./" onClose={() => {}} onOpenLesson={() => {}} sendFeedback={() => {}} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Finish the lesson' }))
+    await act(async () => {})
+    fireEvent.click(screen.getByRole('button', { name: 'Thumbs down' }))
+    expect(screen.queryByRole('button', { name: 'Update this course to fix it' })).toBeNull()
   })
 })

@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { LinksContext } from './links-context.ts'
 import { Md } from './Md.tsx'
 import type { Attempt } from './progress.ts'
-import { finishLesson, goTo, openLesson, recordAttempt, revealAnswer, saveDraft, setReason, setThumb, takeHint } from './progress.ts'
+import { askForChange, finishLesson, goTo, openLesson, recordAttempt, resumeAt, revealAnswer, saveDraft, setReason, setThumb, takeHint } from './progress.ts'
 import { newFeedbackId, sendPendingFeedback } from './feedback-sync.ts'
 import { LessonRating } from './LessonRating.tsx'
 import { courseFinished } from '../courses.ts'
 import { readProgress, useProgress } from './progress-store.ts'
 import { ChatStore, chatKey, useTutorAvailable } from '../ai/chat-store.ts'
 import { createClient } from '../ai/client.ts'
+import { useServerLacks } from '../ai/server-offers.ts'
 import type { ChatClient } from '../ai/client.ts'
 import { aboutLine, buildContext, snapshot } from '../ai/context.ts'
 import type { AskOption } from '../tools/lesson-tools.tsx'
@@ -103,7 +104,7 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
   const lesson = loaded.state === 'ready' ? loaded.lesson : null
   const total = lesson?.blocks.length ?? 0
   const lessonRecord = record.lessons[lessonId]
-  const at = Math.min(Math.max(0, lessonRecord?.at ?? 0), total)
+  const at = resumeAt(lessonRecord, lesson?.blocks ?? [])
 
   // Each new screen starts at its top.
   useEffect(() => {
@@ -118,6 +119,8 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
   const [chats] = useState(() => new ChatStore(tutor))
   useEffect(() => () => chats.dispose(), [chats])
   const { available, recheck } = useTutorAvailable(tutor)
+  // With the PC off the request waits on the phone, so only a server that answers and cannot do it hides the button.
+  const noUpdates = useServerLacks('update-course', lessonId)
   const nodeName = reading?.layout.byId.get(course.nodeId)?.node.name
   const shownBlock = lesson?.blocks[at]
   const ask = useMemo<AskOption | undefined>(() => {
@@ -149,7 +152,7 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
         <p className="lesson-sub">{subtitle}</p>
       </div>
       {lesson && at > 0 ? (
-        <button className="icon-button" onClick={() => update((r) => goTo(r, lessonId, at - 1, now()))} aria-label="Previous screen">
+        <button className="icon-button" onClick={() => update((r) => goTo(r, lessonId, at - 1, now(), lesson.blocks[at - 1].id))} aria-label="Previous screen">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -174,7 +177,7 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
   }
 
   const block = lesson.blocks[at]
-  const advance = () => update((r) => (at + 1 >= total ? finishLesson(r, lessonId, total, now()) : goTo(r, lessonId, at + 1, now())))
+  const advance = () => update((r) => (at + 1 >= total ? finishLesson(r, lessonId, total, now()) : goTo(r, lessonId, at + 1, now(), lesson.blocks[at + 1].id)))
 
   // Read now, not from App: finishing a course changes progress that App does not watch.
   const nextCourse = !following ? leadsTo.find((c) => !courseFinished(c, readProgress(c.id))) : undefined
@@ -217,6 +220,14 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
             }}
             onReason={(reason) => update((r) => setReason(r, lessonId, reason, now()))}
             onReasonDone={sendFeedback}
+            onAskChange={
+              noUpdates
+                ? undefined
+                : () => {
+                    update((r) => askForChange(r, lessonId, now()))
+                    sendFeedback()
+                  }
+            }
           />
         </div>
         <footer className="lesson-action">

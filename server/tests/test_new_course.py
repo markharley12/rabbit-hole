@@ -45,7 +45,7 @@ def make_root():
         os.makedirs(os.path.join(root, "public", "content", field))
         shutil.copy(os.path.join(REPO, "public", "content", field, "map.json"), os.path.join(root, "public", "content", field))
     os.makedirs(os.path.join(root, "docs", "agents"))
-    for name in ("new-course.md", "build-course.md", "ask.md", "brief.md", "plan-note.md", "check-facts.md"):
+    for name in ("new-course.md", "build-course.md", "ask.md", "brief.md", "plan-note.md", "check-facts.md", "update-course.md"):
         shutil.copy(os.path.join(REPO, "docs", "agents", name), os.path.join(root, "docs", "agents"))
     shutil.copy(os.path.join(REPO, "docs", "course-authoring.md"), os.path.join(root, "docs"))
     existing = os.path.join(root, "content", "maths", "courses", "existing-course")
@@ -420,7 +420,7 @@ class Live(OverHttp):
     # --- the talk -----------------------------------------------------------
 
     def test_state_lists_the_new_kinds(self):
-        self.assertEqual(self.api("GET", "/api/state")[1]["kinds"], ["ask", "build-course", "check-facts", "new-course", "plan-note"])
+        self.assertEqual(self.api("GET", "/api/state")[1]["kinds"], ["ask", "build-course", "check-facts", "new-course", "plan-note", "update-course"])
 
     def test_session_refusals(self):
         self.assertEqual(self.api("POST", "/api/session", {"kind": "build-course", "context": {}})[0], 400)

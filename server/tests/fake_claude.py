@@ -47,6 +47,14 @@ For a note (plan-note, then build-course), one mode that plays both parts:
   facts-escape    the checker asks to change the course, then backs every fact
   facts-slow      the checker hangs (for stop)
 
+For an update (update-course), on a course made of the fixture; the repair turn always writes the good version:
+  update          a new hint in the first lesson and a second lesson
+  update-swap     first asks another question under the old screen's id
+  update-drop     drops the old lesson for a new one, and keeps to it when asked
+  update-invalid  a wrong key every time
+  update-nothing  changes no file and says why
+  update-slow     writes course.json, then hangs (for stop)
+
 An allowed Write or Edit is carried out by this script, as the real tool would.
 FAKE_CLAUDE_LOG, if set, is a file this appends one JSON line to per run:
 {argv, stdin: [every message it read]}.
@@ -180,6 +188,48 @@ FACTS = {"format": 1,
                       "checked": "2026-12-28"}],
          "facts": [{"id": "a-sum", "claim": "Adding two numbers gives their sum.", "sources": ["addition"],
                     "used": [{"lesson": "two-numbers", "screens": ["add-them"]}]}]}
+if "[app-request" in TEXT or MODE.startswith("update"):
+    everything = "\n".join((m.get("message") or {}).get("content", "") for m in seen if m.get("type") == "user")
+    folder = re.search(r"exactly this folder: (\S+?)/?$", everything, re.M).group(1)
+    first = "[app-request" in TEXT
+
+    def load(name):
+        kept = os.path.join(folder, name)  # gone once the server has removed a dropped lesson
+        with open(kept if os.path.exists(kept) else os.path.join(FIXTURE, name), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    if MODE == "update-nothing":
+        finish("The app has no such picture.")
+    course, lesson = load("course.json"), load("two-numbers.json")
+    course["summary"] = "Changed."
+    extra = json.loads(json.dumps(lesson))
+    extra.update(id="more-numbers", title="Adding more numbers")
+    step = lesson["blocks"][0]
+    if MODE == "update-slow":
+        write(os.path.join(folder, "course.json"), json.dumps(course))
+        delta("Changing")
+        save_log()
+        time.sleep(120)
+        sys.exit(0)
+    if MODE == "update-swap":
+        lesson["data"]["b"] = 4
+        step.update(prompt="Work out $a + b$ with $a = 2$ and $b = 4$.", hints=["Start from $2$.", "Count on four times.", "Two and four."])
+        step["answer"]["fields"][0]["key"] = "6"
+        step["id"] = "add-them" if first else "add-four"
+    elif MODE == "update-invalid":
+        step["answer"]["fields"][0]["key"] = "6"
+    elif first:
+        step["hints"][0] = "Hold up two fingers."
+    course["lessons"] = [l for l in course["lessons"] if l["id"] != "more-numbers"] + [{"id": "more-numbers", "title": "Adding more numbers"}]
+    if MODE == "update-drop":
+        course["lessons"] = course["lessons"][-1:]
+    answers = [write(os.path.join(folder, name), json.dumps(value))
+               for name, value in (("course.json", course), ("two-numbers.json", lesson), ("more-numbers.json", extra))]
+    if os.path.exists(os.path.join(folder, "facts.json")):
+        facts = load("facts.json")
+        facts["facts"][0]["used"] = [{"lesson": l["id"], "screens": ["add-them"]} for l in course["lessons"]]
+        write(os.path.join(folder, "facts.json"), json.dumps(facts))
+    finish("There is a second lesson now.")
 PLAY = MODE if MODE.startswith("facts") else None
 if PLAY and "[app-note" not in TEXT and "[app-validator" not in TEXT:  # check-facts
     everything = "\n".join((m.get("message") or {}).get("content", "") for m in seen if m.get("type") == "user")

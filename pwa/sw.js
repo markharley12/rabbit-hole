@@ -103,6 +103,20 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  // The app asks for a course the PC has just changed with `cache: 'reload'`
+  // (src/course-files.ts): the network's copy, which then replaces the old one.
+  if (request.cache === 'reload' && PRECACHED.has(href)) {
+    event.respondWith(
+      caches.open(CACHE).then((cache) =>
+        fetch(request).then(
+          (response) => (response.ok && !response.redirected ? cache.put(href, response.clone()).then(() => response) : response),
+          () => cache.match(href, { ignoreVary: true, ignoreSearch: true }).then((hit) => hit ?? Response.error()),
+        ),
+      ),
+    )
+    return
+  }
+
   // `ignoreVary`: a module script's request carries an Origin header that the
   // install's requests did not, so a server answering `Vary: Origin` made
   // every module a miss in TreeQuiz. `ignoreSearch` matches the `target` above.
