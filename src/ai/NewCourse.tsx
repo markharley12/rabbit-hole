@@ -57,7 +57,8 @@ export default function NewCourse({ node, onClose, onOpenCourse, client = defaul
 
   /** Where a tap on a course in the works leads. False if there is nothing to open. */
   const openPending = async (course: PendingCourse) => {
-    if (course.state === 'done' && course.buildId && course.courseId) {
+    // An update that is done opens on what changed, with the way back to the old version.
+    if (course.state === 'done' && !course.update && course.buildId && course.courseId) {
       void client.seen(course.buildId)
       if (await onOpenCourse(course.courseId)) return true
     }
@@ -108,6 +109,7 @@ export default function NewCourse({ node, onClose, onOpenCourse, client = defaul
           client={client}
           buildId={view.buildId}
           onOpenCourse={onOpenCourse}
+          onLeave={() => setView({ kind: 'entry' })}
           onKeepTalking={async () => {
             const draft = await client.draft(view.draftId).catch(() => null)
             if (draft) openDraft({ ...draft, state: draft.state === 'building' ? 'failed' : draft.state })
@@ -402,17 +404,22 @@ function Progress({
   client,
   buildId,
   onOpenCourse,
+  onLeave,
   onKeepTalking,
 }: {
   client: NewCourseClient
   buildId: string
   onOpenCourse: (courseId: string) => Promise<boolean>
+  /** Back to the list of courses in the works. */
+  onLeave: () => void
   onKeepTalking: () => void
 }) {
   const [build, setBuild] = useState<Build | null>(null)
   const [lost, setLost] = useState(false)
   const [armed, setArmed] = useState(false)
   const [notFound, setNotFound] = useState(false)
+  const [refused, setRefused] = useState<string | null>(null)
+  const [undoing, setUndoing] = useState(false)
   const active = !build || BUILD_ACTIVE.includes(build.state)
 
   useEffect(() => {
@@ -452,13 +459,38 @@ function Progress({
     if (!(await onOpenCourse(build.courseId))) setNotFound(true)
   }
 
+  /** Both answers to an update that is over. The first tap on "Put the old version back" only arms it. */
+  const undo = async () => {
+    if (!armed) return setArmed(true)
+    setArmed(false)
+    setUndoing(true)
+    setRefused(null)
+    try {
+      await client.undoUpdate(buildId)
+      setBuild(await client.build(buildId))
+    } catch (error) {
+      setRefused(error instanceof Error ? error.message : 'The old version could not be put back.')
+    }
+    setUndoing(false)
+  }
+  const retry = async () => {
+    setRefused(null)
+    try {
+      await client.retryUpdate(buildId)
+      onLeave()
+    } catch (error) {
+      setRefused(error instanceof Error ? error.message : 'It could not be tried again.')
+    }
+  }
+  const update = build?.update ?? false
+
   return (
     <>
       <div className="lesson-body new-course-build" aria-live="polite">
         <p className="course-card-title">{build?.title ?? 'Building…'}</p>
         {build && (
           <p className="course-card-meta">
-            {buildStateText(build.state)}
+            {buildStateText(build.state, update)}
             {build.round > 0 && active ? `, round ${build.round + 1}` : ''}
           </p>
         )}
@@ -472,7 +504,20 @@ function Progress({
           </ol>
         )}
         {active && <p className="ask-quiet">{build?.estimate ? '' : 'A course takes a while: often tens of minutes. '}You can close this; it carries on, and this screen finds it again.</p>}
-        {build?.state === 'done' && (
+        {build?.state === 'done' && update && (
+          <>
+            <h2 className="new-course-done">{build.undone ? 'The old version is back' : 'What changed'}</h2>
+            {!build.undone && <p className="note">{build.report}</p>}
+            <p className="note small">What you have done in this course is kept{build.undone ? '' : ', except on questions that were replaced'}.</p>
+            {build.canUndo && (
+              <button className="text-button review-line" onClick={() => void undo()} disabled={undoing}>
+                {undoing ? 'Putting it back…' : armed ? 'Tap again to put the old version back' : 'Put the old version back'}
+              </button>
+            )}
+            {notFound && <p className="note">The app could not load the course. Reload the app.</p>}
+          </>
+        )}
+        {build?.state === 'done' && !update && (
           <>
             <h2 className="new-course-done">Your course is ready</h2>
             {build.missingWidgets.map((missing, i) => (
@@ -485,7 +530,7 @@ function Progress({
         )}
         {(build?.state === 'failed' || build?.state === 'stopped') && (
           <>
-            <h2 className="new-course-done">{build.state === 'stopped' ? 'The build was stopped.' : 'The build did not finish.'}</h2>
+            <h2 className="new-course-done">{`The ${update ? 'update' : 'build'} ${build.state === 'stopped' ? 'was stopped' : 'did not finish'}.`}</h2>
             {build.problems.length > 0 && (
               <ul className="brief-problems">
                 {build.problems.map((problem, i) => (
@@ -493,18 +538,27 @@ function Progress({
                 ))}
               </ul>
             )}
-            <p className="note small">Nothing half-written was left among the courses.</p>
+            <p className="note small">{update ? 'The course is as it was before.' : 'Nothing half-written was left among the courses.'}</p>
           </>
+        )}
+        {refused && (
+          <p className="note" role="alert">
+            {refused}
+          </p>
         )}
       </div>
       <div className="lesson-action">
         {active ? (
           <button className={armed ? 'primary outline armed' : 'primary outline'} onClick={stop}>
-            {armed ? 'Tap again to stop the build' : 'Stop'}
+            {armed ? `Tap again to stop the ${update ? 'update' : 'build'}` : 'Stop'}
           </button>
         ) : build?.state === 'done' ? (
           <button className="primary" onClick={() => void open()}>
             Open the course
+          </button>
+        ) : update ? (
+          <button className="primary" onClick={() => (build?.canRetry ? void retry() : onLeave())}>
+            {build?.canRetry ? 'Try again' : 'Back to the list'}
           </button>
         ) : (
           <button className="primary" onClick={onKeepTalking}>

@@ -8,6 +8,8 @@ interface Props {
   onReason: (reason: string) => void
   /** He has left the reason box: a good moment to send. */
   onReasonDone: () => void
+  /** Asks the PC to change the course for the reason given. Absent when the PC's server cannot. */
+  onAskChange?: () => void
 }
 
 function Thumb({ down }: { down?: boolean }) {
@@ -26,9 +28,11 @@ function Thumb({ down }: { down?: boolean }) {
  * one. Saved on the device at once with the lesson's progress; the planner of
  * later courses reads it (docs/ai-sessions.md section 12). Never a score.
  */
-export function LessonRating({ feedback, onThumb, onReason, onReasonDone }: Props) {
+export function LessonRating({ feedback, onThumb, onReason, onReasonDone, onAskChange }: Props) {
   const reasonId = useId()
   const thumb = feedback?.thumb
+  const reason = feedback?.reason?.trim() ?? ''
+  const asked = reason !== '' && feedback?.change?.text === reason
   return (
     <section className="lesson-rating" aria-label="How was this lesson?">
       <p className="lesson-rating-question">How was this lesson?</p>
@@ -68,8 +72,17 @@ export function LessonRating({ feedback, onThumb, onReason, onReasonDone }: Prop
             onBlur={onReasonDone}
           />
           <p className="lesson-rating-saved" role="status">
-            Saved. It helps shape your next courses.
+            {!asked
+              ? 'Saved. It helps shape your next courses.'
+              : feedback.sent === feedback.at
+                ? 'Asked for. Your PC will change the course in the background; it shows under In the works, in Courses.'
+                : 'Asked for. It goes to your PC the next time it can be reached.'}
           </p>
+          {onAskChange && !asked && (
+            <button type="button" className="update-ask" disabled={!reason} onClick={onAskChange}>
+              Update this course to fix it
+            </button>
+          )}
         </>
       )}
     </section>

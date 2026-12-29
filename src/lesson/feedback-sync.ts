@@ -19,6 +19,8 @@ export interface FeedbackItem {
   lessonId: string
   thumb: 'up' | 'down'
   reason?: string
+  /** Asks for the course to be changed; the PC does each one (`at` tells them apart) once. */
+  change?: { text: string; at: string }
   at: string
 }
 
@@ -31,6 +33,7 @@ export function pendingIn(courseId: string, record: CourseRecord): FeedbackItem[
     const item: FeedbackItem = { id: feedback.id, courseId, lessonId, thumb: feedback.thumb, at: feedback.at }
     const reason = feedback.reason?.trim()
     if (reason) item.reason = reason
+    if (feedback.change) item.change = feedback.change
     out.push(item)
   }
   return out

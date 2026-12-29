@@ -34,6 +34,8 @@ export interface LessonFeedback {
   id: string
   thumb: 'up' | 'down'
   reason?: string
+  /** The reason he last asked to have the course changed for, and when. The PC makes one update of it. */
+  change?: { text: string; at: string }
   /** When it last changed. */
   at: string
   /** The `at` the PC last said it holds: sent when it equals `at`. */
@@ -43,6 +45,11 @@ export interface LessonFeedback {
 export interface LessonRecord {
   /** The screen he is on: a block index, or the block count for the end screen. */
   at: number
+  /**
+   * The id of that screen, '' on the end screen, so that a course changed since resumes at the same
+   * screen wherever it now stands. Absent in records from before courses could change.
+   */
+  on?: string
   done: boolean
   started: string
   finished?: string
@@ -81,11 +88,21 @@ export const openLesson = (record: CourseRecord, lessonId: string, now: string):
   lastLesson: lessonId,
 })
 
-export const goTo = (record: CourseRecord, lessonId: string, at: number, now: string) =>
-  withLesson(record, lessonId, now, (lesson) => ({ ...lesson, at }))
+export const goTo = (record: CourseRecord, lessonId: string, at: number, now: string, on?: string) =>
+  withLesson(record, lessonId, now, (lesson) => ({ ...lesson, at, on }))
+
+/** Where a lesson resumes among the screens it has now: an index, or their count for the end screen. */
+export function resumeAt(lesson: LessonRecord | undefined, screens: { id: string }[]): number {
+  if (!lesson) return 0
+  if (lesson.on === '') return screens.length
+  const index = lesson.on === undefined ? -1 : screens.findIndex((s) => s.id === lesson.on)
+  if (index >= 0) return index
+  // The screen is gone (or never noted): the same place in the row, and never the end by accident.
+  return Math.min(Math.max(0, lesson.at), lesson.on === undefined ? screens.length : screens.length - 1)
+}
 
 export const finishLesson = (record: CourseRecord, lessonId: string, at: number, now: string) =>
-  withLesson(record, lessonId, now, (lesson) => ({ ...lesson, at, done: true, finished: lesson.finished ?? now }))
+  withLesson(record, lessonId, now, (lesson) => ({ ...lesson, at, on: '', done: true, finished: lesson.finished ?? now }))
 
 export const saveDraft = (record: CourseRecord, lessonId: string, stepId: string, draft: Record<string, string>, now: string) =>
   withStep(record, lessonId, stepId, now, (step) => ({ ...step, draft }))
@@ -123,6 +140,14 @@ export function setReason(record: CourseRecord, lessonId: string, reason: string
   const text = reason.slice(0, MAX_REASON)
   if ((feedback.reason ?? '') === text) return record
   return withLesson(record, lessonId, now, (lesson) => ({ ...lesson, feedback: { ...feedback, reason: text, at: now } }))
+}
+
+/** Asks for the course to be changed for the reason given; nothing happens without one. */
+export function askForChange(record: CourseRecord, lessonId: string, now: string): CourseRecord {
+  const feedback = record.lessons[lessonId]?.feedback
+  const text = feedback?.reason?.trim()
+  if (!feedback || !text || feedback.change?.text === text) return record
+  return withLesson(record, lessonId, now, (lesson) => ({ ...lesson, feedback: { ...feedback, change: { text, at: now }, at: now } }))
 }
 
 /** The PC holds the version of `at`; a change made since stays waiting. */

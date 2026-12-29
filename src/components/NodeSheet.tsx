@@ -8,6 +8,7 @@ import { readProgress, useProgress } from '../lesson/progress-store.ts'
 import { courseFinished, tunnelsOf } from '../courses.ts'
 import type { TunnelLink } from '../courses.ts'
 import type { Course } from '../lesson/types.ts'
+import { AskChange } from './AskChange.tsx'
 import { ReadingList } from './ReadingList.tsx'
 import type { ReadingSource } from '../resources.ts'
 
@@ -34,6 +35,10 @@ interface Props {
   onShowCourse?: (course: Course) => void
   /** Given only when the server on the PC offers the new-course chat: the "Make a course here" line. */
   onMakeCourse?: () => void
+  /** Given only when that server can change a course: the "Ask for a change" line under each course. */
+  onAskChange?: (course: Course, text: string) => Promise<void>
+  /** Opens the list of courses in the works. */
+  onSeeWorks?: () => void
 }
 
 // "15 Nov 2026, 19:04", in the phone's own time zone.
@@ -119,7 +124,9 @@ function CourseSection({
   onOpenLesson,
   allCourses,
   onShowCourse,
-}: {
+  onAskChange,
+  onSeeWorks,
+}: Pick<Props, 'onAskChange' | 'onSeeWorks'> & {
   course: Course
   withButton: boolean
   onOpenLesson: (course: Course, lessonId: string) => void
@@ -150,6 +157,7 @@ function CourseSection({
           )
         })}
       </ol>
+      {onAskChange && onSeeWorks && <AskChange onAsk={(text) => onAskChange(course, text)} onSeeWorks={onSeeWorks} />}
       <p className="note small">{course.written}</p>
       {course.sources.map((source) => (
         <p className="note small" key={source.name}>
@@ -166,7 +174,7 @@ function CourseSection({
  * is, how big, whether there is a course); opened it lists where the node sits
  * and what is in it.
  */
-export function NodeSheet({ node, document: doc, courses, counts, open, onOpenChange, onSelect, onOpenLesson, onOpenCourses, reading, dueCount = 0, onOpenReview, allCourses, onShowCourse, onMakeCourse }: Props) {
+export function NodeSheet({ node, document: doc, courses, counts, open, onOpenChange, onSelect, onOpenLesson, onOpenCourses, reading, dueCount = 0, onOpenReview, allCourses, onShowCourse, onMakeCourse, onAskChange, onSeeWorks }: Props) {
   const inside = counts.get(node.id) ?? 0
   const course = courses.length === 1 ? courses[0] : undefined
   const drag = useRef<number | null>(null)
@@ -282,7 +290,7 @@ export function NodeSheet({ node, document: doc, courses, counts, open, onOpenCh
 
         <h2>{courses.length > 1 ? 'Courses' : leaf || course ? 'Course' : 'Courses'}</h2>
         {courses.length > 0 ? (
-          courses.map((c) => <CourseSection key={c.id} course={c} withButton={courses.length > 1} onOpenLesson={onOpenLesson} allCourses={allCourses} onShowCourse={onShowCourse} />)
+          courses.map((c) => <CourseSection key={c.id} course={c} withButton={courses.length > 1} onOpenLesson={onOpenLesson} allCourses={allCourses} onShowCourse={onShowCourse} onAskChange={onAskChange} onSeeWorks={onSeeWorks} />)
         ) : inside > 0 ? (
           <p className="note">
             {plural(inside, 'course')} in here.{' '}

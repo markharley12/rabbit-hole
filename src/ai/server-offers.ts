@@ -17,3 +17,16 @@ export function useServerOffers(kind: string, again: unknown = 0, check: typeof 
   }, [kind, again, check])
   return offered
 }
+
+/** Whether a server is there and does not know this kind: an older one. False when none answers. */
+export function useServerLacks(kind: string, again: unknown = 0, check: typeof serverKinds = serverKinds): boolean {
+  const [lacks, setLacks] = useState(false)
+  useEffect(() => {
+    let live = true
+    check().then((kinds) => live && setLacks(kinds.length > 0 && !kinds.includes(kind)))
+    return () => {
+      live = false
+    }
+  }, [kind, again, check])
+  return lacks
+}

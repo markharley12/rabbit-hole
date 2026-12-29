@@ -28,7 +28,8 @@ const brief = {
 const draft = (change: Partial<Draft> = {}): Draft => ({ id: DID, sessionId: SID, title: 'Eigen', state: 'ready', brief, problems: [], build: null, ...change })
 const build = (change: Partial<Build> = {}): Build => ({
   id: BID, draftId: DID, courseId: 'eigen-two', title: 'Eigenvalues of a 2x2 matrix', state: 'running', round: 0,
-  log: [{ at: 't', text: 'Writing the course' }], problems: [], missingWidgets: [], unread: false, estimate: 20, elapsed: 5, ...change,
+  log: [{ at: 't', text: 'Writing the course' }], problems: [], missingWidgets: [], unread: false, estimate: 20, elapsed: 5,
+  update: false, report: '', canUndo: false, undone: false, canRetry: false, ...change,
 })
 
 function fakeClient() {
@@ -58,6 +59,9 @@ function fakeClient() {
     pending: vi.fn(async () => state.pending),
     stopBuild: vi.fn(async () => {}),
     seen: vi.fn(async () => {}),
+    askUpdate: vi.fn(async () => {}),
+    undoUpdate: vi.fn(async () => {}),
+    retryUpdate: vi.fn(async () => {}),
     autoBuild: vi.fn(async (): Promise<boolean | null> => true),
     setAutoBuild: vi.fn(async (on: boolean): Promise<boolean | null> => on),
   } satisfies NewCourseClient
@@ -212,7 +216,7 @@ describe('the new-course view', () => {
 
 describe('the courses in the works', () => {
   const course = (change: Partial<PendingCourse>): PendingCourse => ({
-    id: 'n', state: 'waiting', title: 'A course', place: null, message: null, draftId: null, buildId: null, buildState: null,
+    id: 'n', state: 'waiting', title: 'A course', update: false, place: null, message: null, draftId: null, buildId: null, buildState: null,
     courseId: null, estimate: null, elapsed: null, ...change,
   })
   const open = async (client: NewCourseClient, onOpenCourse = async () => true) => {
@@ -255,5 +259,57 @@ describe('the courses in the works', () => {
     fireEvent.click(screen.getByRole('button', { name: /Planned one/ }))
     await flush()
     expect(screen.getByRole('button', { name: 'Build this' })).toBeTruthy()
+  })
+})
+
+describe('a change to a course that exists', () => {
+  const change = (value: Partial<Build>) =>
+    build({ state: 'done', update: true, title: 'Chips', report: 'Lesson 2 has three drawings now.', canUndo: true, ...value })
+  const openIt = async (made: Build) => {
+    const { client, state } = fakeClient()
+    state.build = made
+    state.pending = [{ id: 'u', state: made.state === 'done' ? 'done' : 'failed', title: 'Chips', update: true, place: null, message: null, draftId: BID,
+      buildId: BID, buildState: made.state, courseId: 'chips', estimate: null, elapsed: 12 }]
+    const onOpenCourse = vi.fn(async () => true)
+    render(<NewCourse node={null} onClose={() => {}} onOpenCourse={onOpenCourse} client={client} />)
+    await flush()
+    fireEvent.click(screen.getByRole('button', { name: /Change to: Chips/ }))
+    await flush()
+    return { client, state, onOpenCourse }
+  }
+
+  it('says what changed, and puts the old version back after a second tap', async () => {
+    const { client, state, onOpenCourse } = await openIt(change({}))
+    expect(onOpenCourse).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'What changed' })).toBeTruthy()
+    expect(screen.getByText('Lesson 2 has three drawings now.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Put the old version back' }))
+    expect(client.undoUpdate).not.toHaveBeenCalled()
+    state.build = change({ undone: true, canUndo: false })
+    fireEvent.click(screen.getByRole('button', { name: 'Tap again to put the old version back' }))
+    await flush()
+    expect(client.undoUpdate).toHaveBeenCalledWith(BID)
+    expect(screen.getByRole('heading', { name: 'The old version is back' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Open the course' }))
+    await flush()
+    expect(onOpenCourse).toHaveBeenCalledWith('eigen-two')
+  })
+
+  it('says why the old version cannot be put back', async () => {
+    const { client } = await openIt(change({}))
+    client.undoUpdate.mockRejectedValue(new Error('The course has changed since.'))
+    fireEvent.click(screen.getByRole('button', { name: 'Put the old version back' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tap again to put the old version back' }))
+    await flush()
+    expect(screen.getByRole('alert').textContent).toBe('The course has changed since.')
+  })
+
+  it('can be tried again when it failed, and says the course is as it was', async () => {
+    const { client } = await openIt(change({ state: 'failed', canUndo: false, canRetry: true, problems: ['Nothing was changed. No such picture.'] }))
+    expect(screen.getByText('The course is as it was before.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await flush()
+    expect(client.retryUpdate).toHaveBeenCalledWith(BID)
+    expect(screen.getByText(/Say what you want to learn/)).toBeTruthy()
   })
 })

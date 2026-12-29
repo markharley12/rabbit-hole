@@ -18,7 +18,7 @@ export function PendingList({ courses, onOpen }: { courses: PendingCourse[]; onO
         {courses.map((course) => {
           const text = (
             <>
-              <span className="course-card-title">{course.title}</span>
+              <span className="course-card-title">{course.update ? `Change to: ${course.title}` : course.title}</span>
               <span className={`course-card-meta pending-${course.state}`}>{pendingText(course)}</span>
             </>
           )

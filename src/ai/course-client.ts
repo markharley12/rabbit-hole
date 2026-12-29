@@ -57,6 +57,13 @@ export interface Build {
   /** Minutes the build was expected to take, and has taken so far (or in all, once over). */
   estimate: number | null
   elapsed: number | null
+  /** A change to a course that exists, not a new one; the rest is only for those. */
+  update: boolean
+  /** The session's own words on what is different now. */
+  report: string
+  canUndo: boolean
+  undone: boolean
+  canRetry: boolean
 }
 
 /** A course in the works: a note waiting its turn, or what became of it (GET /api/pending). */
@@ -66,6 +73,8 @@ export interface PendingCourse {
   id: string
   state: PendingState
   title: string
+  /** A change to a course that exists, not a new one. */
+  update: boolean
   /** 1 for the next in line; null unless waiting. */
   place: number | null
   message: string | null
@@ -152,6 +161,11 @@ export function parseBuild(value: unknown): Build | null {
     unread: b.unread === true,
     estimate: num(b.estimate),
     elapsed: num(b.elapsed),
+    update: b.update === true,
+    report: str(b.report, 4000),
+    canUndo: b.canUndo === true,
+    undone: b.undone === true,
+    canRetry: b.canRetry === true,
   }
 }
 
@@ -163,6 +177,7 @@ export function parsePending(value: unknown): PendingCourse | null {
     id: p.id.slice(0, 128),
     state: p.state as PendingState,
     title: str(p.title, 200) || 'New course',
+    update: p.update === true,
     place: num(p.place),
     message: orNull(p.message),
     draftId: jobId(p.draftId),
@@ -196,6 +211,12 @@ export interface NewCourseClient extends ChatClient {
   /** The courses in the works, the one being made first; null from a server without the list. */
   pending(): Promise<PendingCourse[] | null>
   stopBuild(buildId: string): Promise<void>
+  /** Asks for a change to a course that exists. */
+  askUpdate(courseId: string, text: string): Promise<void>
+  /** Puts back the course as it was before this update. */
+  undoUpdate(buildId: string): Promise<void>
+  /** Queues again an update that failed or was stopped. */
+  retryUpdate(buildId: string): Promise<void>
   /** Mark has opened the course: it is no longer "new, not yet read". */
   seen(buildId: string): Promise<void>
   /** Whether a course from a saved chat is built as soon as it is planned; null when the server cannot say. */
@@ -265,6 +286,18 @@ export function createCourseClient(base = './api/', fetcher: typeof fetch = (...
         // The next poll says what happened.
       }
     },
+    async askUpdate(courseId, text) {
+      const response = await post('update', { courseId, text })
+      if (!response.ok) throw await refusal(response, `update refused (${response.status})`)
+    },
+    async undoUpdate(buildId) {
+      const response = await post('update/undo', { buildId })
+      if (!response.ok) throw await refusal(response, `undo refused (${response.status})`)
+    },
+    async retryUpdate(buildId) {
+      const response = await post('update/retry', { buildId })
+      if (!response.ok) throw await refusal(response, `retry refused (${response.status})`)
+    },
     async seen(buildId) {
       try {
         await post('build/seen', { buildId })
@@ -284,7 +317,9 @@ export function createCourseClient(base = './api/', fetcher: typeof fetch = (...
 }
 
 /** Words for a build's state, as the progress view shows them. */
-export function buildStateText(state: BuildState): string {
+export function buildStateText(state: BuildState, update = false): string {
+  if (update && state === 'running') return 'Changing the course'
+  if (update && state === 'done') return 'Updated'
   return {
     queued: 'Starting',
     running: 'Writing the course',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyCourse, finishLesson, goTo, LOG_LIMIT, lessonState, nextUp, openLesson, parseRecord, recordAttempt, takeHint } from './progress.ts'
+import { emptyCourse, finishLesson, goTo, LOG_LIMIT, lessonState, nextUp, openLesson, parseRecord, recordAttempt, resumeAt, takeHint } from './progress.ts'
 import type { Course } from './types.ts'
 
 const course: Course = {
@@ -57,5 +57,32 @@ describe('progress', () => {
     expect(parseRecord('{not json')).toEqual(emptyCourse())
     expect(parseRecord('{"format":2,"lessons":{}}')).toEqual(emptyCourse())
     expect(parseRecord('{"format":1,"lessons":{"one":{"at":1,"done":false,"started":"","steps":{}}}}').lessons.one.at).toBe(1)
+  })
+})
+
+describe('a course changed since', () => {
+  const screens = (ids: string) => [...ids].map((id) => ({ id }))
+  const on = (id: string, at: number) => goTo(openLesson(emptyCourse(), 'one', T), 'one', at, T, id).lessons.one
+
+  it('resumes at the same screen, wherever it now stands', () => {
+    expect(resumeAt(on('c', 2), screens('abc'))).toBe(2)
+    expect(resumeAt(on('c', 2), screens('xaybc'))).toBe(4)
+    expect(resumeAt(on('c', 2), screens('ca'))).toBe(0)
+  })
+
+  it('takes the nearest place when the screen is gone, never the end screen', () => {
+    expect(resumeAt(on('c', 2), screens('abdef'))).toBe(2)
+    expect(resumeAt(on('c', 2), screens('ab'))).toBe(1)
+  })
+
+  it('stays on the end screen of a finished lesson that grew', () => {
+    const done = finishLesson(openLesson(emptyCourse(), 'one', T), 'one', 3, T).lessons.one
+    expect(resumeAt(done, screens('abcde'))).toBe(5)
+  })
+
+  it('goes by the number in a record from before', () => {
+    expect(resumeAt({ at: 3, done: true, started: T, steps: {} }, screens('abc'))).toBe(3)
+    expect(resumeAt({ at: 9, done: false, started: T, steps: {} }, screens('abc'))).toBe(3)
+    expect(resumeAt(undefined, screens('abc'))).toBe(0)
   })
 })
