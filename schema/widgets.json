@@ -285,6 +285,309 @@
         }
       }
     },
+    "graph": {
+      "summary": "A graph on round axes: up to four curves, by formula or by points. Sliders change the formulas, a line moved along x reads the curves off, and read-outs work numbers out. For how one quantity depends on another.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alt",
+          "x",
+          "y",
+          "curves"
+        ],
+        "properties": {
+          "alt": {
+            "description": "What it shows, for someone who cannot see it.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          },
+          "x": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            }
+          },
+          "y": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            }
+          },
+          "curves": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "tone"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 30
+                },
+                "tone": {
+                  "enum": [
+                    "blue",
+                    "red",
+                    "green",
+                    "purple",
+                    "amber",
+                    "teal",
+                    "pink",
+                    "brown",
+                    "grey"
+                  ]
+                },
+                "y": {
+                  "description": "A formula in x and the sliders' letters: numbers, pi, + - * / ^ ( ), sin cos exp ln sqrt abs min(a, b) max(a, b). Write every *: 2*x.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "points": {
+                  "description": "Measured or sketched values instead of a formula, x going up; joined by straight lines.",
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 60,
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  }
+                },
+                "dash": {
+                  "type": "boolean"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "y"
+                  ]
+                },
+                {
+                  "required": [
+                    "points"
+                  ]
+                }
+              ]
+            }
+          },
+          "sliders": {
+            "description": "Numbers he can change; the formulas use their letters.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "min",
+                "max",
+                "step",
+                "start"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-wyz]$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 34
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "step": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "start": {
+                  "type": "number"
+                },
+                "places": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                }
+              }
+            }
+          },
+          "trace": {
+            "description": "A line he moves along x; the names under the graph then show each curve's value there.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "step"
+            ],
+            "properties": {
+              "start": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "places": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
+              "yPlaces": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "yUnit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              }
+            }
+          },
+          "marks": {
+            "description": "Words on the graph, at a point in the graph's own units, in empty space.",
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "at"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2
+                },
+                "align": {
+                  "enum": [
+                    "start",
+                    "middle",
+                    "end"
+                  ]
+                }
+              }
+            }
+          },
+          "readouts": {
+            "description": "Numbers worked out from the sliders (and x, when there is a trace).",
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 34
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "places": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "box-diagram": {
       "summary": "Named boxes joined by arrows, for the parts of a machine or the stages of a process: tap a box to read what it does or, given `steps`, go through them in order with each box and the arrow into it lit.",
       "params": {

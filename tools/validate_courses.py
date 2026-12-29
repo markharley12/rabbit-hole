@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import itertools
 import json
 import math
 import re
@@ -526,6 +527,8 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_box_diagram(params, at, report)
     if widget["name"] == "drawing":
         check_drawing(params, at, report)
+    if widget["name"] == "graph":
+        check_graph(params, at, report)
 
 
 # The box-diagram's geometry, as in src/widgets/box-diagram-math.ts (a test compares the two).
@@ -696,6 +699,149 @@ def check_order(block: dict, where: str, report: Report):
             report.add(where, f"say names {name!r}, which is fixed and can never be out of place")
     if len(set(fixed) & set(ids)) > len(ids) - 3:
         report.add(where, "at least three lines must be movable")
+
+
+# The graph's formulas, as in src/widgets/graph-math.ts (a test compares the two).
+GRAPH_FUNCTIONS = {"sin": (1, math.sin), "cos": (1, math.cos), "exp": (1, math.exp), "ln": (1, math.log),
+                   "sqrt": (1, math.sqrt), "abs": (1, abs), "min": (2, min), "max": (2, max)}
+GRAPH_W, GRAPH_H = 320 - 40 - 12, 210 - 24 - 38  # what the axes leave for the curves
+
+
+def graph_formula(text: str, names):
+    """A function of {name: number} for a formula; ValueError when it cannot be read."""
+    tokens = re.findall(r"\d+\.?\d*|\.\d+|[A-Za-z]+|[-+*/^(),]|\S", text)
+    tokens.append("")
+
+    def eat(token):
+        if tokens[0] != token:
+            raise ValueError(f"expected {token!r} in {text!r}, found {tokens[0] or 'the end'!r}")
+        tokens.pop(0)
+
+    def binary(part, signs):
+        def read():
+            left = part()
+            while tokens[0] in signs:
+                a, f = left, signs[tokens.pop(0)]
+                b = part()
+                left = lambda env, a=a, b=b, f=f: f(a(env), b(env))
+            return left
+        return read
+
+    def signed():
+        if tokens[0] != "-":
+            return power()
+        tokens.pop(0)
+        a = signed()
+        return lambda env: -a(env)
+
+    def power():
+        a = atom()
+        if tokens[0] != "^":
+            return a
+        tokens.pop(0)
+        b = signed()
+        return lambda env: math.pow(a(env), b(env))
+
+    def atom():
+        token = tokens.pop(0) if tokens[0] else ""
+        if re.match(r"\.?\d", token):
+            return lambda env: float(token)
+        if token == "(":
+            inside = total()
+            eat(")")
+            return inside
+        if token == "pi":
+            return lambda env: math.pi
+        if token in GRAPH_FUNCTIONS:
+            count, f = GRAPH_FUNCTIONS[token]
+            eat("(")
+            args = [total()]
+            while len(args) < count:
+                eat(",")
+                args.append(total())
+            eat(")")
+            return lambda env: f(*(a(env) for a in args))
+        if token in names:
+            return lambda env: env[token]
+        raise ValueError(f"{token or 'the end'!r} means nothing in {text!r}")
+
+    total = binary(binary(signed, {"*": lambda a, b: a * b, "/": lambda a, b: a / b}), {"+": lambda a, b: a + b, "-": lambda a, b: a - b})
+    whole = total()
+    if tokens != [""]:
+        raise ValueError(f"{tokens[0]!r} is not expected in {text!r}")
+    return whole
+
+
+def check_graph(params: dict, at: str, report: Report):
+    """What the schema cannot say: ranges the right way round, formulas that can be read and worked out
+    for every place of the sliders, curves that are in the picture, words that fit."""
+    x, y, sliders, trace = params["x"], params["y"], params.get("sliders", []), params.get("trace")
+    for name, axis in (("x", x), ("y", y)):
+        if axis["min"] >= axis["max"]:
+            return report.add(at, f"{name}: min must be below max")
+    for s in sliders + ([{"id": "trace", "min": x["min"], "max": x["max"], **trace}] if trace else []):
+        if not s["min"] <= s["start"] <= s["max"] or s["step"] > (s["max"] - s["min"]) / 2:
+            return report.add(at, f"slider {s['id']}: start must lie from min to max, with a step of at most half that range")
+    ids = [s["id"] for s in sliders]
+    names = [c["name"] for c in params["curves"]]
+    for what, those in (("slider letters", ids), ("curve names", names)):
+        if len(set(those)) < len(those):
+            report.add(at, f"{what} must differ")
+    places = [{s["id"]: s["start"] for s in sliders}]
+    places += [dict(zip(ids, values)) for values in itertools.product(*((s["min"], s["start"], s["max"]) for s in sliders))]
+    across = [x["min"] + (x["max"] - x["min"]) * i / 60 for i in range(61)]
+
+    def work(formula, env):
+        try:
+            value = formula(env)
+            return value if math.isfinite(value) else None
+        except (ArithmeticError, ValueError):
+            return None
+
+    used = set()
+    for curve in params["curves"]:
+        where = f"curve {curve['name']!r}"
+        if "points" in curve:
+            xs = [p[0] for p in curve["points"]]
+            if any(b <= a for a, b in zip(xs, xs[1:])):
+                report.add(at, f"{where}: x must go up from point to point")
+            if any(not (x["min"] <= px <= x["max"] and y["min"] <= py <= y["max"]) for px, py in curve["points"]):
+                report.add(at, f"{where}: a point is outside the axes")
+            continue
+        try:
+            formula = graph_formula(curve["y"], ids + ["x"])
+        except ValueError as error:
+            report.add(at, f"{where}: {error}")
+            continue
+        used |= set(re.findall(r"[A-Za-z]+", curve["y"]))
+        for env in places:
+            values = [work(formula, {**env, "x": v}) for v in across]
+            seen = sum(v is not None and y["min"] <= v <= y["max"] for v in values)
+            if seen < (len(across) // 2 if env == places[0] else 2):
+                report.add(at, f"{where}: {'less than half of it' if env == places[0] else 'next to nothing of it'} is inside the axes"
+                               + (f" when {', '.join(f'{k} = {v:g}' for k, v in env.items())}" if env else ""))
+                break
+    for r in params.get("readouts", []):
+        try:
+            formula = graph_formula(r["value"], ids + (["x"] if trace else []))
+        except ValueError as error:
+            report.add(at, f"read-out {r['label']!r}: {error}")
+            continue
+        used |= set(re.findall(r"[A-Za-z]+", r["value"]))
+        if any(work(formula, {**env, "x": v}) is None for env in places for v in (across if trace else [0])):
+            report.add(at, f"read-out {r['label']!r}: it has no value for some places of the sliders")
+    for unused in [i for i in ids if i not in used]:
+        report.add(at, f"slider {unused}: no formula uses it")
+    boxes = []
+    for mark in params.get("marks", []):
+        w = len(mark["text"]) * CHAR
+        px = (mark["at"][0] - x["min"]) / (x["max"] - x["min"]) * GRAPH_W - {"start": 0, "end": w}.get(mark.get("align"), w / 2)
+        py = (y["max"] - mark["at"][1]) / (y["max"] - y["min"]) * GRAPH_H
+        if px < -2 or px + w > GRAPH_W + 8 or not 6 <= py <= GRAPH_H - 4:
+            report.add(at, f"mark {mark['text']!r} does not fit inside the axes there")
+        if any(px < bx + bw and bx < px + w and abs(py - by) < LINE for bx, by, bw in boxes):
+            report.add(at, f"mark {mark['text']!r} overlaps another")
+        boxes.append((px, py, w))
 
 
 # The drawing's geometry, as in src/widgets/drawing-math.ts (a test compares the two).

@@ -125,7 +125,8 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | --- | --- |
 | What something looks like: a cross-section, a cutaway, a layout, a map of parts | `drawing` |
 | Kinds side by side, before and after, a thing being built up layer by layer | `drawing` with `frames` |
-| Timing, sizes to scale, a count of things, a rough curve | `drawing` |
+| Timing, sizes to scale, a count of things | `drawing` |
+| How one quantity depends on another; what happens if it grows; values over time | `graph` |
 | What passes through what, in which order | `box-diagram`, with `steps` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
@@ -171,6 +172,27 @@ layer being etched, a volcano. The CPU course (section 14) has seventeen more: t
 - Four to twelve shapes is usually plenty. Simplify as a textbook does; two simple drawings beat one crowded one.
 - The validator refuses a drawing with something outside the picture, a shape wholly covered, labels that
   overlap, cross an edge or have a line through them, and a label that points at nothing or at the wrong part.
+
+### graph
+
+Curves on round axes that he can work: sliders change the formulas, a line moved along x reads the values off. Use it when the
+point is a relation ("the further out, the slower"), a level reached over time, or two things compared. It is the one picture
+outside maths where he can try "what if", so a course about quantities should have at least one, with a question that makes him
+use it. Examples: `tools/tests/fixtures/graphs.json`.
+
+```
+{ "alt": "...", "x": { "label": "minutes", "min": 0, "max": 60 }, "y": { "label": "temperature (°C)", "min": 0, "max": 100 },
+  "curves": [ { "name": "drink", "tone": "red", "y": "r + (90 - r)*exp(-x/20)" }, { "name": "room", "tone": "blue", "y": "r", "dash": true } ],
+  "sliders": [ { "id": "r", "label": "room", "min": 5, "max": 35, "step": 1, "start": 20, "unit": "°C" } ],
+  "trace": { "start": 10, "step": 1, "unit": "min", "yPlaces": 0, "yUnit": "°C" } }
+```
+
+- A curve is a formula (`y`) or `points`. Formulas use `x`, the sliders' letters, `pi`, `+ - * / ^`, `sin cos exp ln sqrt abs min max`;
+  write every `*`. No logarithmic axes: choose the range so that the shape shows.
+- **A curve is a claim.** Outside maths a formula needs a page like any sentence, and so do points; if the shape is only sketched or
+  the numbers are invented, the caption says so.
+- Do not leave the answer readable when the question is a sum: ask for a value outside the sliders' range, or for why.
+- The validator refuses a curve that leaves the picture for some place of a slider, so set the axes for the extremes.
 
 ### box-diagram
 

@@ -11,6 +11,8 @@ import { DependentColumns } from './DependentColumns.tsx'
 import type { DependentColumnsParams } from './DependentColumns.tsx'
 import { Drawing } from './Drawing.tsx'
 import type { DrawingParams } from './Drawing.tsx'
+import { Graph } from './Graph.tsx'
+import type { GraphParams } from './Graph.tsx'
 import { LineFitter } from './LineFitter.tsx'
 import type { LineFitterParams } from './LineFitter.tsx'
 import { PcaScatter } from './PcaScatter.tsx'
@@ -30,5 +32,6 @@ export const registry: Record<string, AnyWidget> = {
   'pca-scatter': PcaScatter satisfies (props: { params: PcaScatterParams }) => ReactNode,
   'descent-path': DescentPath satisfies (props: { params: DescentPathParams }) => ReactNode,
   drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
+  graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
   'box-diagram': BoxDiagram satisfies (props: { params: BoxDiagramParams }) => ReactNode,
 }

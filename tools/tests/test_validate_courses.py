@@ -1085,6 +1085,52 @@ class BoxDiagrams(unittest.TestCase):
                     self.assertIn(needle, self.errors(self.cpu))
 
 
+class Graphs(unittest.TestCase):
+    """The graph widget: its formulas mean the same here as in the app, and what would not show is refused."""
+
+    def setUp(self):
+        self.fixture = json.loads((ROOT / "tools/tests/fixtures/graphs.json").read_text())
+        self.widgets = vc.validators(ROOT / "schema")[-1]
+
+    def errors(self, name="cooling", **changes):
+        report = vc.Report()
+        vc.check_widget({"name": "graph", "params": {**self.fixture["graphs"][name], **changes}}, "here", self.widgets, report)
+        return "\n".join(report.errors)
+
+    def test_the_examples_pass(self):
+        for name in self.fixture["graphs"]:
+            with self.subTest(name=name):
+                self.assertEqual(self.errors(name), "")
+
+    def test_the_formulas_are_the_apps(self):
+        for text, env, value in self.fixture["formulas"]:
+            with self.subTest(text=text):
+                if value is None:
+                    self.assertRaises(ValueError, vc.graph_formula, text, list(env))
+                else:
+                    self.assertAlmostEqual(vc.graph_formula(text, list(env))(env), value)
+
+    def test_what_would_not_show(self):
+        curve = {"name": "a", "tone": "red"}
+        room = self.fixture["graphs"]["cooling"]["sliders"][0]
+        for said, changes in (
+            ("means nothing", {"curves": [{**curve, "y": "r + q"}]}),
+            ("less than half", {"curves": [{**curve, "y": "r + 200"}]}),
+            ("next to nothing of it is inside the axes when r = 35", {"curves": [{**curve, "y": "r*r/10"}]}),
+            ("no formula uses it", {"curves": [{**curve, "y": "x"}]}),
+            ("must go up", {"curves": [{**curve, "points": [[5, 1], [4, 2]]}]}),
+            ("outside the axes", {"curves": [{**curve, "points": [[5, 1], [90, 2]]}]}),
+            ("min must be below max", {"y": {"label": "t", "min": 5, "max": 5}}),
+            ("start must lie", {"sliders": [{**room, "start": 50}]}),
+            ("has no value", {"readouts": [{"label": "bad", "value": "1/(r - 5)"}]}),
+            ("does not fit", {"marks": [{"text": "far too far right", "at": [59, 50]}]}),
+            ("overlaps", {"marks": [{"text": "one word", "at": [30, 50]}, {"text": "and two", "at": [31, 50]}]}),
+            ("valid under each", {"curves": [{**curve, "y": "r", "points": [[0, 1], [4, 2]]}]}),
+        ):
+            with self.subTest(said=said):
+                self.assertIn(said, self.errors(**changes))
+
+
 class Drawings(unittest.TestCase):
     """The drawing widget: the writer cannot see it, so the validator must."""
 

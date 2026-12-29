@@ -2683,3 +2683,38 @@ a {
 .w-draw-say p {
   margin: 0 0 4px;
 }
+
+/* The graph widget: curves, a line to move along them, and their names below. */
+.w-graph-curve {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.w-graph-curve.dash { stroke-dasharray: 6 5; }
+.w-graph-title,
+.w-graph-mark {
+  fill: var(--fg);
+  font-size: 11px;
+  font-weight: 550;
+}
+.w-graph-trace {
+  stroke: var(--fg);
+  stroke-width: 1;
+}
+.w-graph-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.w-graph-key svg {
+  width: 18px;
+  height: 8px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.w-graph-key output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.graph .w-readout > div { display: contents; }
