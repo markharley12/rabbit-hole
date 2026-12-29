@@ -47,12 +47,14 @@ function makeMarked(links: LinkContext | undefined) {
 /** Markdown and maths to HTML. `inline` drops the paragraph wrapper (labels, buttons). */
 export function renderMarkdown(text: string, options: { inline?: boolean; links?: LinkContext; strict?: boolean } = {}): string {
   const maths: string[] = []
+  const short: boolean[] = []
   const lifted = text
     .split(CODE)
     .map((part, i) =>
       i % 2 === 1
         ? part
         : part.replace(MATH, (_, display: string | undefined, inline: string | undefined) => {
+            short.push(display === undefined && inline!.length <= 24)
             maths.push(typeset((display ?? inline)!.trim(), display !== undefined, options.strict))
             return hole(maths.length - 1)
           }),
@@ -60,7 +62,11 @@ export function renderMarkdown(text: string, options: { inline?: boolean; links?
     .join('')
   const marked = makeMarked(options.links)
   const html = (options.inline ? marked.parseInline(lifted) : marked.parse(lifted)) as string
-  return html.replace(/§§(\d+)§§/g, (_, i: string) => maths[Number(i)])
+  // A browser may break a line between maths and the comma after it, so the two are held together (.md .glue).
+  // Not for a long formula: held together it could not break inside either, and would run off a phone's screen.
+  return html
+    .replace(/([(“]*)§§(\d+)§§([,.;:?!)”’]*)/g, (whole, before: string, i: string, after: string) => ((before || after) && short[Number(i)] ? `<span class="glue">${whole}</span>` : whole))
+    .replace(/§§(\d+)§§/g, (_, i: string) => maths[Number(i)])
 }
 
 /**
