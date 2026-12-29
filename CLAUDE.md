@@ -103,7 +103,8 @@ marking, no Capacitor yet. What is where:
 - **Any subject, and the fact check** (28 Dec 2026): notes and the New course chat may place a course on either map. Outside
   maths, once the validator passes, a second session (kind `check-facts`, `docs/agents/check-facts.md`) opens every page in
   `facts.json` and judges every fact; the server (`FactCheck`, `judge_verdict`) publishes only a course whose every fact is
-  backed. Tested against the fake Claude only: **not yet run against the real one**. docs/ai-sessions.md section 11.
+  backed. First real run on 29 Dec: a note from Jarvis became six
+  lessons in about 24 minutes, 49 facts against 19 pages, two problems found and fixed in one repair round. docs/ai-sessions.md section 11.
 - **Review** (stage C): lessons mark steps `review: true` (11 in the first course; `--publish` lists
   them in the index as `review`), plus cheat-sheet formulas as recall cards. Pure ladder 1/3/7/16/35/90
   days, good/hard/again, local-calendar-day due rule, interleaved sessions of at most 10:
