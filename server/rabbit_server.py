@@ -2499,18 +2499,28 @@ def wants_build(server, note):
     return last is None or bool(last.get("interrupted") and len(draft["buildIds"]) < NOTE_TRIES)
 
 
+def place_in_line(item):
+    """What notes and updates are taken in order of. `received` is in whole seconds, so `order` settles those sent together."""
+    return item.get("received") or "", item.get("order") or 0
+
+
+def notes_in_line(server):
+    """Every note, oldest first."""
+    return sorted(server.notes.all(), key=place_in_line)
+
+
 def notes_loop(server):
     while not server.closing:
         server.note_wake.clear()
         try:
-            notes = sorted(server.notes.all(), key=lambda n: n.get("received") or "")
+            notes = notes_in_line(server)
             note = next((n for n in notes if n.get("state") == "queued" or wants_build(server, n)), None)
             update = next(iter(waiting_updates(server)), None)
         except Exception as error:
             log("could not look through the notes: %r" % error)
             note = update = None
         # Oldest first over both.
-        if update and (note is None or update["received"] < (note.get("received") or "")):
+        if update and (note is None or place_in_line(update) < place_in_line(note)):
             try:
                 update_course(server, update["id"])
             except Exception as error:
@@ -2661,7 +2671,7 @@ def pending_view(server):
     finished or failed in the last PENDING_DAYS. A talk with no build yet is
     not here: the app lists it as a draft to continue."""
     items, received = [], {}
-    for note in sorted(server.notes.all(), key=lambda n: n.get("received") or ""):
+    for note in notes_in_line(server):
         view = note_view(server, note)
         # The note's step, except that a planned course whose build has not begun is still in line.
         state = {"queued": "waiting", "planned": "failed", "waiting": "ready", "building": "writing"}.get(view["step"], view["step"])
@@ -2669,7 +2679,7 @@ def pending_view(server):
         build = last_build(server, draft)
         if state == "writing" and (not build or build["state"] not in BUILD_ACTIVE):
             state = "waiting"
-        received[note["id"]] = note.get("received") or ""
+        received[note["id"]] = place_in_line(note)
         items.append(pending_item(server, note["id"], state, view["title"], draft, build, updated=view["updated"],
                                   elapsed=minutes_between(note["updated"]) if state == "planning" else None,
                                   message=view["message"] if state == "failed" and not build else None))
@@ -2685,7 +2695,7 @@ def pending_view(server):
         state = {"queued": "waiting", "building": "writing"}.get(update["state"], update["state"])
         if state == "writing" and not build:
             state = "waiting"
-        received[update["id"]] = update["received"]
+        received[update["id"]] = place_in_line(update)
         item = pending_item(server, update["id"], state, update["title"], None, build if state != "waiting" else None,
                             updated=(build or update)["updated"], message="The old version is back" if (build or {}).get("undone") else
                             update.get("message") if state == "failed" else None)
@@ -2740,7 +2750,7 @@ def save_update(server, update, **changes):
 
 
 def waiting_updates(server):
-    return sorted((u for u in server.updates.all() if u.get("state") == "queued"), key=lambda u: u["received"])
+    return sorted((u for u in server.updates.all() if u.get("state") == "queued"), key=place_in_line)
 
 
 def ask_update(server, course_id, text, lesson_id=None, thumb=None, key=None):
@@ -2767,7 +2777,7 @@ def ask_update(server, course_id, text, lesson_id=None, thumb=None, key=None):
         else:
             update = {"id": secrets.token_hex(8), "courseId": course_id, "field": os.path.basename(os.path.dirname(os.path.dirname(folder))),
                       "nodeId": course["nodeId"], "title": title, "requests": [request], "state": "queued", "tries": 0,
-                      "buildId": None, "message": None, "received": at}
+                      "buildId": None, "message": None, "received": at, "order": time.time_ns()}
             save_update(server, update)
     server.note_wake.set()
     return update
@@ -3318,7 +3328,8 @@ class Handler(BaseHTTPRequestHandler):
             if note is None or (retry and note_view(server, note)["state"] == "failed"):
                 at = now_iso()
                 note = {"id": nid, "text": text.strip(), "title": note_topic(text), "state": "queued", "tries": 0,
-                        "draftId": None, "reason": None, "message": None, "detail": None, "received": at, "updated": at}
+                        "draftId": None, "reason": None, "message": None, "detail": None, "received": at, "order": time.time_ns(),
+                        "updated": at}
                 server.notes.save(note)
                 server.note_wake.set()
             return self._json(200, note_view(server, note))
@@ -3373,7 +3384,7 @@ class Handler(BaseHTTPRequestHandler):
             if not can_retry(server, record):
                 return self._json(409, {"error": "This update cannot be tried again."})
             update = server.updates.load(record["updateId"])
-            save_update(server, update, state="queued", tries=0, buildId=None, message=None, received=now_iso())
+            save_update(server, update, state="queued", tries=0, buildId=None, message=None, received=now_iso(), order=time.time_ns())
         server.note_wake.set()
         return self._json(200, {"updateId": update["id"]})
 
