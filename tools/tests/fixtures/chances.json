@@ -1,0 +1,4 @@
+{
+  "next-token": { "draw": "Draw a token", "outcomes": [ { "name": "mat", "weight": 3, "tone": "blue" }, { "name": "floor", "weight": 2, "tone": "amber" }, { "name": "sofa", "weight": 1, "tone": "green" } ], "temperature": { "min": 0.2, "max": 3, "start": 1 } },
+  "two-carriers": { "draw": "Have a child", "many": 1000, "outcomes": [ { "name": "AA", "weight": 1, "tone": "green" }, { "name": "Aa", "weight": 2, "tone": "amber" }, { "name": "aa", "weight": 1, "tone": "red" } ] }
+}

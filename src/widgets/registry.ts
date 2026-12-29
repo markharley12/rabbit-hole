@@ -5,6 +5,8 @@
 import type { ReactNode } from 'react'
 import { BoxDiagram } from './BoxDiagram.tsx'
 import type { BoxDiagramParams } from './BoxDiagram.tsx'
+import { Chance } from './Chance.tsx'
+import type { ChanceParams } from './Chance.tsx'
 import { DescentPath } from './DescentPath.tsx'
 import type { DescentPathParams } from './DescentPath.tsx'
 import { DependentColumns } from './DependentColumns.tsx'
@@ -38,6 +40,7 @@ export const registry: Record<string, AnyWidget> = {
   drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
   graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
   network: Network satisfies (props: { params: NetworkParams }) => ReactNode,
+  chance: Chance satisfies (props: { params: ChanceParams }) => ReactNode,
   truss: Truss satisfies (props: { params: TrussParams }) => ReactNode,
   'box-diagram': BoxDiagram satisfies (props: { params: BoxDiagramParams }) => ReactNode,
 }

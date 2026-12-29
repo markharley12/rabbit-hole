@@ -2850,6 +2850,21 @@ a {
 .w-truss-key li::before { content: ''; display: inline-block; width: 18px; height: 5px; margin-right: 6px; vertical-align: middle; background: var(--muted); }
 .w-truss-key .pulled::before { background: var(--b0); }
 .w-truss-key .pushed::before { background: var(--b1); }
+.w-chance-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.w-chance-rows li { display: grid; grid-template-columns: minmax(48px, 24%) 1fr 104px; gap: 8px; align-items: center; --tone: var(--b0); }
+.w-chance-track { position: relative; height: 18px; border-radius: 4px; background: var(--bg); }
+.w-chance-got { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--tone); transition: width 0.2s; }
+.w-chance-true { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--fg); }
+.w-chance-say { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.w-chance-say small { color: var(--muted); font-size: 12px; }
+.w-chance-rows .tone-red { --tone: var(--b1); }
+.w-chance-rows .tone-green { --tone: var(--b2); }
+.w-chance-rows .tone-purple { --tone: var(--b3); }
+.w-chance-rows .tone-amber { --tone: var(--b4); }
+.w-chance-rows .tone-teal { --tone: var(--b5); }
+.w-chance-rows .tone-pink { --tone: var(--b6); }
+.w-chance-rows .tone-brown { --tone: var(--b7); }
+.w-chance-rows .tone-grey { --tone: var(--muted); }
 .w-traces figure { margin: 8px 0 0; }
 .w-traces figcaption { font-size: 13px; font-weight: 600; }
 .w-traces .w-graph-key { margin-top: 2px; }

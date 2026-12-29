@@ -131,6 +131,7 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | How one quantity depends on another; what happens if it grows; values over time | `graph` |
 | What passes through what, in which order | `box-diagram`, with `steps` |
 | What is joined to what, and what happens if a link goes | `network` |
+| What chance looks like: one draw against a thousand | `chance` |
 | Which bars of a frame are pulled and which pushed, as the load moves | `truss` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
@@ -214,6 +215,12 @@ Good questions sit on it: "which one link cuts the network in two?", "how many c
 middle on a picture 320 wide, 30 high and 6.6 a character plus 12 wide; keep other links from running behind it. `cost` on every link, with a `unit`, when
 the ways differ in time or distance. If the question can be read straight off by tapping, ask for the reason instead.
 Example: `tools/tests/fixtures/networks.json`.
+
+### chance
+
+He draws at random, once or many times, and sees the tally beside the true chances. For dice, genes, samples, the next word of a language model. It is there to
+be felt: ask first what ten draws will look like, or how far off a hundred can be, then let him try. A key must never depend on what he happens to draw.
+`hidden` when he is to judge the chances from the draws. `temperature` makes the weights scores. Example: `tools/tests/fixtures/chances.json`.
 
 ### truss
 

@@ -1131,6 +1131,24 @@ class BoxDiagrams(unittest.TestCase):
                     self.assertIn(needle, self.errors(self.cpu))
 
 
+class Chances(unittest.TestCase):
+    def test_the_examples_pass_and_what_is_no_chance_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/chances.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "chance", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        self.assertIn("same name", errors("two-carriers", outcomes=[{"name": "a", "weight": 1}, {"name": "a", "weight": 2}]))
+        self.assertIn("none below 0", errors("two-carriers", outcomes=[{"name": "a", "weight": -1}, {"name": "b", "weight": 2}]))
+        self.assertEqual(errors("next-token", outcomes=[{"name": "a", "weight": -1}, {"name": "b", "weight": 2}]), "")
+        self.assertIn("start must lie", errors("next-token", temperature={"min": 1, "max": 2, "start": 3}))
+
+
 class Trusses(unittest.TestCase):
     def test_the_examples_stand_and_what_would_fold_is_refused(self):
         fixture = json.loads((ROOT / "tools/tests/fixtures/trusses.json").read_text())

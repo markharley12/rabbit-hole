@@ -353,6 +353,34 @@
         }
       }
     },
+    "chance": {
+      "summary": "Draw at random from given chances, once or many times, and watch the tally settle towards them: dice, genes, the next word of a language model, a medical test. An optional temperature turns scores into chances with softmax.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcomes", "draw"],
+        "properties": {
+          "outcomes": {
+            "type": "array", "minItems": 2, "maxItems": 8,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["name", "weight"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "weight": { "description": "Its share, in any units: 1, 2, 1 is a quarter, a half, a quarter. With a temperature it is a score, and may be negative.", "type": "number", "minimum": -20, "maximum": 1000000 },
+                "tone": { "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey"] }
+              }
+            }
+          },
+          "draw": { "description": "The button for one draw: Roll once, Draw a token.", "type": "string", "minLength": 3, "maxLength": 18 },
+          "many": { "description": "How many the second button draws at once (default 100).", "type": "integer", "minimum": 5, "maximum": 10000 },
+          "temperature": {
+            "type": "object", "additionalProperties": false, "required": ["min", "max", "start"],
+            "properties": { "min": { "type": "number", "minimum": 0.1 }, "max": { "type": "number", "maximum": 10 }, "start": { "type": "number" } }
+          },
+          "hidden": { "description": "Do not show the true chances, when he is to estimate them from the draws.", "type": "boolean" }
+        }
+      }
+    },
     "truss": {
       "summary": "A frame of straight bars joined by pins that works out its own forces: he taps a joint to put the load there and sees every bar turn blue (pulled) or red (pushed), thicker for a larger force, and taps a bar to read its force. For bridges, roofs, cranes, towers.",
       "params": {

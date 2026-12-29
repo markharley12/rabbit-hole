@@ -531,10 +531,24 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_drawing(params, at, report)
     if widget["name"] == "graph":
         check_graph(params, at, report)
+    if widget["name"] == "chance":
+        check_chance(params, at, report)
     if widget["name"] == "truss":
         check_truss(params, at, report)
     if widget["name"] == "network":
         check_network(params, at, report)
+
+
+def check_chance(params: dict, where: str, report: Report):
+    """Chances that are chances: names that differ, no share below nothing, a temperature inside its range."""
+    names, weights = [o["name"] for o in params["outcomes"]], [o["weight"] for o in params["outcomes"]]
+    if len(set(names)) < len(names):
+        report.add(where, "two outcomes have the same name")
+    heat = params.get("temperature")
+    if heat and not heat["min"] <= heat["start"] <= heat["max"]:
+        report.add(where, "temperature: start must lie from min to max")
+    if not heat and (min(weights) < 0 or sum(weights) <= 0):
+        report.add(where, "a weight is a share: none below 0, and not all 0 (scores need a `temperature`)")
 
 
 def check_truss(params: dict, where: str, report: Report):
