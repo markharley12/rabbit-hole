@@ -238,6 +238,7 @@
         "title": { "type": "string", "maxLength": 50 },
         "why": { "description": "One or two sentences: why this ordering is worth doing.", "$ref": "#/$defs/markdown" },
         "prompt": { "description": "What is being ordered. Self-contained if the block is marked for review.", "$ref": "#/$defs/markdown" },
+        "widget": { "$ref": "#/$defs/widget" },
         "items": {
           "description": "Three to seven lines, listed in the correct order. Texts must differ.",
           "type": "array",

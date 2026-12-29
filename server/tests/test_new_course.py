@@ -1025,6 +1025,32 @@ class Notes(OverHttp):
         repair = self.messages(self.runs()[2])[0]
         self.assertIn("two-numbers.json: 6 screens; a lesson of this course has at most 5", repair)
 
+    def test_a_lesson_without_pictures_is_sent_back(self):
+        self.post("note-no-pictures")
+        self.assertEqual(self.wait_note()["state"], "done")
+        _, build, repair = self.runs()
+        self.assertIn("Mark wants many pictures", self.messages(build)[0])
+        self.assertIn("two-numbers.json: 0 of its 1 screens have a picture", self.messages(repair)[0])
+        self.assertIn("none yet: add-them", self.messages(repair)[0])
+
+    def test_a_course_is_asked_for_pictures_once_and_never_fails_for_them(self):
+        self.post("note-never-pictures")
+        self.assertEqual(self.wait_note()["state"], "done")
+        self.assertEqual(len(self.runs()), 3)
+
+    def test_how_many_pictures_are_enough(self):
+        folder = os.path.join(self.root, "pictures")
+        os.makedirs(folder)
+        lesson = {"blocks": [{"id": "a", "widget": {}}, {"id": "b"}, {"id": "c"}]}
+        with open(os.path.join(folder, "one.json"), "w") as fh:
+            json.dump(lesson, fh)
+        self.assertEqual(rs.few_pictures(folder, False), [])
+        self.assertIn("1 of its 3 screens", rs.few_pictures(folder, True)[0])
+        lesson["blocks"][1]["check"] = {"say": "x", "widget": {}}
+        with open(os.path.join(folder, "one.json"), "w") as fh:
+            json.dump(lesson, fh)
+        self.assertEqual(rs.few_pictures(folder, True), [])
+
     def test_waiting_for_a_tap(self):
         self.assertEqual(self.api("GET", "/api/state")[1]["settings"], {"autoBuild": True})
         self.assertEqual(self.api("POST", "/api/settings", {"autoBuild": False}), (200, {"autoBuild": False}))

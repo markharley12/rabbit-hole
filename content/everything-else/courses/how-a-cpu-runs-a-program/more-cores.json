@@ -16,6 +16,41 @@
       "title": "Why not a faster clock?",
       "why": "A recap: pipelines, branch prediction and caches all make one stream of instructions run faster. Until the early 2000s, clocks kept getting faster too.",
       "prompt": "Why did CPU makers then turn to putting several cores on a chip, rather than keep raising the clock speed?",
+      "widget": {
+        "name": "drawing",
+        "caption": "Before and after. A core is a complete unit that can run instructions by itself.",
+        "params": {
+          "alt": "A chip with one core, and a chip with four.",
+          "height": 190,
+          "frames": [
+            {"name": "One core", "say": "One stream of instructions at a time."},
+            {"name": "Four cores", "say": "Four units, each able to run a stream of its own."}
+          ],
+          "shapes": [
+            {"kind": "rect", "x": 75, "y": 15, "w": 170, "h": 160, "tone": "grey", "round": 8},
+            {"kind": "rect", "x": 120, "y": 55, "w": 80, "h": 80, "tone": "blue", "round": 4, "in": [1]},
+            {
+              "kind": "rect",
+              "x": 92,
+              "y": 32,
+              "w": 60,
+              "h": 56,
+              "tone": "blue",
+              "round": 4,
+              "repeat": {"cols": 2, "rows": 2, "dx": 76, "dy": 70},
+              "in": [2]
+            }
+          ],
+          "labels": [
+            {"text": "Core", "at": [160, 95], "in": [1]},
+            {"text": "Core", "at": [122, 60], "in": [2]},
+            {"text": "Core", "at": [122, 130], "in": [2]},
+            {"text": "Core", "at": [198, 60], "in": [2]},
+            {"text": "Core", "at": [198, 130], "in": [2]},
+            {"text": "Chip", "at": [35, 30], "to": [77, 40]}
+          ]
+        }
+      },
       "options": [
         {
           "id": "power",
@@ -46,6 +81,21 @@
       "title": "One program, eight cores",
       "why": "This is why a new computer with more cores may not make an old program faster.",
       "prompt": "A program is written as a single stream of instructions. It has a CPU with 8 cores to itself. How does it run, compared with one of those cores alone?",
+      "widget": {
+        "name": "drawing",
+        "caption": "One stream of instructions, and eight cores to run it.",
+        "params": {
+          "alt": "A single list of instructions on the left and a chip with eight cores on the right.",
+          "height": 170,
+          "shapes": [
+            {"kind": "rect", "x": 20, "y": 30, "w": 70, "h": 16, "tone": "amber", "repeat": {"rows": 6, "dy": 20}},
+            {"kind": "rect", "x": 165, "y": 20, "w": 140, "h": 130, "tone": "grey", "round": 8},
+            {"kind": "rect", "x": 177, "y": 32, "w": 50, "h": 20, "tone": "blue", "round": 4, "repeat": {"cols": 2, "rows": 4, "dx": 66, "dy": 29}},
+            {"kind": "line", "points": [[95, 85], [160, 85]], "arrow": "end", "thick": true}
+          ],
+          "labels": [{"text": "one program", "at": [55, 18]}, {"text": "8 cores", "at": [235, 161]}, {"text": "?", "at": [128, 68]}]
+        }
+      },
       "options": [
         {
           "id": "same",
@@ -81,6 +131,25 @@
       ],
       "why": "Often only part of a program can be split: some of the work has to happen in one go.",
       "prompt": "Take a program that needs 40 minutes on one core. 10 of those minutes cannot be split. The other 30 split evenly over any number of cores. How long does it take on 3 cores, and what is the speedup?",
+      "widget": {
+        "name": "drawing",
+        "caption": "The program on one core, to scale.",
+        "params": {
+          "alt": "A bar of 40 minutes: 10 that cannot be split, and 30 that can.",
+          "height": 110,
+          "shapes": [
+            {"kind": "rect", "x": 20, "y": 40, "w": 70, "h": 30, "tone": "red"},
+            {"kind": "rect", "x": 90, "y": 40, "w": 210, "h": 30, "tone": "blue"},
+            {"kind": "line", "points": [[90, 84], [300, 84]], "arrow": "both"}
+          ],
+          "labels": [
+            {"text": "10", "at": [55, 55]},
+            {"text": "30", "at": [195, 55]},
+            {"text": "in one go", "at": [55, 24]},
+            {"text": "can be split", "at": [195, 99]}
+          ]
+        }
+      },
       "answer": {
         "fields": [
           {
@@ -129,6 +198,32 @@
       "title": "Thirty cores",
       "why": "Ten times more cores should show what is really in the way.",
       "prompt": "The same program: 10 minutes that cannot be split, and 30 that split evenly. How many minutes does it take on 30 cores?",
+      "widget": {
+        "name": "drawing",
+        "caption": "The last screen's program, to scale.",
+        "params": {
+          "alt": "The same program as bars: on one core 10 then 30 minutes in a row; on three cores 10 minutes, then three bars of 10 side by side in time.",
+          "height": 150,
+          "frames": [
+            {"name": "1 core", "say": "40 minutes, one part after the other."},
+            {"name": "3 cores", "say": "The blue part is shared out. The red part is as long as before."}
+          ],
+          "shapes": [
+            {"kind": "rect", "x": 20, "y": 20, "w": 70, "h": 28, "tone": "red"},
+            {"kind": "rect", "x": 90, "y": 20, "w": 210, "h": 28, "tone": "blue", "in": [1]},
+            {"kind": "rect", "x": 90, "y": 20, "w": 70, "h": 28, "tone": "blue", "repeat": {"rows": 3, "dy": 32}, "in": [2]},
+            {"kind": "line", "points": [[20, 125], [300, 125]], "arrow": "end"}
+          ],
+          "labels": [
+            {"text": "10", "at": [55, 34]},
+            {"text": "30", "at": [195, 34], "in": [1]},
+            {"text": "10", "at": [125, 34], "in": [2]},
+            {"text": "10", "at": [125, 66], "in": [2]},
+            {"text": "10", "at": [125, 98], "in": [2]},
+            {"text": "minutes", "at": [160, 139]}
+          ]
+        }
+      },
       "answer": {
         "fields": [
           {

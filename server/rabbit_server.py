@@ -1063,7 +1063,7 @@ def check_brief(text, library, taken=()):
     brief = {"title": title or None, "minutes": minutes, "courseId": course_id or None, "nodeId": node_id or None,
              "nodeName": nodes[node_id][0] if node_id in nodes else None, "field": library.field_of(node_id),
              "who": sections.get("who", "")[:2000], "lessons": lessons[:20],
-             "examples": sections.get("examples", "")[:3000], "widgets": widgets[:20],
+             "examples": sections.get("examples", "")[:3000], "widgets": widgets[:60],
              "missingWidgets": [m[:1000] for m in missing[:10]], "sources": sources[:30]}
     return brief, problems
 
@@ -1844,6 +1844,29 @@ def long_lessons(folder, limit):
     return problems
 
 
+def few_pictures(folder, by_facts):
+    """Where a new course has too few pictures (docs/course-authoring.md section 6): a lesson with
+    none and, outside maths, one where most screens have none. The builder is told once, after its
+    first turn, and never fails for it: not every idea has a picture."""
+    problems = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name in ("course.json", "cheatsheet.json", "facts.json") or not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                blocks = json.load(fh)["blocks"]
+            bare = [str(b["id"]) for b in blocks if "widget" not in b and "widget" not in (b.get("check") or {})]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue  # the validator has said what is wrong with it
+        drawn = len(blocks) - len(bare)
+        if blocks and (drawn == 0 or by_facts and drawn * 2 < len(blocks)):
+            problems.append("%s: %d of its %d screens have a picture. Add more (docs/course-authoring.md section 6) wherever one "
+                            "can show what the screen is about; none yet: %s. Asked once: leave a screen without one if "
+                            "nothing honest can be drawn, or the picture would give the answer away."
+                            % (name, drawn, len(blocks), ", ".join(bare)))
+    return problems
+
+
 def build_message(server, record, fence):
     folder = course_dir(server, record)
     reading = reading_file(server, record)
@@ -1864,6 +1887,8 @@ def build_message(server, record, fence):
     if record.get("maxScreens"):
         lines.append("This is a short course (docs/course-authoring.md section 13): at most %d screens in every lesson."
                      % record["maxScreens"])
+    lines.append("Mark wants many pictures: draw on every screen where one can show what it is about (docs/course-authoring.md "
+                 "section 6), with the `drawing` widget for what a thing looks like.")
     if record.get("note"):
         lines += ["The brief was written from this note, a summary of a chat the learner had. Recap from it what the chat "
                   "covered; do not claim it covered anything else."
@@ -2264,6 +2289,8 @@ def run_build(server, build_id):
             if code is None:
                 return finish("failed", [err])
             mine, others = course_problems(server, record, err)
+            if round_no == 0:
+                mine += few_pictures(course_dir(server, record), server.library.rests_on_facts(record.get("field") or DEFAULT_FIELD))
             record["problems"] = mine
             if mine:
                 if round_no == repairs:

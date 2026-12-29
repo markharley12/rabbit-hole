@@ -58,9 +58,11 @@ Chosen because every number is a small integer.
 
 ## Widgets
 - svd-geometry: lesson 1, the unit circle mapped to an ellipse.
+- drawing: lesson 1, a vector and its image, on the same line and not.
+- drawing: lesson 2, the curve of det(A − λI), without its crossings marked.
 
 ## Missing widgets
-A 2×2 matrix acting on a draggable vector, showing when the vector and its image line up.
+A vector he can turn by hand, with its image under the matrix moving along.
 
 ## Sources
 - https://example.org/eigen-notes — the order of topics and the 2×2 example.
@@ -80,8 +82,10 @@ Rules the app checks (it shows him the problems and sends them back to you):
 - `## Who it is for` and `## Worked examples`: not empty. A worked example has numbers that
   are clean by hand (small integers, simple fractions). Outside maths it can be one concrete case to
   follow all the way through (one wafer, one letter, one battle), with a sum only where an honest one exists.
-- `## Widgets`: only names from the context block's widget list, one per item with where it
-  helps, or `None.` A picture the app lacks goes under `## Missing widgets` as one paragraph
+- `## Widgets`: the pictures, **lesson by lesson, and plenty of them**: Mark wants diagrams wherever one is possible. Every lesson
+  has at least one, and outside maths two or more. One picture per item: a name from the context block's widget
+  list, the lesson, and what it shows, in enough detail to draw. `drawing` makes any labelled still picture (a cross-section, a
+  layout, three kinds side by side, a timeline), so plan one for each thing that has a shape. A picture the app lacks goes under `## Missing widgets` as one paragraph
   saying what it must show. A missing widget does not block the build: the course is written
   without it and the gap is reported.
 - `## Sources`: every page you opened for this brief, one per item: the URL, a dash, what you

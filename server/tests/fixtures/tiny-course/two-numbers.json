@@ -10,6 +10,13 @@
       "title": "Add them",
       "why": "A sum is the smallest thing a test can check.",
       "prompt": "Work out $a + b$ with $a = 2$ and $b = 3$.",
+      "widget": {
+        "name": "drawing",
+        "params": { "alt": "Two dots beside three dots.", "height": 60, "shapes": [
+          { "kind": "ellipse", "cx": 60, "cy": 30, "rx": 8, "ry": 8, "tone": "blue", "repeat": { "cols": 2, "dx": 24 } },
+          { "kind": "ellipse", "cx": 180, "cy": 30, "rx": 8, "ry": 8, "tone": "red", "repeat": { "cols": 3, "dx": 24 } }
+        ] }
+      },
       "answer": { "fields": [{ "name": "s", "label": "$a + b$ =", "key": "5" }], "verify": "a + b" },
       "hints": ["Start from $2$ and count on.", "Count on three times.", "$2 + 3 = 5$."],
       "next": "Done"

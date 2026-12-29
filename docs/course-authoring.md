@@ -69,7 +69,7 @@ The main screen is a **step**: one task. In order it gives:
 | `define` | Every term the step uses for the first time, before it is used. At most three. |
 | `why` | One or two sentences: why this step matters. Not a summary of the step. |
 | `prompt` | Exactly one task, doable on paper in a few minutes. Say the form of the answer if it is not obvious. |
-| `widget` | Optional. Put one where a picture answers "what is going on?" before he has to ask. |
+| `widget` | A picture, wherever one can show what the step is about (section 6). |
 | `answer` | Typed fields with exact keys, a `verify` expression, and `slips` (section 5). |
 | `hints` | Exactly three: a nudge; a narrower nudge; a worked fragment. The first two must not contain the key. Never the answer first. |
 | `check` | How he can verify his own answer before sending it (a dot product that should be zero, a value to substitute). Give one whenever such a check exists. |
@@ -110,18 +110,72 @@ If a task cannot be checked this way (a proof, an explanation), split it into ch
 pieces (a dimension, a count, a specific vector), or make it a text screen followed by a step
 that tests the consequence.
 
-## 6. Widgets
+## 6. Pictures
 
-Content may only name widgets in `schema/widgets.json`, with params that match the schema
-there. Content never contains code. If a lesson needs a picture that no widget gives, **stop
-and say which widget is missing and what it must show**; a new widget is a separate task
-(app code under `src/widgets/` with pure, tested maths), not something a course invents.
+**Draw a lot.** The learner asked for "loads of diagrams, whenever it's possible". For every screen ask first
+"what would I sketch on paper to explain this?", then put that on the screen. Outside maths, at least
+half of a lesson's screens carry a picture, and most should; in maths, every lesson has at least one. A thing
+that has a shape is shown before it is described: a lesson about transistors opens on a drawing of one. The
+app sends a new course back once if it is short of pictures.
 
-`box-diagram` is the one that is not about numbers: parts joined by arrows, for how a machine is put
-together or what a process does in what order. Six to nine boxes read well on a phone; twelve is the
+A picture goes in the `widget` of a step, text, choice or order screen, or of a step's `check`, as
+`{ "name": ..., "caption": ..., "params": ... }`. Choose by what has to be seen:
+
+| To show | Use |
+| --- | --- |
+| What something looks like: a cross-section, a cutaway, a layout, a map of parts | `drawing` |
+| Kinds side by side, before and after, a thing being built up layer by layer | `drawing` with `frames` |
+| Timing, sizes to scale, a count of things, a rough curve | `drawing` |
+| What passes through what, in which order | `box-diagram`, with `steps` |
+| Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
+
+Rules for all of them:
+
+- **It must earn its place**: he can see something in it that the words alone leave hard. No decoration.
+- **It must not give the answer away.** On a question, draw the situation, not the result: the first three
+  rows of a pattern, the block before it is cut, a "?" where the answer goes.
+- **It states facts.** Outside maths, what a picture shows (what touches what, what is inside what, which is
+  bigger) needs a page like any sentence (section 14). Say in the caption when it is not to scale.
+- Same thing, same tone and same name, all through the course. The caption says what to look at.
+
+Content may only name widgets in `schema/widgets.json`, with params that match the schema there. Content never
+contains code. If a picture needs something no widget can do, leave it out and say in your report what is missing.
+
+### drawing
+
+Shapes and labels on a picture 320 units wide, `height` high, **y downwards**. Copy from the examples in
+`tools/tests/fixtures/drawings.json`: a transistor off and on, three kinds of transistor in depth, memory cells, a
+layer being etched, a volcano. The CPU course (section 14) has seventeen more: timelines, counts, bars to scale.
+
+```
+{ "alt": "What it shows, for someone who cannot see it.", "height": 150,
+  "parts":  [ { "id": "gate", "name": "Gate", "say": "What a tap on it says." } ],
+  "frames": [ { "name": "Off", "say": "..." }, { "name": "On", "say": "..." } ],
+  "shapes": [ { "kind": "rect", "x": 20, "y": 80, "w": 280, "h": 60, "tone": "grey" },
+              { "kind": "rect", "x": 110, "y": 40, "w": 100, "h": 40, "tone": "red", "part": "gate" },
+              { "kind": "line", "points": [[100, 95], [220, 95]], "arrow": "end", "tone": "blue", "in": [2] } ],
+  "labels": [ { "text": "Gate", "at": [160, 60], "part": "gate" },
+              { "text": "Current", "at": [270, 40], "to": [215, 95], "in": [2] } ] }
+```
+
+- **Plan it on a grid first**: write down each thing's left, top, width and height, then the labels. You cannot
+  see the result, so do the sums. Later shapes cover earlier ones.
+- `rect`, `ellipse`, `polygon`, `line` (`arrow`, `dash`, `thick`; `curve` smooths a polygon or a line), and `block`, a solid
+  box seen from the front, above and right, for a thing whose depth matters. `repeat` draws a grid of copies.
+- **Label what matters, on the picture**, with the words the lesson uses. A label is about 6.6 units a
+  character wide and 14 high. It sits wholly on its shape, or outside with `to` pointing at it.
+- `parts` when there is something to say about each piece; `frames` when the point is what changes: keep what
+  does not change in the same place, and give only the changing shapes an `in`.
+- Four to twelve shapes is usually plenty. Simplify as a textbook does; two simple drawings beat one crowded one.
+- The validator refuses a drawing with something outside the picture, a shape wholly covered, labels that
+  overlap, cross an edge or have a line through them, and a label that points at nothing or at the wrong part.
+
+### box-diagram
+
+Parts joined by arrows, for how a machine works together or what a process does in what order. Six to nine boxes read well on a phone; twelve is the
 limit. Lay them out so that the main path runs through neighbours, give `steps` when order matters, and
 let every `say` name what the part does and not only what it is. Its text is plain, with no Markdown.
-Examples: `tools/tests/fixtures/box-diagrams.json`.
+Examples: `tools/tests/fixtures/box-diagrams.json`. Do not use boxes for a thing that has a shape of its own: draw it.
 
 ## 7. Checking your work
 
@@ -273,7 +327,7 @@ wrong options are silly. A wrong option nobody could believe teaches nothing.
   "multiple": false, "shuffle": true, "hint": "One nudge.", "solution": "...", "review": false, "next": "..." }
 ```
 
-- `title`, `why`, `widget`, `hint`, `solution`, `multiple`, `shuffle`, `review` are optional. `multiple`
+- `widget` is the picture: give one wherever it helps (section 6). `title`, `why`, `widget`, `hint`, `solution`, `multiple`, `shuffle`, `review` are optional. `multiple`
   true means "tick every right one" (at least one correct, at least one wrong); otherwise exactly one
   is correct. `shuffle` is on by default; turn it off only when the order carries meaning.
 - **Every option has a `say`.** For a wrong option it names the misconception precisely and, where
@@ -296,7 +350,7 @@ wrong options are silly. A wrong option nobody could believe teaches nothing.
 
 ```
 { "type": "order", "id": "order-the-proof", "title": "...", "why": "...",
-  "prompt": "What is being ordered.",
+  "prompt": "What is being ordered.", "widget": { ... },
   "items": [ { "id": "take-b", "text": "..." }, { "id": "null-space", "text": "..." }, ... ],
   "fixed": ["take-b"], "say": { "null-space": "A nudge for when this line is the first out of place." },
   "hint": "...", "solution": "...", "review": false, "next": "..." }
@@ -365,7 +419,7 @@ copy is `content/everything-else/courses/how-a-cpu-runs-a-program/`.
   page only one person can open. Prefer textbooks, university pages, standards and the maker's own documents.
 - **One claim, one fact**, in your own words, exact enough for someone else to hold it against the page. Do not
   make a claim say more than its page does.
-- **List what a wrong option or a hint asserts too**, when it states something about the subject.
+- **List what a picture, a wrong option or a hint asserts too**, when it states something about the subject.
 - **`asOf`** for anything that goes out of date: sizes, speeds, records, who makes what. Put the date in the
   screen's own words as well ("a typical workstation in 2020"). Wording such as "newest" or "today" is refused on a
   screen with no dated fact; a plain date is better anyway.

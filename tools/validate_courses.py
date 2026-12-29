@@ -25,7 +25,8 @@ What is checked, for every content/<field>/courses/<course-id>/:
 - the course hangs on a node that exists in public/content/<field>/map.json (any number of
   courses may share a node), its folder is named after the course's id, and ids are unique; every listed lesson has a file and every file is listed;
 - every widget is in schema/widgets.json and its params match the schema there (and a box-diagram
-  can be drawn: names fit, no arrow runs through a third box, its steps follow its arrows);
+  can be drawn: names fit, no arrow runs through a third box, its steps follow its arrows; and a
+  drawing can be read: all in the picture, nothing hidden, no label over an edge or pointing at nothing);
 - every answer key is re-derived with sympy from the step's `verify` expression over the
   lesson's data (keys are exact: 3/5, sqrt(15), 5m^2 - 12m + 9);
 - known slips are not right answers, the first two hints don't give the key away, there is
@@ -54,6 +55,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import math
 import re
 import shutil
 import sys
@@ -522,16 +524,18 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         return
     if widget["name"] == "box-diagram":
         check_box_diagram(params, at, report)
+    if widget["name"] == "drawing":
+        check_drawing(params, at, report)
 
 
 # The box-diagram's geometry, as in src/widgets/box-diagram-math.ts (a test compares the two).
 BOX_W, BOX_H, GAP_X, GAP_Y, WORD, LINES = 88, 56, 24, 30, 12, 3
 
 
-def crosses(a: tuple[float, float], b: tuple[float, float], centre: tuple[float, float]) -> bool:
+def crosses(a: tuple[float, float], b: tuple[float, float], centre: tuple[float, float], halves: tuple[float, float] = (BOX_W / 2, BOX_H / 2)) -> bool:
     """Whether the segment a to b passes through the box around `centre` (touching counts)."""
     low, high = 0.0, 1.0
-    for start, end, middle, half in ((a[0], b[0], centre[0], BOX_W / 2), (a[1], b[1], centre[1], BOX_H / 2)):
+    for start, end, middle, half in ((a[0], b[0], centre[0], halves[0]), (a[1], b[1], centre[1], halves[1])):
         delta = end - start
         if delta == 0:
             if abs(start - middle) > half:
@@ -692,6 +696,180 @@ def check_order(block: dict, where: str, report: Report):
             report.add(where, f"say names {name!r}, which is fixed and can never be out of place")
     if len(set(fixed) & set(ids)) > len(ids) - 3:
         report.add(where, "at least three lines must be movable")
+
+
+# The drawing's geometry, as in src/widgets/drawing-math.ts (a test compares the two).
+DRAW_WIDTH, CHAR, LINE, SLANT = 320, 6.6, 14, 0.5
+Point = tuple[float, float]
+
+
+def smooth(points: list[Point], closed: bool, pieces: int = 8) -> list[Point]:
+    """The curve the app draws through the points (Catmull-Rom), as short straight pieces."""
+    n = len(points)
+    at = (lambda i: points[i % n]) if closed else (lambda i: points[min(max(i, 0), n - 1)])
+    out = [points[0]]
+    for i in range(n if closed else n - 1):
+        a, b, c, d = at(i - 1), at(i), at(i + 1), at(i + 2)
+        near = [b[k] + (c[k] - a[k]) / 6 for k in (0, 1)]
+        far = [c[k] - (d[k] - b[k]) / 6 for k in (0, 1)]
+        for j in range(1, pieces + 1):
+            t = j / pieces
+            u = 1 - t
+            out.append(tuple(u**3 * b[k] + 3 * u * u * t * near[k] + 3 * u * t * t * far[k] + t**3 * c[k] for k in (0, 1)))
+    return out
+
+
+def shape_outlines(shape: dict) -> list[list[Point]]:
+    """The closed outlines a shape is made of (a block has three faces), or a line's own points; for every copy."""
+    kind = shape["kind"]
+    if kind == "rect":
+        x, y, w, h = (shape[k] for k in "xywh")
+        faces = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)]]
+    elif kind == "block":
+        w, h, z, d = shape["w"], shape["h"], shape.get("z", 0) * SLANT, shape["d"] * SLANT
+        x, y = shape["x"] + z, shape["y"] - z
+        faces = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h)],
+                 [(x, y), (x + d, y - d), (x + w + d, y - d), (x + w, y)],
+                 [(x + w, y), (x + w + d, y - d), (x + w + d, y + h - d), (x + w, y + h)]]
+    elif kind == "ellipse":
+        turns = [2 * math.pi * i / 32 for i in range(32)]
+        faces = [[(shape["cx"] + shape["rx"] * math.cos(t), shape["cy"] + shape["ry"] * math.sin(t)) for t in turns]]
+    else:
+        points = [tuple(p) for p in shape["points"]]
+        faces = [smooth(points, kind == "polygon") if shape.get("curve") else points]
+    again = shape.get("repeat", {})
+    steps = [(c * again.get("dx", 0), r * again.get("dy", 0)) for r in range(again.get("rows", 1)) for c in range(again.get("cols", 1))]
+    return [[(x + dx, y + dy) for x, y in face] for dx, dy in steps for face in faces]
+
+
+def inside(p: Point, outline: list[Point]) -> bool:
+    odd = False
+    for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
+        if (y0 > p[1]) != (y1 > p[1]) and p[0] < x0 + (p[1] - y0) * (x1 - x0) / (y1 - y0):
+            odd = not odd
+    return odd
+
+
+def segments(outline: list[Point], closed: bool):
+    return zip(outline, outline[1:] + outline[:1]) if closed else zip(outline, outline[1:])
+
+
+def distance(p: Point, a: Point, b: Point) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ((dx * dx + dy * dy) or 1)))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def cuts(a: Point, b: Point, box: tuple[float, float, float, float]) -> bool:
+    """Whether the segment a to b passes through the box (left, top, right, bottom)."""
+    return crosses(a, b, ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), ((box[2] - box[0]) / 2, (box[3] - box[1]) / 2))
+
+
+def check_drawing(params: dict, where: str, report: Report):
+    """The writer cannot see the drawing, so this looks for it: everything in the picture, nothing
+    wholly covered, words that can be read, and lines from labels that end on something."""
+    height, frames = params["height"], len(params.get("frames", [])) or 1
+    shapes, labels, parts = params["shapes"], params.get("labels", []), [p["id"] for p in params.get("parts", [])]
+    for name in sorted({p for p in parts if parts.count(p) > 1}):
+        report.add(where, f"part id {name!r} repeats")
+    seen_in = lambda thing: set(thing.get("in", range(1, frames + 1)))  # noqa: E731
+    names = [f"shapes/{i} ({s['kind']})" for i, s in enumerate(shapes)]
+    for name, thing in [*zip(names, shapes), *((f"label {t['text']!r}", t) for t in labels)]:
+        if "part" in thing and thing["part"] not in parts:
+            report.add(where, f"{name} names the part {thing['part']!r}, which is not in parts")
+        if "in" in thing and ("frames" not in params or max(thing["in"]) > frames):
+            report.add(where, f"{name} is in frame {max(thing['in'])}, which does not exist")
+            return
+    for part in parts:
+        if not any(t.get("part") == part for t in shapes + labels):
+            report.add(where, f"no shape or label belongs to the part {part!r}")
+    if "frames" in params:
+        shown = [[i for i, t in enumerate(shapes + labels) if f in seen_in(t)] for f in range(1, frames + 1)]
+        for f in range(1, frames):
+            if shown[f] == shown[f - 1]:
+                report.add(where, f"frames {f} and {f + 1} show the same picture (use `in`)")
+
+    outlines = [shape_outlines(s) for s in shapes]
+    for name, faces in zip(names, outlines):
+        xs, ys = [x for face in faces for x, _ in face], [y for face in faces for _, y in face]
+        if min(xs) < -0.5 or min(ys) < -0.5 or max(xs) > DRAW_WIDTH + 0.5 or max(ys) > height + 0.5:
+            report.add(where, f"{name} leaves the picture: it spans x {min(xs):.0f} to {max(xs):.0f} and y {min(ys):.0f} to "
+                              f"{max(ys):.0f}, and the picture is {DRAW_WIDTH} by {height}")
+
+    def on_top(p: Point, frame: int) -> int | None:
+        """The filled shape seen at a point."""
+        for i in range(len(shapes) - 1, -1, -1):
+            if shapes[i]["kind"] != "line" and shapes[i]["tone"] != "none" and frame in seen_in(shapes[i]) and any(inside(p, o) for o in outlines[i]):
+                return i
+        return None
+
+    for i, shape in enumerate(shapes):
+        if shape["kind"] == "line" or shape["tone"] == "none":
+            continue
+        spots = []
+        for face in outlines[i][:9]:
+            x0, y0, x1, y1 = min(x for x, _ in face), min(y for _, y in face), max(x for x, _ in face), max(y for _, y in face)
+            spots += [p for a in range(8) for b in range(8) if inside(p := (x0 + (a + 0.5) * (x1 - x0) / 8, y0 + (b + 0.5) * (y1 - y0) / 8), face)]
+        if spots and not any(on_top(p, f) == i for f in seen_in(shape) for p in spots):
+            report.add(where, f"{names[i]} cannot be seen: later shapes cover it. Move it later in the list, or drop it")
+
+    boxes = []
+    for label in labels:
+        lines = label["text"].split("\n")
+        w, h = max(map(len, lines)) * CHAR, len(lines) * LINE
+        left = label["at"][0] - {"start": 0, "middle": w / 2, "end": w}[label.get("align", "middle")]
+        boxes.append((left, label["at"][1] - h / 2, left + w, label["at"][1] + h / 2))
+        if len(lines) > 3:
+            report.add(where, f"label {label['text']!r} has more than three lines")
+    for i, (label, box) in enumerate(zip(labels, boxes)):
+        name = f"label {label['text']!r}"
+        room = f"(it takes x {box[0]:.0f} to {box[2]:.0f}, y {box[1]:.0f} to {box[3]:.0f})"
+        if box[0] < 0 or box[1] < 0 or box[2] > DRAW_WIDTH or box[3] > height:
+            report.add(where, f"{name} leaves the picture {room}")
+            continue
+        for j in range(i):
+            other = boxes[j]
+            if seen_in(label) & seen_in(labels[j]) and box[0] < other[2] and other[0] < box[2] and box[1] < other[3] and other[1] < box[3]:
+                report.add(where, f"{name} and label {labels[j]['text']!r} overlap {room}")
+        inner = (box[0] + 1, box[1] + 2, box[2] - 1, box[3] - 2)
+        grid = [(inner[0] + a * (inner[2] - inner[0]) / 12, inner[1] + b * (inner[3] - inner[1]) / 4) for a in range(13) for b in range(5)]
+        for frame in sorted(seen_in(label)):
+            under = {on_top(p, frame) for p in grid}
+            if len(under) > 1:
+                over = ", ".join(names[k] for k in sorted(k for k in under if k is not None))
+                report.add(where, f"{name} lies across an edge of {over} {room}; put it wholly inside or outside, with `to` if it is outside")
+                break
+            if (k := next(iter(under))) is not None and shapes[k].get("strong"):
+                report.add(where, f"{name} sits on {names[k]}, which is strong: it cannot be read there")
+                break
+        lined = [(names[k], shapes[k], a, b) for k, s in enumerate(shapes) if s["kind"] == "line" or s["tone"] == "none"
+                 for o in outlines[k] for a, b in segments(o, s["kind"] != "line")]
+        for other, placed in zip(labels, boxes):
+            if other is not label and "to" in other:
+                x, y = other["to"]
+                lined.append((f"the line from label {other['text']!r}", other, (min(max(x, placed[0]), placed[2]), min(max(y, placed[1]), placed[3])), (x, y)))
+        struck = next((n for n, thing, a, b in lined if seen_in(thing) & seen_in(label) and cuts(a, b, inner)), None)
+        if struck:
+            report.add(where, f"{struck} runs through {name} {room}")
+        if "to" in label:
+            to = tuple(label["to"])
+            for frame in sorted(seen_in(label)):
+                hit = on_top(to, frame) is not None or any(
+                    distance(to, a, b) <= 3 for k, s in enumerate(shapes) if frame in seen_in(s) for o in outlines[k] for a, b in segments(o, s["kind"] != "line"))
+                if not hit:
+                    report.add(where, f"{name} points at ({to[0]:g}, {to[1]:g}), where nothing is drawn")
+                    break
+        # A label that belongs to a part names it: it sits on that part, or its line ends there.
+        spot, verb = (tuple(label["to"]), "points at") if "to" in label else (((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), "sits on")
+        for frame in sorted(seen_in(label)) if "part" in label else ():
+            own = [k for k, s in enumerate(shapes) if s.get("part") == label["part"] and frame in seen_in(s)]
+            if not own or ("to" not in label and all(shapes[k]["kind"] == "line" for k in own)):
+                continue
+            hit = on_top(spot, frame)
+            if hit not in own and not any(distance(spot, a, b) <= 3 for k in own for o in outlines[k] for a, b in segments(o, shapes[k]["kind"] != "line")):
+                report.add(where, f"{name} is for the part {label['part']!r}, but it {verb} {names[hit] if hit is not None else 'nothing'} at "
+                                  f"({spot[0]:g}, {spot[1]:g})")
+                break
 
 
 QUIZ_TYPES = ("choice", "order")

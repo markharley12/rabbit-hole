@@ -165,6 +165,7 @@ export interface OrderBlock {
   title?: string
   why?: string
   prompt: string
+  widget?: WidgetRef
   items: OrderItem[]
   /** Item ids shown already in place. */
   fixed?: string[]

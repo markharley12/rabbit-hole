@@ -5,6 +5,7 @@ import type { OrderVerdict } from './order.ts'
 import type { Attempt, StepRecord } from './progress.ts'
 import { canShowAnswerAfterTries } from './reveal.ts'
 import { newSeed } from './seed.ts'
+import { Widget } from '../widgets/Widget.tsx'
 import type { OrderBlock } from './types.ts'
 
 interface Props {
@@ -89,6 +90,7 @@ export function OrderScreen({ block, record, onDraft, onAttempt, onHint, onRevea
         {block.title && <h2 className="screen-title">{block.title}</h2>}
         {block.why && <Md className="why" text={block.why} />}
         <Md className="prompt" text={block.prompt} />
+        {block.widget && <Widget widget={block.widget} />}
 
         <ol className="order-list" aria-label="Lines to put in order" ref={list}>
           {shown.map((id, i) => {
