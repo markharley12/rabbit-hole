@@ -274,6 +274,22 @@ fails, Mark can keep talking. A plan or build cut off by a restart runs again, t
 - **Subjects.** A course goes in the folder of the map its node is on. The server plans and builds on every map that
   `schema/subjects.json` marks `make: true`: both, since the fact check below exists.
 
+### Courses in the works, and how long they take (29 Dec 2026)
+
+`GET /api/pending` answers `{courses: [...]}`: every note from the moment it arrives, and every course built from
+a chat in the app. Each has `state`, `title`, `place` (1 is next in line; `waiting` only), `message` (why, when planning
+failed), the ids of its draft, build and course, `estimate` and `elapsed` in minutes. The states: `writing` (any
+active build), `planning`, `waiting` (not planned yet, or planned and about to be built), `ready` (planned, waits for "Build
+this"), `failed`, `done`; the last two stay listed for `PENDING_DAYS` (3). The app shows the list on the New
+course screen (`src/ai/Pending.tsx`) and one line, "In the works: ...", in the Courses menu. A talk with no build yet is
+not in it; it stays under "Continue".
+
+**The estimate** is the planner's: a `buildMinutes:` line in the brief, for the build alone (not the planning or
+the wait). The context block gives the planner what the last 8 finished builds took. A brief without a usable line is
+not sent back; the server then takes the median minutes a lesson of earlier builds of the same sort (facts
+checked or not), or 2.5 and 4 minutes a lesson before there are any. The build keeps its `estimate`, so the app can show
+it beside what the course really took. A note still to be planned has none.
+
 ### The fact check
 
 A course with a `facts.json` (every subject but maths; course-authoring.md section 14) is not published on the

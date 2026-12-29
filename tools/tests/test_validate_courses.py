@@ -27,8 +27,9 @@ COURSE_ID = "least-squares-to-the-pseudo-inverse"
 
 def copy_fixture_content(target: Path) -> None:
     """The real content, cut to the first course and the 15Axx reading: these tests count what
-    they publish, so later courses and reading files must not change the fixture."""
-    shutil.copytree(ROOT / "content", target)
+    they publish, so later courses and reading files, in any subject and whether or not they are
+    in git, must not change the fixture."""
+    shutil.copytree(ROOT / "content" / "maths", target / "maths")
     for course in (target / "maths" / "courses").iterdir():
         if course.name != COURSE_ID:
             shutil.rmtree(course)
