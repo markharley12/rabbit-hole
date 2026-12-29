@@ -1,13 +1,15 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { LINE, WIDTH, blockFaces, copies, isIn, pathThrough, placeLabel } from './drawing-math.ts'
+import { LINE, WIDTH, blockFaces, copies, isIn, moved, pathThrough, placeLabel } from './drawing-math.ts'
 import type { Label, Shape } from './drawing-math.ts'
+import { show } from './graph-math.ts'
 
 export interface DrawingParams {
   alt: string
   height: number
   parts?: { id: string; name: string; say: string }[]
   frames?: { name: string; say: string }[]
+  slide?: { label: string; from: number; to: number; places?: number; unit?: string }
   shapes: Shape[]
   labels?: Label[]
 }
@@ -35,16 +37,36 @@ function Outline({ shape, marker }: { shape: Shape; marker: string }) {
 
 /**
  * A labelled drawing made of plain shapes. With parts, a tap on one (or on its label)
- * says what it is; with frames, a row of buttons shows one version at a time.
+ * says what it is; with frames, a row of buttons shows one version at a time; with a
+ * slide, a slider moves whatever has stops, and Play runs it from end to end.
  */
+const PLAY_MS = 5000
+
 export function Drawing({ params }: { params: DrawingParams }) {
-  const { alt, height, parts = [], frames = [], shapes, labels = [] } = params
+  const { alt, height, parts = [], frames = [], slide, shapes, labels = [] } = params
   const [frame, setFrame] = useState(1)
   const [tapped, setTapped] = useState<string | null>(null)
   const marker = `draw-${useId().replace(/[^A-Za-z0-9-]/g, '')}`
 
-  const drawn = shapes.filter((s) => isIn(s, frame))
-  const named = labels.filter((l) => isIn(l, frame))
+  const [place, setPlace] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => {
+    if (!playing) return
+    let last: number | null = null
+    let asked = 0
+    const step = (now: number) => {
+      const passed = last === null ? 0 : (now - last) / PLAY_MS
+      last = now
+      setPlace((p) => Math.min(1, p + passed))
+      asked = requestAnimationFrame(step)
+    }
+    asked = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(asked)
+  }, [playing])
+  if (playing && place >= 1) setPlaying(false)
+
+  const drawn = shapes.filter((s) => isIn(s, frame)).map((s) => moved(s, place))
+  const named = labels.filter((l) => isIn(l, frame)).map((l) => moved(l, place))
   const part = parts.find((p) => p.id === tapped)
   const nameOf = (id?: string) => parts.find((p) => p.id === id)?.name
 
@@ -133,6 +155,40 @@ export function Drawing({ params }: { params: DrawingParams }) {
           )
         })}
       </svg>
+      {slide && (
+        <div className="w-sliders w-draw-slide">
+          <label>
+            <span>
+              {slide.label}{' '}
+              <output>
+                {show(slide.from + (slide.to - slide.from) * place, slide.places ?? 0)}
+                {slide.unit && ` ${slide.unit}`}
+              </output>
+            </span>
+            <input
+              type="range"
+              aria-label={slide.label}
+              min={0}
+              max={1}
+              step={0.005}
+              value={place}
+              onChange={(event) => {
+                setPlaying(false)
+                setPlace(Number(event.target.value))
+              }}
+            />
+          </label>
+          <button
+            className="small-button"
+            onClick={() => {
+              if (!playing && place >= 1) setPlace(0)
+              setPlaying(!playing)
+            }}
+          >
+            {playing ? 'Pause' : 'Play'}
+          </button>
+        </div>
+      )}
       {(parts.length > 0 || frames.length > 0) && (
         <div className="w-draw-say" aria-live="polite">
           {say ? (

@@ -1153,6 +1153,22 @@ class Drawings(unittest.TestCase):
         for name, value in (("WIDTH", vc.DRAW_WIDTH), ("CHAR", vc.CHAR), ("LINE", vc.LINE), ("SLANT", vc.SLANT)):
             self.assertRegex(source, rf"const {name} = {value}\n")
 
+    def test_a_slider_is_looked_at_all_along(self):
+        sea = self.drawings["seafloor"]
+        def changed(i, **shape):
+            return self.errors({**sea, "shapes": [{**s, **shape} if k == i else s for k, s in enumerate(sea["shapes"])]})
+        half = vc.moved({"x": 0, "points": [[0, 0], [10, 0]], "stops": [{"x": 4}, {"x": 8, "points": [[0, 20], [10, 20]]}]}, 0.75)
+        self.assertEqual((half["x"], half["points"]), (6, [[0, 10], [10, 10]]))
+        self.assertIn("with the slider at 100%: shapes/5 (rect) leaves the picture", changed(5, stops=[{"x": 315}]))
+        self.assertIn("gives 'cx', which it does not have", changed(5, stops=[{"cx": 15}]))
+        self.assertIn("cannot be seen at any place", changed(4, x=153, w=10, stops=[{"x": 154}]) + self.errors(
+            {**sea, "shapes": [{"kind": "rect", "x": 10, "y": 100, "w": 9, "h": 9, "tone": "red"}, *sea["shapes"]]}))
+        self.assertIn("no `slide`", self.errors({k: v for k, v in sea.items() if k != "slide"}))
+        self.assertIn("not both", self.errors({**sea, "frames": [{"name": "Then", "say": "Long ago."}, {"name": "Now", "say": "Today it is."}]}))
+        self.assertIn("moves nothing", self.errors({**sea, "shapes": sea["shapes"][:4], "labels": []}))
+        line = {"kind": "line", "points": [[10, 60], [20, 60]], "stops": [{"points": [[1, 2], [3, 4], [5, 6]]}]}
+        self.assertIn("every stop must give 2 points", self.errors({**sea, "shapes": [*sea["shapes"], line]}))
+
     def test_a_block_and_a_curve_are_where_the_app_draws_them(self):
         front, top, side = vc.shape_outlines({"kind": "block", "x": 10, "y": 50, "w": 20, "h": 30, "d": 10, "z": 4, "tone": "red"})
         self.assertEqual((front[0], top[2], side[2]), ((12, 48), (37, 43), (37, 73)))

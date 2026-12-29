@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Drawing } from './Drawing.tsx'
 import type { DrawingParams } from './Drawing.tsx'
-import { blockFaces, copies, pathThrough, placeLabel } from './drawing-math.ts'
+import type { Stop } from './drawing-math.ts'
+import { blockFaces, copies, moved, pathThrough, placeLabel } from './drawing-math.ts'
 
 const drawings = JSON.parse(readFileSync('tools/tests/fixtures/drawings.json', 'utf8')) as Record<string, DrawingParams>
 
@@ -26,6 +27,14 @@ describe('drawing geometry', () => {
     expect(pathThrough([[0, 0], [10, 0]])).toBe('M0 0L10 0')
     expect(pathThrough([[0, 0], [10, 0], [0, 5]], false, true)).toBe('M0 0L10 0L0 5Z')
     expect(pathThrough([[0, 0], [6, 0]], true)).toBe('M0 0C1 0 5 0 6 0')
+  })
+
+  it('goes straight from stop to stop', () => {
+    const thing: { x: number; points: number[][]; stops: Stop[] } = { x: 0, points: [[0, 0], [10, 0]], stops: [{ x: 4 }, { x: 8, points: [[0, 20], [10, 20]] }] }
+    expect(moved(thing, 0)).toBe(thing)
+    expect(moved(thing, 0.25)).toMatchObject({ x: 2, points: [[0, 0], [10, 0]] })
+    expect(moved(thing, 0.75)).toMatchObject({ x: 6, points: [[0, 10], [10, 10]] })
+    expect(moved(thing, 1)).toMatchObject({ x: 8, points: [[0, 20], [10, 20]] })
   })
 
   it('starts a line at the edge of its label', () => {
@@ -52,5 +61,21 @@ describe('Drawing', () => {
     expect(screen.getByText(/pulls electrons/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Off' }))
     expect(screen.queryByText(/pulls electrons/)).toBeNull()
+  })
+
+  it('moves with its slider, and plays to the end', () => {
+    const steps: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => steps.push(f))
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const { container } = render(<Drawing params={drawings.seafloor} />)
+    const rock = () => Number(container.querySelectorAll('.w-draw rect')[4].getAttribute('x'))
+    fireEvent.change(screen.getByRole('slider', { name: 'since the rock formed' }), { target: { value: '0.5' } })
+    expect([rock(), screen.getByText('3.0 million years').tagName]).toEqual([80, 'OUTPUT'])
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    for (const now of [0, 1000, 9000]) act(() => steps.at(-1)!(now))
+    expect(rock()).toBe(20)
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    expect(rock()).toBe(140)
+    vi.unstubAllGlobals()
   })
 })

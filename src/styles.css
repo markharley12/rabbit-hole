@@ -2718,3 +2718,8 @@ a {
 }
 .w-graph-key output { font-variant-numeric: tabular-nums; font-weight: 600; }
 .graph .w-readout > div { display: contents; }
+.w-draw-slide {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 6px 14px;
+}

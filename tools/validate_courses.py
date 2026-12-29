@@ -911,9 +911,63 @@ def cuts(a: Point, b: Point, box: tuple[float, float, float, float]) -> bool:
     return crosses(a, b, ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), ((box[2] - box[0]) / 2, (box[3] - box[1]) / 2))
 
 
+def moved(thing: dict, t: float) -> dict:
+    """A shape or label with the slider at `t`, 0 to 1, as in src/widgets/drawing-math.ts."""
+    if "stops" not in thing:
+        return thing
+    mix = lambda a, b, s: [mix(p, q, s) for p, q in zip(a, b)] if isinstance(a, list) else a + (b - a) * s  # noqa: E731
+    stops = [{}, *thing["stops"]]
+    place = t * (len(stops) - 1)
+    i = min(int(place), len(stops) - 2)
+    return {**thing, **{key: mix(stops[i].get(key, thing[key]), stops[i + 1].get(key, thing[key]), place - i)
+                        for key in {k for s in thing["stops"] for k in s}}}
+
+
 def check_drawing(params: dict, where: str, report: Report):
+    """Look at a drawing for the writer, who cannot; one with a slider, at places all along it."""
+    things = [*((f"shapes/{i} ({s['kind']})", s) for i, s in enumerate(params["shapes"])), *((f"label {t['text']!r}", t) for t in params.get("labels", []))]
+    moving = [(name, t) for name, t in things if "stops" in t]
+    if "slide" not in params:
+        if moving:
+            report.add(where, f"{moving[0][0]} has stops, but there is no `slide` to move it")
+            return
+        return check_still(params, where, report)
+    before = len(report.errors)
+    if "frames" in params:
+        report.add(where, "a drawing has `frames` or a `slide`, not both")
+    if not moving:
+        report.add(where, "nothing has `stops`, so the slider moves nothing")
+    if params["slide"]["from"] == params["slide"]["to"]:
+        report.add(where, "slide: from and to are the same number")
+    for name, thing in moving:
+        for key in sorted({k for s in thing["stops"] for k in s}):
+            if key not in thing:
+                report.add(where, f"{name}: a stop gives {key!r}, which it does not have at the start")
+            elif key == "points" and any(len(s.get(key, thing[key])) != len(thing[key]) for s in thing["stops"]):
+                report.add(where, f"{name}: every stop must give {len(thing[key])} points, as at the start")
+    if len(report.errors) > before:
+        return
+    most = max(len(t["stops"]) for _, t in moving)
+    places = sorted({i / 4 for i in range(5)} | {i / most for i in range(most + 1)})
+    hidden, told = [], set()
+    for t in places:
+        still, covered = Report(), set()
+        check_still({**params, "shapes": [moved(s, t) for s in params["shapes"]], "labels": [moved(l, t) for l in params.get("labels", [])]},
+                    where, still, covered)
+        hidden.append(covered)
+        for error in still.errors:
+            said = error[len(where) + 2:]
+            if (gist := re.sub(r"[\d.-]+|\(.*?\)", "", said)) not in told:  # the same trouble all along the way is told once
+                told.add(gist)
+                report.add(where, f"with the slider at {t:.0%}: {said}")
+    for name in sorted(set.intersection(*hidden)):
+        report.add(where, f"{name} cannot be seen at any place of the slider: later shapes cover it")
+
+
+def check_still(params: dict, where: str, report: Report, covered: set[str] | None = None):
     """The writer cannot see the drawing, so this looks for it: everything in the picture, nothing
-    wholly covered, words that can be read, and lines from labels that end on something."""
+    wholly covered, words that can be read, and lines from labels that end on something. With
+    `covered`, the names of what is wholly covered go there: it may show at another place of the slider."""
     height, frames = params["height"], len(params.get("frames", [])) or 1
     shapes, labels, parts = params["shapes"], params.get("labels", []), [p["id"] for p in params.get("parts", [])]
     for name in sorted({p for p in parts if parts.count(p) > 1}):
@@ -957,6 +1011,9 @@ def check_drawing(params: dict, where: str, report: Report):
             x0, y0, x1, y1 = min(x for x, _ in face), min(y for _, y in face), max(x for x, _ in face), max(y for _, y in face)
             spots += [p for a in range(8) for b in range(8) if inside(p := (x0 + (a + 0.5) * (x1 - x0) / 8, y0 + (b + 0.5) * (y1 - y0) / 8), face)]
         if spots and not any(on_top(p, f) == i for f in seen_in(shape) for p in spots):
+            if covered is not None:
+                covered.add(names[i])
+                continue
             report.add(where, f"{names[i]} cannot be seen: later shapes cover it. Move it later in the list, or drop it")
 
     boxes = []
