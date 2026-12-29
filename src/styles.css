@@ -2106,7 +2106,10 @@ a {
 .new-course-entry {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+}
+/* Down by the box when it is short; not justify-content, which would cut off the top of a long list. */
+.new-course-entry > :first-child {
+  margin-top: auto;
 }
 .auto-build {
   margin-top: 1.5rem;
@@ -2126,6 +2129,9 @@ a {
 .new-course-continue {
   display: block;
   text-align: left;
+}
+.pending-failed {
+  color: var(--b1);
 }
 .new-course-button {
   margin: 4px 0 8px;

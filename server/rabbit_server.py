@@ -49,11 +49,13 @@ import shlex
 import shutil
 import signal
 import socket
+import statistics
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -160,6 +162,12 @@ PLAN_REPAIRS = 2  # turns to fix a brief the server found problems in
 NOTE_TRIES = 3  # plans or builds of one note, counting those cut off by a restart
 NOTE_SCREENS = 5  # screens per lesson in a course from a note: one lesson is about five minutes
 NOT_A_COURSE = re.compile(r"^\W*NOT A COURSE\b[\s:.–—-]*(.*)$", re.M)
+
+# How long a build takes: minutes a lesson, until this PC has builds of its own to go by.
+LESSON_MINUTES = 2.5
+LESSON_MINUTES_FACTS = 4  # with a second session checking every fact
+TIMINGS_IN_CONTEXT = 8
+PENDING_DAYS = 3  # how long GET /api/pending still lists a course that is done or failed
 
 # Tools that take a path, and the input field it is in.
 PATH_FIELDS = {"Read": "file_path", "Grep": "path", "Glob": "path", "Edit": "file_path",
@@ -796,6 +804,16 @@ def now_iso():
     return time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
 
+def minutes_between(start, end=None):
+    """Whole minutes from one now_iso() to another (or to now); None if either is not one."""
+    try:
+        first = datetime.strptime(start, "%Y-%m-%dT%H:%M:%S%z")
+        last = datetime.strptime(end, "%Y-%m-%dT%H:%M:%S%z") if end else datetime.now(timezone.utc)
+    except (TypeError, ValueError):
+        return None
+    return max(0, round((last - first).total_seconds() / 60))
+
+
 def write_json(path, value):
     """Write a JSON file whole or not at all."""
     folder = os.path.dirname(path)
@@ -1038,12 +1056,49 @@ def check_brief(text, library, taken=()):
     if not sources:
         problems.append("No sources: list every page you opened for this brief, as '- <URL> — what it was for'.")
 
-    brief = {"title": title or None, "courseId": course_id or None, "nodeId": node_id or None,
+    # The planner's estimate. Not worth a repair turn: without one the server works it out (build_estimate).
+    guess = re.match(r"\D{0,10}(\d{1,3})\b", front.get("buildminutes", ""))
+    minutes = int(guess.group(1)) if guess and 1 <= int(guess.group(1)) <= BUILD_CAP_SECONDS // 60 else None
+
+    brief = {"title": title or None, "minutes": minutes, "courseId": course_id or None, "nodeId": node_id or None,
              "nodeName": nodes[node_id][0] if node_id in nodes else None, "field": library.field_of(node_id),
              "who": sections.get("who", "")[:2000], "lessons": lessons[:20],
              "examples": sections.get("examples", "")[:3000], "widgets": widgets[:20],
              "missingWidgets": [m[:1000] for m in missing[:10]], "sources": sources[:30]}
     return brief, problems
+
+
+def build_timings(server):
+    """The builds that finished, newest first: lessons, whether facts were checked, repair rounds, minutes."""
+    out = []
+    for record in sorted(server.builds.all(), key=lambda r: r.get("started") or "", reverse=True):
+        took = minutes_between(record.get("started"), record.get("finished") or "?")
+        if record.get("state") == "done" and took and record.get("lessonCount"):
+            out.append({"lessons": record["lessonCount"], "facts": server.library.rests_on_facts(record.get("field") or DEFAULT_FIELD),
+                        "rounds": record.get("round", 0), "minutes": took})
+    return out
+
+
+def build_estimate(server, brief):
+    """Minutes the build of this brief should take: the planner's figure, else lessons
+    times the usual minutes a lesson took on this PC, to the nearest 5."""
+    if brief.get("minutes"):
+        return brief["minutes"]
+    facts = server.library.rests_on_facts(brief.get("field") or DEFAULT_FIELD)
+    past = [t["minutes"] / t["lessons"] for t in build_timings(server) if t["facts"] == facts][:TIMINGS_IN_CONTEXT]
+    each = statistics.median(past) if past else LESSON_MINUTES_FACTS if facts else LESSON_MINUTES
+    return min(BUILD_CAP_SECONDS // 60, max(5, 5 * round(each * len(brief["lessons"]) / 5)))
+
+
+def timing_lines(server):
+    """For the planner's buildMinutes line: what recent builds took."""
+    past = build_timings(server)[:TIMINGS_IN_CONTEXT]
+    if not past:
+        return ["How long builds took on this PC: none finished yet. Reckon about %g minutes a lesson, or %g where the facts are checked."
+                % (LESSON_MINUTES, LESSON_MINUTES_FACTS)]
+    return ["How long recent builds took on this PC, newest first (for buildMinutes):"] + [
+        "- %d minutes: %d lessons, %s, %d repair round%s" % (t["minutes"], t["lessons"], "facts checked" if t["facts"] else "maths, no fact check",
+                                                           t["rounds"], "" if t["rounds"] == 1 else "s") for t in past]
 
 
 def text_hash(text):
@@ -1251,6 +1306,7 @@ def new_course_context(server, record):
     lines.append("Widgets the app has (name: what it shows):")
     for name, summary_line in sorted(library.widgets().items()):
         lines.append("- %s: %s" % (name, summary_line))
+    lines.extend(timing_lines(server))
     lines.extend(feedback_lines(server))
     lines.append("[end app-context %s]" % fence)
     return "\n".join(lines)
@@ -2112,7 +2168,7 @@ def prepare_build(server, draft):
               "nodeId": brief["nodeId"], "nodeName": brief["nodeName"], "title": brief["title"], "state": "queued", "round": 0, "log": [],
               "problems": [], "started": at, "updated": at, "finished": None, "unread": False,
               "readingGranted": reading_granted, "brief": text, "briefHash": text_hash(text),
-              "lessonCount": len(brief["lessons"]), "missingWidgets": brief["missingWidgets"], "report": ""}
+              "lessonCount": len(brief["lessons"]), "estimate": build_estimate(server, brief), "missingWidgets": brief["missingWidgets"], "report": ""}
     if note:
         record.update(note=note["text"], maxScreens=NOTE_SCREENS)
         keep_out_of_git(server, record)
@@ -2262,10 +2318,15 @@ def build_summary(record):
             "started": record.get("started"), "updated": record.get("updated"), "unread": bool(record.get("unread"))}
 
 
+def build_times(record):
+    """The estimate, and the minutes so far or (once over) in all."""
+    return {"estimate": record.get("estimate"), "elapsed": minutes_between(record.get("started"), record.get("finished"))}
+
+
 def build_view(record):
     out = build_summary(record)
     out.update({"round": record.get("round", 0), "log": record.get("log", []), "problems": record.get("problems", []),
-                "finished": record.get("finished"), "missingWidgets": record.get("missingWidgets", []),
+                "finished": record.get("finished"), **build_times(record), "missingWidgets": record.get("missingWidgets", []),
                 "report": record.get("report", "")})
     return out
 
@@ -2292,6 +2353,8 @@ def draft_view(server, draft):
         state = "failed"
     else:
         state = "problems" if problems else "ready"
+    if brief and brief["lessons"] and state != "built":
+        brief["minutes"] = build_estimate(server, brief)
     return {"id": did, "sessionId": draft.get("sessionId"), "title": (brief or {}).get("title") or draft.get("title") or "New course",
             "brief": brief, "problems": problems, "state": state, "updated": draft.get("updated"),
             "build": {"id": last["id"], "state": last.get("state")} if last else None}
@@ -2506,6 +2569,59 @@ def note_view(server, note):
     return out
 
 
+def pending_view(server):
+    """Every course in the works, for the app's list: notes waiting their turn,
+    what is being planned or written, what waits for a tap, and what was
+    finished or failed in the last PENDING_DAYS. A talk with no build yet is
+    not here: the app lists it as a draft to continue."""
+    items, place = [], 0
+    for note in sorted(server.notes.all(), key=lambda n: n.get("received") or ""):
+        view = note_view(server, note)
+        # The note's step, except that a planned course whose build has not begun is still in line.
+        state = {"queued": "waiting", "planned": "failed", "waiting": "ready", "building": "writing"}.get(view["step"], view["step"])
+        draft = server.drafts.load(note["draftId"]) if note.get("draftId") else None
+        build = last_build(server, draft)
+        if state == "writing" and (not build or build["state"] not in BUILD_ACTIVE):
+            state = "waiting"
+        if state == "waiting":
+            place += 1
+        items.append(pending_item(server, note["id"], state, view["title"], draft, build, updated=view["updated"],
+                                  place=place if state == "waiting" else None,
+                                  elapsed=minutes_between(note["updated"]) if state == "planning" else None,
+                                  message=view["message"] if state == "failed" and not build else None))
+    for draft in server.drafts.all():
+        build = None if draft.get("noteId") else last_build(server, draft)
+        if build:
+            view = draft_view(server, draft)
+            state = {"building": "writing", "built": "done", "failed": "failed"}.get(view["state"])
+            if state:
+                items.append(pending_item(server, draft["id"], state, view["title"], draft, build, updated=build.get("updated")))
+    order = ("writing", "planning", "waiting", "ready", "failed", "done")
+    items = [i for i in items if i["state"] not in ("failed", "done") or _recent(i["updated"])]
+    items.sort(key=lambda i: i["updated"] or "", reverse=True)
+    items.sort(key=lambda i: (order.index(i["state"]), i["place"] or 0))
+    return items
+
+
+def _recent(at):
+    age = minutes_between(at)
+    return age is not None and age <= PENDING_DAYS * 24 * 60
+
+
+def pending_item(server, key, state, title, draft, build, updated, place=None, elapsed=None, message=None):
+    out = {"id": key, "state": state, "title": title, "place": place, "message": message, "updated": updated,
+           "draftId": (draft or {}).get("id"), "buildId": None, "buildState": None, "courseId": None,
+           "estimate": None, "elapsed": elapsed}
+    if state in ("writing", "done") or state == "failed" and build:
+        out.update(buildId=build["id"], buildState=build["state"], courseId=build.get("courseId"), **build_times(build))
+    elif state in ("waiting", "ready") and draft:
+        text = server.drafts.brief_text(draft["id"])
+        brief = check_brief(text, server.library)[0] if text else None
+        if brief and brief["lessons"]:
+            out["estimate"] = build_estimate(server, brief)
+    return out
+
+
 def course_link(server, build):
     """(the app's address for the course's first lesson, how many lessons), from its files."""
     try:
@@ -2658,6 +2774,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not note:
                     return self._json(404, {"error": "no such note"})
                 return self._json(200, note_view(self.server, note))
+            if url.path == "/api/pending":
+                return self._json(200, {"courses": pending_view(self.server)})
             if url.path == "/api/builds":
                 records = sorted(self.server.builds.all(), key=lambda r: r.get("started") or "", reverse=True)
                 return self._json(200, {"builds": [build_summary(r) for r in records[:50]]})

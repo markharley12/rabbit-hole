@@ -212,6 +212,7 @@ if MODE.startswith("note"):
 BRIEF = """title: A tiny test course
 courseId: {course}
 nodeId: {node}
+buildMinutes: 25
 
 ## Who it is for
 Mark, who can add.
