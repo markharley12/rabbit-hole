@@ -39,7 +39,7 @@ so in the verdict and do not count that page as backing anything.
    learner would take as true must be on the list or follow plainly from it: screen text, the right
    and wrong options and what each `say` says, hints, solutions, what a picture shows and
    says (its labels and `say`s, what is drawn inside, on or touching what, which is bigger, the order of its frames), the
-   cheat sheet, and the order of an ordering puzzle. Also report a screen that says something
+   cheat sheet, the order of an ordering puzzle, and the group of each item to sort. Also report a screen that says something
    different from its fact, or more. Not facts: a sum the app works out itself, a number clearly made
    up for an exercise, and what the course says about the learner or his earlier chat.
 

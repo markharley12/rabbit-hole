@@ -1,0 +1,47 @@
+{
+  "leaf-and-spine": {
+    "alt": "Two spine switches at the top, each linked to three leaf switches below; server A hangs on leaf 1, server B on leaf 3.",
+    "height": 210,
+    "places": [
+      {"id": "s1", "name": "Spine 1", "at": [110, 25], "tone": "purple"},
+      {"id": "s2", "name": "Spine 2", "at": [210, 25], "tone": "purple"},
+      {"id": "l1", "name": "Leaf 1", "at": [50, 105], "tone": "amber"},
+      {"id": "l2", "name": "Leaf 2", "at": [160, 105], "tone": "amber"},
+      {"id": "l3", "name": "Leaf 3", "at": [270, 105], "tone": "amber"},
+      {"id": "a", "name": "A", "at": [50, 180], "tone": "green"},
+      {"id": "b", "name": "B", "at": [270, 180], "tone": "green"}
+    ],
+    "links": [
+      {"from": "l1", "to": "s1"},
+      {"from": "l1", "to": "s2"},
+      {"from": "l2", "to": "s1"},
+      {"from": "l2", "to": "s2"},
+      {"from": "l3", "to": "s1"},
+      {"from": "l3", "to": "s2"},
+      {"from": "a", "to": "l1"},
+      {"from": "b", "to": "l3"}
+    ],
+    "from": "a",
+    "to": "b"
+  },
+  "roads": {
+    "alt": "Four towns joined by five roads, with the minutes each takes.",
+    "height": 170,
+    "places": [
+      {"id": "p", "name": "Port", "at": [40, 85], "tone": "blue"},
+      {"id": "h", "name": "Hill", "at": [150, 25], "tone": "brown"},
+      {"id": "m", "name": "Mill", "at": [150, 145], "tone": "brown"},
+      {"id": "c", "name": "City", "at": [275, 85], "tone": "red"}
+    ],
+    "links": [
+      {"from": "p", "to": "h", "cost": 10},
+      {"from": "h", "to": "c", "cost": 25},
+      {"from": "p", "to": "m", "cost": 15},
+      {"from": "m", "to": "c", "cost": 15},
+      {"from": "h", "to": "m", "cost": 5}
+    ],
+    "from": "p",
+    "to": "c",
+    "unit": ["minute", "minutes"]
+  }
+}

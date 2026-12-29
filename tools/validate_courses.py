@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import itertools
 import json
 import math
 import re
@@ -477,6 +478,8 @@ def markdown_strings(block: dict):
         yield f"options/{i}/say", option["say"]
     for i, item in enumerate(block.get("items", [])):
         yield f"items/{i}/text", item["text"]
+        if "say" in item:
+            yield f"items/{i}/say", item["say"]
     for name, text in block.get("say", {}).items():
         yield f"say/{name}", text
     for i, item in enumerate(block.get("define", [])):
@@ -526,6 +529,44 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_box_diagram(params, at, report)
     if widget["name"] == "drawing":
         check_drawing(params, at, report)
+    if widget["name"] == "graph":
+        check_graph(params, at, report)
+    if widget["name"] == "network":
+        check_network(params, at, report)
+
+
+def check_network(params: dict, where: str, report: Report):
+    """Every link joins two real places, and every box can be read and tapped (sizes as in src/widgets/network-math.ts)."""
+    places = {p["id"]: p for p in params["places"]}
+    if len(places) < len(params["places"]):
+        report.add(where, "place ids repeat")
+    ends = [(link["from"], link["to"]) for link in params["links"]]
+    if missing := sorted({e for pair in [*ends, (params["from"], params["to"])] for e in pair} - set(places)):
+        report.add(where, f"no such place: {missing}")
+        return
+    if params["from"] == params["to"] or any(a == b for a, b in ends):
+        report.add(where, "from and to must be two different places")
+    if len({frozenset(pair) for pair in ends}) < len(ends):
+        report.add(where, "two links join the same places")
+    if len({"cost" in link for link in params["links"]}) > 1:
+        report.add(where, "give a cost on every link or on none")
+    half = {i: (max(34, len(p["name"]) * CHAR + 12) / 2, 15) for i, p in places.items()}
+    at = {i: p["at"] for i, p in places.items()}
+    for i in places:
+        if any(at[i][k] - half[i][k] < 0 or at[i][k] + half[i][k] > (DRAW_WIDTH, params["height"])[k] for k in (0, 1)):
+            report.add(where, f"the box of {i!r} leaves the picture: it is {2 * half[i][0]:.0f} by 30 around ({at[i][0]:g}, {at[i][1]:g})")
+        for j in places:
+            if i < j and all(abs(at[i][k] - at[j][k]) < half[i][k] + half[j][k] + 8 for k in (0, 1)):
+                report.add(where, f"the boxes of {i!r} and {j!r} are closer than 8")
+        for a, b in ends:
+            if i not in (a, b) and crosses(at[a], at[b], at[i], half[i]):
+                report.add(where, f"the link from {a!r} to {b!r} runs behind {i!r}, which looks like a stop on the way")
+    reached, more = set(), {params["from"]}
+    while more:
+        reached |= more
+        more = {e for pair in ends if reached & set(pair) for e in pair} - reached
+    if set(places) - reached:
+        report.add(where, f"nothing leads to {sorted(set(places) - reached)}")
 
 
 # The box-diagram's geometry, as in src/widgets/box-diagram-math.ts (a test compares the two).
@@ -670,6 +711,45 @@ def check_choice(block: dict, where: str, report: Report):
         report.add(where, f"a single-answer question needs exactly one correct option (has {right}); set multiple for more")
     if right == len(options):
         report.add(where, "at least one option must be incorrect")
+    check_picked_parts(block, where, report)
+
+
+TAP_ROOM = 24  # units across, about as many pixels on a phone: smaller is hard to hit
+
+
+def check_picked_parts(block: dict, where: str, report: Report):
+    """A question answered by tapping its drawing: every option a part of it, and every part an option."""
+    named = [o["part"] for o in block["options"] if "part" in o]
+    if not named:
+        return
+    widget = block.get("widget", {})
+    if len(named) < len(block["options"]) or len(set(named)) < len(named):
+        report.add(where, "to answer on the picture, every option needs a `part` of its own")
+    elif widget.get("name") != "drawing" or "frames" in widget.get("params", {}):
+        report.add(where, "options with a `part` need a `drawing` without `frames` as the screen's widget")
+    elif set(named) != (parts := {p["id"] for p in widget["params"].get("parts", [])}):
+        report.add(where, f"the options are the parts {sorted(named)}, but the drawing has {sorted(parts)}: they must be the same")
+    else:
+        things = widget["params"]["shapes"]
+        for part in named:
+            faces = [f for s in things if s.get("part") == part and s["kind"] != "line" for f in shape_outlines(s)]
+            wide = [min(max(p[i] for p in f) - min(p[i] for p in f) for i in (0, 1)) for f in faces]
+            if max(wide, default=0) < TAP_ROOM and not any(l.get("part") == part for l in widget["params"].get("labels", [])):
+                report.add(where, f"the part {part!r} is too small to tap: give it a shape at least {TAP_ROOM} by {TAP_ROOM}, or a label")
+
+
+def check_sort(block: dict, where: str, report: Report):
+    """Every item in a real group, every group used, texts distinct."""
+    groups, items = [g["id"] for g in block["groups"]], block["items"]
+    for what, names in (("group ids", groups), ("group names", [g["name"] for g in block["groups"]]), ("item ids", [i["id"] for i in items]),
+                        ("item texts", [" ".join(i["text"].split()) for i in items])):
+        if len(set(names)) != len(names):
+            report.add(where, f"{what} repeat")
+    used = {i["group"] for i in items}
+    if used - set(groups):
+        report.add(where, f"no such group: {sorted(used - set(groups))}")
+    if set(groups) - used:
+        report.add(where, f"nothing belongs in {sorted(set(groups) - used)}: every group needs an item")
 
 
 def check_order(block: dict, where: str, report: Report):
@@ -696,6 +776,149 @@ def check_order(block: dict, where: str, report: Report):
             report.add(where, f"say names {name!r}, which is fixed and can never be out of place")
     if len(set(fixed) & set(ids)) > len(ids) - 3:
         report.add(where, "at least three lines must be movable")
+
+
+# The graph's formulas, as in src/widgets/graph-math.ts (a test compares the two).
+GRAPH_FUNCTIONS = {"sin": (1, math.sin), "cos": (1, math.cos), "exp": (1, math.exp), "ln": (1, math.log),
+                   "sqrt": (1, math.sqrt), "abs": (1, abs), "min": (2, min), "max": (2, max)}
+GRAPH_W, GRAPH_H = 320 - 40 - 12, 210 - 24 - 38  # what the axes leave for the curves
+
+
+def graph_formula(text: str, names):
+    """A function of {name: number} for a formula; ValueError when it cannot be read."""
+    tokens = re.findall(r"\d+\.?\d*|\.\d+|[A-Za-z]+|[-+*/^(),]|\S", text)
+    tokens.append("")
+
+    def eat(token):
+        if tokens[0] != token:
+            raise ValueError(f"expected {token!r} in {text!r}, found {tokens[0] or 'the end'!r}")
+        tokens.pop(0)
+
+    def binary(part, signs):
+        def read():
+            left = part()
+            while tokens[0] in signs:
+                a, f = left, signs[tokens.pop(0)]
+                b = part()
+                left = lambda env, a=a, b=b, f=f: f(a(env), b(env))
+            return left
+        return read
+
+    def signed():
+        if tokens[0] != "-":
+            return power()
+        tokens.pop(0)
+        a = signed()
+        return lambda env: -a(env)
+
+    def power():
+        a = atom()
+        if tokens[0] != "^":
+            return a
+        tokens.pop(0)
+        b = signed()
+        return lambda env: math.pow(a(env), b(env))
+
+    def atom():
+        token = tokens.pop(0) if tokens[0] else ""
+        if re.match(r"\.?\d", token):
+            return lambda env: float(token)
+        if token == "(":
+            inside = total()
+            eat(")")
+            return inside
+        if token == "pi":
+            return lambda env: math.pi
+        if token in GRAPH_FUNCTIONS:
+            count, f = GRAPH_FUNCTIONS[token]
+            eat("(")
+            args = [total()]
+            while len(args) < count:
+                eat(",")
+                args.append(total())
+            eat(")")
+            return lambda env: f(*(a(env) for a in args))
+        if token in names:
+            return lambda env: env[token]
+        raise ValueError(f"{token or 'the end'!r} means nothing in {text!r}")
+
+    total = binary(binary(signed, {"*": lambda a, b: a * b, "/": lambda a, b: a / b}), {"+": lambda a, b: a + b, "-": lambda a, b: a - b})
+    whole = total()
+    if tokens != [""]:
+        raise ValueError(f"{tokens[0]!r} is not expected in {text!r}")
+    return whole
+
+
+def check_graph(params: dict, at: str, report: Report):
+    """What the schema cannot say: ranges the right way round, formulas that can be read and worked out
+    for every place of the sliders, curves that are in the picture, words that fit."""
+    x, y, sliders, trace = params["x"], params["y"], params.get("sliders", []), params.get("trace")
+    for name, axis in (("x", x), ("y", y)):
+        if axis["min"] >= axis["max"]:
+            return report.add(at, f"{name}: min must be below max")
+    for s in sliders + ([{"id": "trace", "min": x["min"], "max": x["max"], **trace}] if trace else []):
+        if not s["min"] <= s["start"] <= s["max"] or s["step"] > (s["max"] - s["min"]) / 2:
+            return report.add(at, f"slider {s['id']}: start must lie from min to max, with a step of at most half that range")
+    ids = [s["id"] for s in sliders]
+    names = [c["name"] for c in params["curves"]]
+    for what, those in (("slider letters", ids), ("curve names", names)):
+        if len(set(those)) < len(those):
+            report.add(at, f"{what} must differ")
+    places = [{s["id"]: s["start"] for s in sliders}]
+    places += [dict(zip(ids, values)) for values in itertools.product(*((s["min"], s["start"], s["max"]) for s in sliders))]
+    across = [x["min"] + (x["max"] - x["min"]) * i / 60 for i in range(61)]
+
+    def work(formula, env):
+        try:
+            value = formula(env)
+            return value if math.isfinite(value) else None
+        except (ArithmeticError, ValueError):
+            return None
+
+    used = set()
+    for curve in params["curves"]:
+        where = f"curve {curve['name']!r}"
+        if "points" in curve:
+            xs = [p[0] for p in curve["points"]]
+            if any(b <= a for a, b in zip(xs, xs[1:])):
+                report.add(at, f"{where}: x must go up from point to point")
+            if any(not (x["min"] <= px <= x["max"] and y["min"] <= py <= y["max"]) for px, py in curve["points"]):
+                report.add(at, f"{where}: a point is outside the axes")
+            continue
+        try:
+            formula = graph_formula(curve["y"], ids + ["x"])
+        except ValueError as error:
+            report.add(at, f"{where}: {error}")
+            continue
+        used |= set(re.findall(r"[A-Za-z]+", curve["y"]))
+        for env in places:
+            values = [work(formula, {**env, "x": v}) for v in across]
+            seen = sum(v is not None and y["min"] <= v <= y["max"] for v in values)
+            if seen < (len(across) // 2 if env == places[0] else 2):
+                report.add(at, f"{where}: {'less than half of it' if env == places[0] else 'next to nothing of it'} is inside the axes"
+                               + (f" when {', '.join(f'{k} = {v:g}' for k, v in env.items())}" if env else ""))
+                break
+    for r in params.get("readouts", []):
+        try:
+            formula = graph_formula(r["value"], ids + (["x"] if trace else []))
+        except ValueError as error:
+            report.add(at, f"read-out {r['label']!r}: {error}")
+            continue
+        used |= set(re.findall(r"[A-Za-z]+", r["value"]))
+        if any(work(formula, {**env, "x": v}) is None for env in places for v in (across if trace else [0])):
+            report.add(at, f"read-out {r['label']!r}: it has no value for some places of the sliders")
+    for unused in [i for i in ids if i not in used]:
+        report.add(at, f"slider {unused}: no formula uses it")
+    boxes = []
+    for mark in params.get("marks", []):
+        w = len(mark["text"]) * CHAR
+        px = (mark["at"][0] - x["min"]) / (x["max"] - x["min"]) * GRAPH_W - {"start": 0, "end": w}.get(mark.get("align"), w / 2)
+        py = (y["max"] - mark["at"][1]) / (y["max"] - y["min"]) * GRAPH_H
+        if px < -2 or px + w > GRAPH_W + 8 or not 6 <= py <= GRAPH_H - 4:
+            report.add(at, f"mark {mark['text']!r} does not fit inside the axes there")
+        if any(px < bx + bw and bx < px + w and abs(py - by) < LINE for bx, by, bw in boxes):
+            report.add(at, f"mark {mark['text']!r} overlaps another")
+        boxes.append((px, py, w))
 
 
 # The drawing's geometry, as in src/widgets/drawing-math.ts (a test compares the two).
@@ -765,9 +988,63 @@ def cuts(a: Point, b: Point, box: tuple[float, float, float, float]) -> bool:
     return crosses(a, b, ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), ((box[2] - box[0]) / 2, (box[3] - box[1]) / 2))
 
 
+def moved(thing: dict, t: float) -> dict:
+    """A shape or label with the slider at `t`, 0 to 1, as in src/widgets/drawing-math.ts."""
+    if "stops" not in thing:
+        return thing
+    mix = lambda a, b, s: [mix(p, q, s) for p, q in zip(a, b)] if isinstance(a, list) else a + (b - a) * s  # noqa: E731
+    stops = [{}, *thing["stops"]]
+    place = t * (len(stops) - 1)
+    i = min(int(place), len(stops) - 2)
+    return {**thing, **{key: mix(stops[i].get(key, thing[key]), stops[i + 1].get(key, thing[key]), place - i)
+                        for key in {k for s in thing["stops"] for k in s}}}
+
+
 def check_drawing(params: dict, where: str, report: Report):
+    """Look at a drawing for the writer, who cannot; one with a slider, at places all along it."""
+    things = [*((f"shapes/{i} ({s['kind']})", s) for i, s in enumerate(params["shapes"])), *((f"label {t['text']!r}", t) for t in params.get("labels", []))]
+    moving = [(name, t) for name, t in things if "stops" in t]
+    if "slide" not in params:
+        if moving:
+            report.add(where, f"{moving[0][0]} has stops, but there is no `slide` to move it")
+            return
+        return check_still(params, where, report)
+    before = len(report.errors)
+    if "frames" in params:
+        report.add(where, "a drawing has `frames` or a `slide`, not both")
+    if not moving:
+        report.add(where, "nothing has `stops`, so the slider moves nothing")
+    if params["slide"]["from"] == params["slide"]["to"]:
+        report.add(where, "slide: from and to are the same number")
+    for name, thing in moving:
+        for key in sorted({k for s in thing["stops"] for k in s}):
+            if key not in thing:
+                report.add(where, f"{name}: a stop gives {key!r}, which it does not have at the start")
+            elif key == "points" and any(len(s.get(key, thing[key])) != len(thing[key]) for s in thing["stops"]):
+                report.add(where, f"{name}: every stop must give {len(thing[key])} points, as at the start")
+    if len(report.errors) > before:
+        return
+    most = max(len(t["stops"]) for _, t in moving)
+    places = sorted({i / 4 for i in range(5)} | {i / most for i in range(most + 1)})
+    hidden, told = [], set()
+    for t in places:
+        still, covered = Report(), set()
+        check_still({**params, "shapes": [moved(s, t) for s in params["shapes"]], "labels": [moved(l, t) for l in params.get("labels", [])]},
+                    where, still, covered)
+        hidden.append(covered)
+        for error in still.errors:
+            said = error[len(where) + 2:]
+            if (gist := re.sub(r"[\d.-]+|\(.*?\)", "", said)) not in told:  # the same trouble all along the way is told once
+                told.add(gist)
+                report.add(where, f"with the slider at {t:.0%}: {said}")
+    for name in sorted(set.intersection(*hidden)):
+        report.add(where, f"{name} cannot be seen at any place of the slider: later shapes cover it")
+
+
+def check_still(params: dict, where: str, report: Report, covered: set[str] | None = None):
     """The writer cannot see the drawing, so this looks for it: everything in the picture, nothing
-    wholly covered, words that can be read, and lines from labels that end on something."""
+    wholly covered, words that can be read, and lines from labels that end on something. With
+    `covered`, the names of what is wholly covered go there: it may show at another place of the slider."""
     height, frames = params["height"], len(params.get("frames", [])) or 1
     shapes, labels, parts = params["shapes"], params.get("labels", []), [p["id"] for p in params.get("parts", [])]
     for name in sorted({p for p in parts if parts.count(p) > 1}):
@@ -811,6 +1088,9 @@ def check_drawing(params: dict, where: str, report: Report):
             x0, y0, x1, y1 = min(x for x, _ in face), min(y for _, y in face), max(x for x, _ in face), max(y for _, y in face)
             spots += [p for a in range(8) for b in range(8) if inside(p := (x0 + (a + 0.5) * (x1 - x0) / 8, y0 + (b + 0.5) * (y1 - y0) / 8), face)]
         if spots and not any(on_top(p, f) == i for f in seen_in(shape) for p in spots):
+            if covered is not None:
+                covered.add(names[i])
+                continue
             report.add(where, f"{names[i]} cannot be seen: later shapes cover it. Move it later in the list, or drop it")
 
     boxes = []
@@ -872,7 +1152,7 @@ def check_drawing(params: dict, where: str, report: Report):
                 break
 
 
-QUIZ_TYPES = ("choice", "order")
+QUIZ_TYPES = ("choice", "order", "sort")
 
 
 FACT_LESSON_SCREENS = 5
@@ -892,7 +1172,7 @@ def check_lesson_shape(lesson: dict, where: str, report: Report, by_facts: bool 
         report.add(where, "a lesson needs at least one step")
     quizzes = sum(1 for b in blocks if b["type"] in QUIZ_TYPES)
     if quizzes * 2 > len(blocks):
-        report.add(where, f"at most half the screens may be choice or order ({quizzes} of {len(blocks)})")
+        report.add(where, f"at most half the screens may be choice, order or sort ({quizzes} of {len(blocks)})")
 
 
 def check_lesson(lesson: dict, where: str, lesson_ids: set[str], node_ids: set[str], widget_validators: dict, report: Report, by_facts: bool = False):
@@ -923,6 +1203,8 @@ def check_lesson(lesson: dict, where: str, lesson_ids: set[str], node_ids: set[s
             check_choice(block, at, report)
         elif block["type"] == "order":
             check_order(block, at, report)
+        elif block["type"] == "sort":
+            check_sort(block, at, report)
     check_lesson_shape(lesson, where, report, by_facts)
     if "sideQuest" in lesson:
         check_markdown(lesson["sideQuest"]["body"], f"{where} sideQuest", lesson_ids, node_ids, report)
@@ -1314,7 +1596,7 @@ def review_steps(course_dir: Path, course: dict) -> list[dict[str, str]]:
     marked = []
     for entry in course["lessons"]:
         lesson = json.loads((course_dir / f"{entry['id']}.json").read_text(encoding="utf-8"))
-        marked += [{"lesson": entry["id"], "step": b["id"]} for b in lesson["blocks"] if b.get("type") in ("step", "choice", "order") and b.get("review")]
+        marked += [{"lesson": entry["id"], "step": b["id"]} for b in lesson["blocks"] if b.get("type") in ("step", *QUIZ_TYPES) and b.get("review")]
     return marked
 
 

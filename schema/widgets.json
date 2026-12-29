@@ -125,7 +125,7 @@
       }
     },
     "drawing": {
-      "summary": "A labelled drawing of what a thing looks like, made of plain shapes: a cross-section, a cutaway, blocks with depth, a layout, a timeline, a curve. Parts can be tapped, and `frames` switch between versions (before and after, three kinds side by side, layer by layer).",
+      "summary": "A labelled drawing of what a thing looks like, made of plain shapes: a cross-section, a cutaway, blocks with depth, a layout, a timeline, a curve. Parts can be tapped, and `frames` switch between versions (before and after, three kinds side by side, layer by layer). A `slide` sets it in motion.",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -147,6 +147,19 @@
                 "name": { "type": "string", "minLength": 1, "maxLength": 40 },
                 "say": { "type": "string", "minLength": 3, "maxLength": 240 }
               }
+            }
+          },
+          "slide": {
+            "description": "A slider (and a Play button) that moves whatever has `stops`: motion, growth, a process over time. Not together with frames. `from` and `to` are the numbers it reads at its two ends.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "from", "to"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 34 },
+              "from": { "type": "number" },
+              "to": { "type": "number" },
+              "places": { "description": "Decimal places of the number shown.", "type": "integer", "minimum": 0, "maximum": 3 },
+              "unit": { "type": "string", "minLength": 1, "maxLength": 20 }
             }
           },
           "frames": {
@@ -196,7 +209,8 @@
                 "align": { "description": "Default middle.", "enum": ["start", "middle", "end"] },
                 "to": { "description": "Draw a thin line from the label to this point, which must be on a shape: use it whenever the label does not sit on the thing it names.", "$ref": "#/$defs/point" },
                 "part": { "$ref": "#/$defs/slug" },
-                "in": { "$ref": "#/$defs/in" }
+                "in": { "$ref": "#/$defs/in" },
+                "stops": { "description": "As for a shape, with `at` and `to`.", "$ref": "#/$defs/stops" }
               }
             }
           }
@@ -205,6 +219,19 @@
           "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
           "point": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "items": false, "minItems": 2 },
           "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 420 },
+          "stops": {
+            "description": "Where it is as the slider goes: what the shape itself says is the start; each stop gives the numbers that differ, evenly spaced, the last at the slider's end. In between it goes in a straight line. One stop is usually enough; a circle takes about twelve. A stop that gives `points` gives as many as the shape has.",
+            "type": "array", "minItems": 1, "maxItems": 24,
+            "items": {
+              "type": "object", "additionalProperties": false, "minProperties": 1,
+              "properties": {
+                "x": { "type": "number" }, "y": { "type": "number" }, "w": { "$ref": "#/$defs/size" }, "h": { "$ref": "#/$defs/size" }, "d": { "$ref": "#/$defs/size" }, "z": { "type": "number" },
+                "cx": { "type": "number" }, "cy": { "type": "number" }, "rx": { "$ref": "#/$defs/size" }, "ry": { "$ref": "#/$defs/size" },
+                "points": { "type": "array", "minItems": 2, "maxItems": 40, "items": { "$ref": "#/$defs/point" } },
+                "at": { "$ref": "#/$defs/point" }, "to": { "$ref": "#/$defs/point" }
+              }
+            }
+          },
           "in": { "description": "The frames it is in, counted from 1. Left out: all of them.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 1, "maximum": 6 } },
           "tone": { "description": "One tone per material or role, the same all through the course. plain is the page's own colour (a hole, air); none is an outline.", "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey", "plain", "none"] },
           "repeat": {
@@ -227,7 +254,7 @@
               "x": { "type": "number" }, "y": { "type": "number" }, "w": { "$ref": "#/$defs/size" }, "h": { "$ref": "#/$defs/size" },
               "round": { "description": "Corner radius.", "type": "number", "minimum": 0, "maximum": 60 },
               "tone": { "$ref": "#/$defs/tone" }, "strong": { "$ref": "#/$defs/strong" }, "dash": { "$ref": "#/$defs/dash" },
-              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }, "stops": { "$ref": "#/$defs/stops" }
             }
           },
           "block": {
@@ -240,7 +267,7 @@
               "x": { "type": "number" }, "y": { "type": "number" }, "w": { "$ref": "#/$defs/size" }, "h": { "$ref": "#/$defs/size" }, "d": { "$ref": "#/$defs/size" },
               "z": { "type": "number", "minimum": 0, "maximum": 420 },
               "tone": { "$ref": "#/$defs/tone" },
-              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }, "stops": { "$ref": "#/$defs/stops" }
             }
           },
           "ellipse": {
@@ -251,7 +278,7 @@
               "kind": { "const": "ellipse" },
               "cx": { "type": "number" }, "cy": { "type": "number" }, "rx": { "$ref": "#/$defs/size" }, "ry": { "$ref": "#/$defs/size" },
               "tone": { "$ref": "#/$defs/tone" }, "strong": { "$ref": "#/$defs/strong" }, "dash": { "$ref": "#/$defs/dash" },
-              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }, "stops": { "$ref": "#/$defs/stops" }
             }
           },
           "polygon": {
@@ -263,7 +290,7 @@
               "points": { "type": "array", "minItems": 3, "maxItems": 24, "items": { "$ref": "#/$defs/point" } },
               "curve": { "description": "Round it: a smooth outline through the points.", "type": "boolean" },
               "tone": { "$ref": "#/$defs/tone" }, "strong": { "$ref": "#/$defs/strong" }, "dash": { "$ref": "#/$defs/dash" },
-              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }, "stops": { "$ref": "#/$defs/stops" }
             }
           },
           "line": {
@@ -277,11 +304,366 @@
               "arrow": { "description": "Heads at the end, or at both ends (a dimension).", "enum": ["end", "both"] },
               "thick": { "type": "boolean" },
               "tone": { "description": "Default grey.", "$ref": "#/$defs/tone" }, "dash": { "$ref": "#/$defs/dash" },
-              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }, "stops": { "$ref": "#/$defs/stops" }
             }
           },
           "strong": { "description": "Full colour instead of a tint, for small marks such as an electron. No label may sit on it.", "type": "boolean" },
           "dash": { "type": "boolean" }
+        }
+      }
+    },
+    "network": {
+      "summary": "Places joined by links, to play with: he taps two places and sees the shortest way between them and what it costs, and taps a link to cut it and see the way change. For computer networks, routes, food webs, anything where what is joined to what decides what can happen.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "$defs": {
+          "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40},
+          "point": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "items": false, "minItems": 2},
+          "tone": {"description": "One tone per material or role, the same all through the course. plain is the page's own colour (a hole, air); none is an outline.", "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey", "plain", "none"]}
+        },
+        "required": ["alt", "height", "places", "links", "from", "to"],
+        "properties": {
+          "alt": { "description": "What it shows, for someone who cannot see it.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "height": { "description": "Height of the picture; the width is 320.", "type": "number", "minimum": 80, "maximum": 360 },
+          "places": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 14,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "at"],
+              "properties": {
+                "id": { "$ref": "#/$defs/slug" },
+                "name": { "description": "Written in its box, which is 30 high and about 6.6 a character plus 12 wide.", "type": "string", "minLength": 1, "maxLength": 14 },
+                "at": { "description": "The middle of its box.", "$ref": "#/$defs/point" },
+                "tone": { "$ref": "#/$defs/tone" }
+              }
+            }
+          },
+          "links": {
+            "description": "Each can be travelled both ways.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "$ref": "#/$defs/slug" },
+                "to": { "$ref": "#/$defs/slug" },
+                "cost": { "description": "What going along it takes, written on it. Give it on every link or on none; without it each counts 1.", "type": "number", "exclusiveMinimum": 0, "maximum": 9999 }
+              }
+            }
+          },
+          "from": { "description": "The way shown first starts here.", "$ref": "#/$defs/slug" },
+          "to": { "$ref": "#/$defs/slug" },
+          "unit": { "description": "What the cost counts, one and several: [\"minute\", \"minutes\"]. Default link, links.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1, "maxLength": 16 } }
+        }
+      }
+    },
+    "graph": {
+      "summary": "A graph on round axes: up to four curves, by formula or by points. Sliders change the formulas, a line moved along x reads the curves off, and read-outs work numbers out. For how one quantity depends on another.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alt",
+          "x",
+          "y",
+          "curves"
+        ],
+        "properties": {
+          "alt": {
+            "description": "What it shows, for someone who cannot see it.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          },
+          "x": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            }
+          },
+          "y": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "min",
+              "max"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 34
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            }
+          },
+          "curves": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "tone"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 30
+                },
+                "tone": {
+                  "enum": [
+                    "blue",
+                    "red",
+                    "green",
+                    "purple",
+                    "amber",
+                    "teal",
+                    "pink",
+                    "brown",
+                    "grey"
+                  ]
+                },
+                "y": {
+                  "description": "A formula in x and the sliders' letters: numbers, pi, + - * / ^ ( ), sin cos exp ln sqrt abs min(a, b) max(a, b). Write every *: 2*x.",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "points": {
+                  "description": "Measured or sketched values instead of a formula, x going up; joined by straight lines.",
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 60,
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2
+                  }
+                },
+                "dash": {
+                  "type": "boolean"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "y"
+                  ]
+                },
+                {
+                  "required": [
+                    "points"
+                  ]
+                }
+              ]
+            }
+          },
+          "sliders": {
+            "description": "Numbers he can change; the formulas use their letters.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "min",
+                "max",
+                "step",
+                "start"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-wyz]$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 34
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "step": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "start": {
+                  "type": "number"
+                },
+                "places": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                }
+              }
+            }
+          },
+          "trace": {
+            "description": "A line he moves along x; the names under the graph then show each curve's value there.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "step"
+            ],
+            "properties": {
+              "start": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "places": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
+              "yPlaces": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "yUnit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              }
+            }
+          },
+          "marks": {
+            "description": "Words on the graph, at a point in the graph's own units, in empty space.",
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "at"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "at": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2
+                },
+                "align": {
+                  "enum": [
+                    "start",
+                    "middle",
+                    "end"
+                  ]
+                }
+              }
+            }
+          },
+          "readouts": {
+            "description": "Numbers worked out from the sliders (and x, when there is a trace).",
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 34
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "places": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                }
+              }
+            }
+          }
         }
       }
     },

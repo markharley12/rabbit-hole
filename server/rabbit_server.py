@@ -605,9 +605,9 @@ def _record(value):
 
 
 # The screens the Ask tutor can be opened on (schema/lesson.schema.json).
-BLOCK_TYPES = ("step", "text", "choice", "order")
+BLOCK_TYPES = ("step", "text", "choice", "order", "sort")
 # Screens with an answer the tutor must hold back until canReveal (docs/agents/ask.md).
-ANSWERED = ("step", "choice", "order")
+ANSWERED = ("step", "choice", "order", "sort")
 
 
 def validate_context(ctx):
@@ -733,6 +733,11 @@ def context_text(ctx, files, fence):
                             json.dumps(block, ensure_ascii=False)))
             hints = "its one hint %s" % ("taken" if record.get("hints", 0) else "not taken")
             typed = "What he has picked now (option ids, not yet checked)"
+        elif kind == "sort":
+            lines.append("A sorting question (verbatim JSON, with the `group` each item belongs in for your eyes only: do not "
+                         "say where an item goes until canReveal is true or it is solved or shown): %s" % json.dumps(block, ensure_ascii=False))
+            hints = "its one hint %s" % ("taken" if record.get("hints", 0) else "not taken")
+            typed = "Where he has put them now (item:group, not yet checked)"
         else:
             lines.append("An ordering puzzle (verbatim JSON). For your eyes only: `items` are listed in the CORRECT "
                          "order; do not give the order, or the place of more than one line, until canReveal is true or "
@@ -1905,6 +1910,66 @@ def few_pictures(folder, by_facts, skip=()):
     return problems
 
 
+LONGEST = {"prompt": 55, "body": 110}  # words of a question, and of a text screen, before they are a wall on a phone
+TITLE_FITS = 34  # characters of a lesson title that show whole in the lesson's top bar on a phone
+SOURCE_TALK = re.compile(r"\b(?:the|this|its|that) (?:page|source|article)s? (?:that )?(?:say|give|do(?:es)? not|report|rest)|"
+                         r"\bpages? this (?:lesson|course) rests? on\b|\baccording to (?:the|this|its) (?:page|source)s?\b", re.I)
+
+
+def weak_teaching(folder, skip=()):
+    """What a reader notices at once and a schema cannot say: right answers that can be picked by their
+    length, the same options screen after screen, talk about sources, titles that are cut off, walls of
+    words, nothing but numbers to type (outside maths, where a course rests on facts.json). Like
+    few_pictures, told to the builder once and never a reason to fail (docs/course-authoring.md section 12)."""
+    problems, longest, quizzes, long, asked, typed, varied = [], [], 0, [], 0, 0, False
+    try:
+        with open(os.path.join(folder, "course.json"), encoding="utf-8") as fh:
+            lessons = [(str(l["id"]), str(l["title"])) for l in json.load(fh)["lessons"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []  # the validator has said so
+    for lesson, title in lessons:
+        name = lesson + ".json"
+        if name in skip:
+            continue
+        if len(title) > TITLE_FITS:
+            problems.append("course.json: the lesson title %r is cut off on a phone. Use at most %d characters." % (title, TITLE_FITS))
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                blocks = json.load(fh)["blocks"]
+            before = None
+            for block in blocks:
+                said = SOURCE_TALK.search(json.dumps(block, ensure_ascii=False))
+                if said:
+                    problems.append("%s, %s: it talks about the sources (%r). Say the thing itself; the page belongs in facts.json."
+                                    % (name, block["id"], said.group(0)))
+                long += ["%s in %s (%d words)" % (block["id"], name, words) for key, most in LONGEST.items()
+                         if (words := len(str(block.get(key, "")).split())) > most]
+                asked, typed = asked + (block["type"] != "text"), typed + (block["type"] == "step")
+                varied = varied or block["type"] == "sort" or any("part" in o for o in block.get("options", []))
+                options = {o["text"] for o in block["options"]} if block["type"] == "choice" else None
+                if options and options == before:
+                    problems.append("%s, %s: the same options as the screen before. Ask about something else, or put the cases "
+                                    "together in one question." % (name, block["id"]))
+                before = options
+                if options and not block.get("multiple"):
+                    quizzes += 1
+                    sizes = sorted(((len(o["text"]), o["correct"]) for o in block["options"]), reverse=True)
+                    if sizes[0][1] and sizes[0][0] > sizes[1][0] * 1.15:
+                        longest.append("%s in %s" % (block["id"], name))
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            continue
+    if long:
+        problems.append("Too long to read on a phone: %s. Aim for 45 words in a question and 80 on a text screen: cut, let the picture "
+                        "say it, or split it in two." % ", ".join(long))
+    if asked >= 8 and typed * 2 > asked and not varied and os.path.exists(os.path.join(folder, "facts.json")):
+        problems.append("%d of %d questions are numbers to type, and none is a `sort` or a choice answered by tapping the picture. Turn two "
+                        "or three into those, where they fit (docs/course-authoring.md section 12)." % (typed, asked))
+    if len(longest) >= 3 and len(longest) * 2 > quizzes:
+        problems.append("The right option is clearly the longest in %d of %d questions, so it can be picked by looking: %s. Make the "
+                        "options of one length, by trimming the right one or filling out the wrong ones." % (len(longest), quizzes, ", ".join(longest)))
+    return problems
+
+
 def build_message(server, record, fence):
     folder = course_dir(server, record)
     reading = reading_file(server, record)
@@ -2345,6 +2410,7 @@ def run_build(server, build_id):
                 # An update is asked only about the lessons it added: the rest is as he wanted it.
                 kept = os.listdir(before_dir(server, record)) if update else ()
                 mine += few_pictures(course_dir(server, record), server.library.rests_on_facts(record.get("field") or DEFAULT_FIELD), kept)
+                mine += weak_teaching(course_dir(server, record), kept)
             if update and not mine:
                 mine = id_problems(server, record, last=round_no == repairs)
             record["problems"] = mine
@@ -3015,6 +3081,8 @@ def what_is_asked(block):
         return [kind, sorted([o.get("id"), bool(o.get("correct"))] for o in block.get("options") or [])]
     if kind == "order":
         return [kind, [i.get("id") for i in block.get("items") or []]]
+    if kind == "sort":
+        return [kind, sorted([i.get("id"), i.get("group")] for i in block.get("items") or [])]
     return [kind]
 
 

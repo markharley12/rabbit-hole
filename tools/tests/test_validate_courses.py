@@ -546,6 +546,52 @@ class Quizzes(unittest.TestCase):
         self.with_blocks(self.choice(), self.order(fixed=["s1"], say={"s3": "Which line needs an earlier one?"}))
         self.assertEqual(self.errors(), [])
 
+    @staticmethod
+    def sort(**change):
+        block = {
+            "type": "sort",
+            "id": "odd-or-even",
+            "prompt": "Is each number odd or even?",
+            "groups": [{"id": "odd", "name": "Odd"}, {"id": "even", "name": "Even"}],
+            "items": [{"id": f"n{n}", "text": f"The number {n}", "group": "odd" if n % 2 else "even", "say": "Halve it."} for n in (3, 4, 7)],
+            "next": "Carry on",
+        }
+        block.update(change)
+        return block
+
+    def test_sort(self):
+        self.with_blocks(self.sort(review=True))
+        self.assertEqual(self.errors(), [])
+        for change, says in (({"groups": [{"id": "odd", "name": "Odd"}, {"id": "prime", "name": "Prime"}]}, "no such group: ['even']"),
+                             ({"groups": [*self.sort()["groups"], {"id": "prime", "name": "Prime"}]}, "nothing belongs in ['prime']"),
+                             ({"groups": [{"id": "odd", "name": "Odd"}, {"id": "even", "name": "Odd"}]}, "group names repeat"),
+                             ({"items": self.sort()["items"][:2]}, "is too short"),
+                             ({"items": [{**i, "say": "<b>x</b>"} for i in self.sort()["items"]]}, "items/0/say")):
+            with self.subTest(says):
+                self.with_blocks(self.sort(**change))
+                self.assertFails(says)
+
+    def on_picture(self, size=40, named=("a", "b", "c"), **more):
+        block = self.choice(widget={"name": "drawing", "params": {
+            "alt": "Three squares in a row.", "height": 100, "parts": [{"id": p, "name": f"Square {p}", "say": "A square."} for p in "abc"],
+            "shapes": [{"kind": "rect", "x": 20 + 100 * i, "y": 20, "w": size, "h": 40, "tone": "blue", "part": p} for i, p in enumerate("abc")], **more}})
+        for option, part in zip(block["options"], named):
+            option["part"] = part
+        return block
+
+    def test_a_choice_answered_on_the_picture(self):
+        self.with_blocks(self.on_picture())
+        self.assertEqual(self.errors(), [])
+        bare = self.on_picture()
+        del bare["widget"]
+        frames = [{"name": "One", "say": "The first."}, {"name": "Two", "say": "The second."}]
+        for block, says in ((self.on_picture(named="ab"), "every option needs a `part` of its own"), (self.on_picture(named="abb"), "every option needs a `part` of its own"),
+                            (self.on_picture(named="abd"), "they must be the same"), (self.on_picture(size=10), "too small to tap"),
+                            (bare, "need a `drawing`"), (self.on_picture(frames=frames), "need a `drawing` without `frames`")):
+            with self.subTest(says):
+                self.with_blocks(block)
+                self.assertFails(says)
+
     def test_a_single_answer_choice_has_exactly_one_correct_option(self):
         none = self.choice()
         for option in none["options"]:
@@ -640,7 +686,7 @@ class Quizzes(unittest.TestCase):
         self.assertEqual(self.errors(), [])
         document["blocks"] = [step, self.choice(), self.order()]
         path.write_text(json.dumps(document, ensure_ascii=False))
-        self.assertFails("at most half the screens may be choice or order (2 of 3)")
+        self.assertFails("at most half the screens may be choice, order or sort (2 of 3)")
 
     def test_block_ids_stay_unique_across_types(self):
         step_id = "dependent-ata"
@@ -1085,6 +1131,75 @@ class BoxDiagrams(unittest.TestCase):
                     self.assertIn(needle, self.errors(self.cpu))
 
 
+class Networks(unittest.TestCase):
+    def test_the_examples_pass_and_what_would_mislead_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/networks.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "network", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        places, links = fixture["roads"]["places"], fixture["roads"]["links"]
+        moved = lambda at: [*places[:3], {**places[3], "at": at}]  # noqa: E731
+        for changes, says in (({"to": "x"}, "no such place: ['x']"), ({"to": "p"}, "two different places"), ({"links": [*links, {"from": "c", "to": "h", "cost": 2}]}, "same places"),
+                              ({"links": [*links[:4], {"from": "h", "to": "m"}]}, "on every link or on none"), ({"places": moved([310, 85])}, "leaves the picture"),
+                              ({"places": moved([160, 40])}, "closer than 8"), ({"links": [links[0], links[2]]}, "nothing leads to ['c']"),
+                              ({"places": moved([260, 25]), "links": [*links, {"from": "p", "to": "c", "cost": 1}], "height": 170}, "")):
+            with self.subTest(says):
+                self.assertIn(says, errors("roads", **changes))
+        self.assertIn("runs behind 'h'", errors("roads", places=[{**places[0], "at": [40, 25]}, *moved([275, 25])[1:]], links=[*links, {"from": "p", "to": "c", "cost": 1}]))
+
+
+class Graphs(unittest.TestCase):
+    """The graph widget: its formulas mean the same here as in the app, and what would not show is refused."""
+
+    def setUp(self):
+        self.fixture = json.loads((ROOT / "tools/tests/fixtures/graphs.json").read_text())
+        self.widgets = vc.validators(ROOT / "schema")[-1]
+
+    def errors(self, name="cooling", **changes):
+        report = vc.Report()
+        vc.check_widget({"name": "graph", "params": {**self.fixture["graphs"][name], **changes}}, "here", self.widgets, report)
+        return "\n".join(report.errors)
+
+    def test_the_examples_pass(self):
+        for name in self.fixture["graphs"]:
+            with self.subTest(name=name):
+                self.assertEqual(self.errors(name), "")
+
+    def test_the_formulas_are_the_apps(self):
+        for text, env, value in self.fixture["formulas"]:
+            with self.subTest(text=text):
+                if value is None:
+                    self.assertRaises(ValueError, vc.graph_formula, text, list(env))
+                else:
+                    self.assertAlmostEqual(vc.graph_formula(text, list(env))(env), value)
+
+    def test_what_would_not_show(self):
+        curve = {"name": "a", "tone": "red"}
+        room = self.fixture["graphs"]["cooling"]["sliders"][0]
+        for said, changes in (
+            ("means nothing", {"curves": [{**curve, "y": "r + q"}]}),
+            ("less than half", {"curves": [{**curve, "y": "r + 200"}]}),
+            ("next to nothing of it is inside the axes when r = 35", {"curves": [{**curve, "y": "r*r/10"}]}),
+            ("no formula uses it", {"curves": [{**curve, "y": "x"}]}),
+            ("must go up", {"curves": [{**curve, "points": [[5, 1], [4, 2]]}]}),
+            ("outside the axes", {"curves": [{**curve, "points": [[5, 1], [90, 2]]}]}),
+            ("min must be below max", {"y": {"label": "t", "min": 5, "max": 5}}),
+            ("start must lie", {"sliders": [{**room, "start": 50}]}),
+            ("has no value", {"readouts": [{"label": "bad", "value": "1/(r - 5)"}]}),
+            ("does not fit", {"marks": [{"text": "far too far right", "at": [59, 50]}]}),
+            ("overlaps", {"marks": [{"text": "one word", "at": [30, 50]}, {"text": "and two", "at": [31, 50]}]}),
+            ("valid under each", {"curves": [{**curve, "y": "r", "points": [[0, 1], [4, 2]]}]}),
+        ):
+            with self.subTest(said=said):
+                self.assertIn(said, self.errors(**changes))
+
+
 class Drawings(unittest.TestCase):
     """The drawing widget: the writer cannot see it, so the validator must."""
 
@@ -1106,6 +1221,22 @@ class Drawings(unittest.TestCase):
         source = (ROOT / "src/widgets/drawing-math.ts").read_text()
         for name, value in (("WIDTH", vc.DRAW_WIDTH), ("CHAR", vc.CHAR), ("LINE", vc.LINE), ("SLANT", vc.SLANT)):
             self.assertRegex(source, rf"const {name} = {value}\n")
+
+    def test_a_slider_is_looked_at_all_along(self):
+        sea = self.drawings["seafloor"]
+        def changed(i, **shape):
+            return self.errors({**sea, "shapes": [{**s, **shape} if k == i else s for k, s in enumerate(sea["shapes"])]})
+        half = vc.moved({"x": 0, "points": [[0, 0], [10, 0]], "stops": [{"x": 4}, {"x": 8, "points": [[0, 20], [10, 20]]}]}, 0.75)
+        self.assertEqual((half["x"], half["points"]), (6, [[0, 10], [10, 10]]))
+        self.assertIn("with the slider at 100%: shapes/5 (rect) leaves the picture", changed(5, stops=[{"x": 315}]))
+        self.assertIn("gives 'cx', which it does not have", changed(5, stops=[{"cx": 15}]))
+        self.assertIn("cannot be seen at any place", changed(4, x=153, w=10, stops=[{"x": 154}]) + self.errors(
+            {**sea, "shapes": [{"kind": "rect", "x": 10, "y": 100, "w": 9, "h": 9, "tone": "red"}, *sea["shapes"]]}))
+        self.assertIn("no `slide`", self.errors({k: v for k, v in sea.items() if k != "slide"}))
+        self.assertIn("not both", self.errors({**sea, "frames": [{"name": "Then", "say": "Long ago."}, {"name": "Now", "say": "Today it is."}]}))
+        self.assertIn("moves nothing", self.errors({**sea, "shapes": sea["shapes"][:4], "labels": []}))
+        line = {"kind": "line", "points": [[10, 60], [20, 60]], "stops": [{"points": [[1, 2], [3, 4], [5, 6]]}]}
+        self.assertIn("every stop must give 2 points", self.errors({**sea, "shapes": [*sea["shapes"], line]}))
 
     def test_a_block_and_a_curve_are_where_the_app_draws_them(self):
         front, top, side = vc.shape_outlines({"kind": "block", "x": 10, "y": 50, "w": 20, "h": 30, "d": 10, "z": 4, "tone": "red"})

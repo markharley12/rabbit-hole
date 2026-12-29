@@ -201,5 +201,36 @@
       {"text": "Ash", "at": [161, 25]},
       {"text": "Ground", "at": [40, 180]}
     ]
+  },
+  "seafloor": {
+    "alt": "A mid-ocean ridge. Two pieces of ocean floor made at the ridge at the same time are carried apart, one on each side.",
+    "height": 150,
+    "slide": {"label": "since the rock formed", "from": 0, "to": 6, "places": 1, "unit": "million years"},
+    "shapes": [
+      {"kind": "rect", "x": 0, "y": 90, "w": 320, "h": 60, "tone": "amber"},
+      {"kind": "rect", "x": 0, "y": 50, "w": 160, "h": 40, "tone": "blue"},
+      {"kind": "rect", "x": 160, "y": 50, "w": 160, "h": 40, "tone": "green"},
+      {"kind": "rect", "x": 152, "y": 50, "w": 16, "h": 100, "tone": "red"},
+      {"kind": "rect", "x": 140, "y": 50, "w": 12, "h": 40, "tone": "purple", "strong": true, "stops": [{"x": 20}]},
+      {"kind": "rect", "x": 168, "y": 50, "w": 12, "h": 40, "tone": "purple", "strong": true, "stops": [{"x": 288}]}
+    ],
+    "labels": [
+      {"text": "Ridge", "at": [160, 20], "to": [160, 54]},
+      {"text": "Mantle", "at": [70, 122]},
+      {"text": "Rock of one age", "at": [60, 20], "align": "middle", "to": [146, 54], "stops": [{"to": [26, 54]}]}
+    ]
+  },
+  "orbit": {
+    "alt": "A satellite going once round the Earth on a circle.",
+    "height": 200,
+    "slide": {"label": "time", "from": 0, "to": 90, "unit": "minutes"},
+    "shapes": [
+      {"kind": "ellipse", "cx": 160, "cy": 100, "rx": 78, "ry": 78, "tone": "none", "dash": true},
+      {"kind": "ellipse", "cx": 160, "cy": 100, "rx": 44, "ry": 44, "tone": "blue"},
+      {"kind": "ellipse", "cx": 238, "cy": 100, "rx": 6, "ry": 6, "tone": "red", "strong": true, "stops": [{"cx": 232.1, "cy": 70.2}, {"cx": 215.2, "cy": 44.8}, {"cx": 189.8, "cy": 27.9}, {"cx": 160.0, "cy": 22.0}, {"cx": 130.2, "cy": 27.9}, {"cx": 104.8, "cy": 44.8}, {"cx": 87.9, "cy": 70.2}, {"cx": 82.0, "cy": 100.0}, {"cx": 87.9, "cy": 129.8}, {"cx": 104.8, "cy": 155.2}, {"cx": 130.2, "cy": 172.1}, {"cx": 160.0, "cy": 178.0}, {"cx": 189.8, "cy": 172.1}, {"cx": 215.2, "cy": 155.2}, {"cx": 232.1, "cy": 129.8}, {"cx": 238.0, "cy": 100.0}]}
+    ],
+    "labels": [
+      {"text": "Earth", "at": [160, 100]}
+    ]
   }
 }

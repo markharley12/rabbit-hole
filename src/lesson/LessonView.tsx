@@ -15,6 +15,7 @@ import { aboutLine, buildContext, snapshot } from '../ai/context.ts'
 import type { AskOption } from '../tools/lesson-tools.tsx'
 import { ChoiceScreen } from './ChoiceScreen.tsx'
 import { OrderScreen } from './OrderScreen.tsx'
+import { SortScreen } from './SortScreen.tsx'
 import { StepScreen } from './StepScreen.tsx'
 import type { Course, Lesson, TextBlock } from './types.ts'
 import { readingNodes } from '../resources.ts'
@@ -270,6 +271,8 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
         <ChoiceScreen key={block.id} block={block} {...shared} />
       ) : block.type === 'order' ? (
         <OrderScreen key={block.id} block={block} {...shared} />
+      ) : block.type === 'sort' ? (
+        <SortScreen key={block.id} block={block} {...shared} />
       ) : (
         <StepScreen key={block.id} block={block} {...shared} />
       )

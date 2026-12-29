@@ -294,6 +294,14 @@ class Contexts(unittest.TestCase):
         self.assertIn('His current order (item ids, top first, not yet checked): {"order": "s2,s1"}', text)
         self.assertIn("canReveal: true", text)
 
+    def test_a_sorting_question_is_described_with_its_groups_held_back(self):
+        block = {"type": "sort", "id": "rock-or-ice", "prompt": "Which is it?", "groups": [{"id": "rock", "name": "Rock"}, {"id": "ice", "name": "Ice"}],
+                 "items": [{"id": "mars", "text": "Mars", "group": "rock", "say": "Rock."}], "next": "On"}
+        text = rs.context_text(rs.validate_context(context(block=block, draft={"sorted": "mars:ice"}, canReveal=False)), {}, "f00")
+        self.assertIn("do not say where an item goes until canReveal is true", text)
+        self.assertIn('Where he has put them now (item:group, not yet checked): {"sorted": "mars:ice"}', text)
+        self.assertNotIn("ordering puzzle", text)
+
     def test_files_for_an_unknown_course(self):
         self.assertEqual(rs.course_files("no-such-course", "x", REPO), {})
 

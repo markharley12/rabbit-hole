@@ -46,7 +46,7 @@
     },
     {
       "id": "the-best-direction-is-an-eigenvector",
-      "title": "The best direction is an eigenvector",
+      "title": "Best direction is an eigenvector",
       "summary": "The eigenvector of C with the largest eigenvalue spreads the points most, and its line is the closest to them."
     },
     {

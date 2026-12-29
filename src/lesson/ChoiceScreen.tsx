@@ -6,6 +6,7 @@ import type { Attempt, StepRecord } from './progress.ts'
 import { canShowAnswerAfterTries } from './reveal.ts'
 import { newSeed } from './seed.ts'
 import type { ChoiceBlock } from './types.ts'
+import { PickContext } from '../widgets/pick.ts'
 import { Widget } from '../widgets/Widget.tsx'
 
 interface Props {
@@ -23,7 +24,8 @@ const letter = (i: number) => String.fromCharCode(65 + i)
 /**
  * One quiz question: the options as large rows (radio buttons, or checkboxes when several are
  * right), one Check button, then the block's `next`. A wrong pick says why that option is wrong;
- * the answer is offered only after two wrong tries, and never shown unasked.
+ * the answer is offered only after two wrong tries, and never shown unasked. When the options are
+ * parts of the picture, he taps the picture and there are no rows.
  */
 export function ChoiceScreen({ block, record, onDraft, onAttempt, onHint, onReveal, onNext }: Props) {
   // The seed is kept with the draft, so the order survives a re-render and a reload.
@@ -37,7 +39,9 @@ export function ChoiceScreen({ block, record, onDraft, onAttempt, onHint, onReve
   const revealed = record?.revealed ?? false
   const finished = solved || revealed
   const hints = record?.hints ?? 0
-  const options = shownOptions(block, seed)
+  // Answered on the picture: then what is said of an option goes by its text, not by a letter.
+  const onPicture = block.options.every((o) => o.part)
+  const options = onPicture ? block.options : shownOptions(block, seed)
   const multiple = block.multiple === true
 
   // Save the seed at once, so even an untouched screen opens in the same order next time.
@@ -72,6 +76,7 @@ export function ChoiceScreen({ block, record, onDraft, onAttempt, onHint, onReve
   const off = new Set(verdict?.status === 'wrong' ? verdict.wrong.map((o) => o.id) : [])
   const canReveal = canShowAnswerAfterTries(record, CHOICE_REVEAL_AFTER)
   const partial = verdict ? partialLine(block, verdict) : undefined
+  const partsOf = (ids: ReadonlySet<string>) => new Set(block.options.filter((o) => ids.has(o.id)).map((o) => o.part!))
 
   return (
     <>
@@ -79,9 +84,22 @@ export function ChoiceScreen({ block, record, onDraft, onAttempt, onHint, onReve
         {block.title && <h2 className="screen-title">{block.title}</h2>}
         {block.why && <Md className="why" text={block.why} />}
         <Md className="prompt" text={block.prompt} />
-        {block.widget && <Widget widget={block.widget} />}
+        {block.widget && onPicture ? (
+          <PickContext.Provider
+            value={{
+              picked: partsOf(ticked),
+              off: partsOf(off),
+              right: partsOf(new Set(finished ? ticked : [])),
+              onPick: (part) => pick(block.options.find((o) => o.part === part)!.id),
+            }}
+          >
+            <Widget widget={block.widget} />
+          </PickContext.Provider>
+        ) : (
+          block.widget && <Widget widget={block.widget} />
+        )}
 
-        <div className="options" role={multiple ? 'group' : 'radiogroup'} aria-label={multiple ? 'Options: tick every right one' : 'Options: pick one'}>
+        {!onPicture && <div className="options" role={multiple ? 'group' : 'radiogroup'} aria-label={multiple ? 'Options: tick every right one' : 'Options: pick one'}>
           {options.map((option, i) => {
             const classes = ['option', ticked.has(option.id) ? 'picked' : '', off.has(option.id) ? 'off' : '', finished && option.correct ? 'right' : '']
             return (
@@ -101,7 +119,7 @@ export function ChoiceScreen({ block, record, onDraft, onAttempt, onHint, onReve
               </label>
             )
           })}
-        </div>
+        </div>}
 
         <div className="feedback-live" role="status" ref={feedback}>
           {verdict?.status === 'wrong' && (
@@ -111,7 +129,7 @@ export function ChoiceScreen({ block, record, onDraft, onAttempt, onHint, onReve
               <ul className="says">
                 {verdict.wrong.map((option) => (
                   <li key={option.id}>
-                    <span className="say-letter">{letter(options.findIndex((o) => o.id === option.id))}</span>
+                    {!onPicture && <span className="say-letter">{letter(options.findIndex((o) => o.id === option.id))}</span>}
                     <Md text={option.say} />
                   </li>
                 ))}
@@ -136,7 +154,7 @@ export function ChoiceScreen({ block, record, onDraft, onAttempt, onHint, onReve
               {options.map((option, i) => (
                 <li key={option.id} className={option.correct ? 'right' : ''}>
                   <span className="note-head">
-                    {letter(i)}. {option.correct ? 'Right.' : 'Not this one.'}
+                    {onPicture ? option.text : letter(i)}. {option.correct ? 'Right.' : 'Not this one.'}
                   </span>
                   <Md text={option.say} />
                 </li>

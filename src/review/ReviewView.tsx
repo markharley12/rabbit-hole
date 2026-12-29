@@ -4,8 +4,9 @@ import { Md } from '../lesson/Md.tsx'
 import type { Attempt, StepRecord } from '../lesson/progress.ts'
 import { ChoiceScreen } from '../lesson/ChoiceScreen.tsx'
 import { OrderScreen } from '../lesson/OrderScreen.tsx'
+import { SortScreen } from '../lesson/SortScreen.tsx'
 import { StepScreen } from '../lesson/StepScreen.tsx'
-import type { ChoiceBlock, Course, Lesson, OrderBlock, StepBlock } from '../lesson/types.ts'
+import type { ChoiceBlock, Course, Lesson, OrderBlock, SortBlock, StepBlock } from '../lesson/types.ts'
 import { gradeItem } from './review-record.ts'
 import { writeReview } from './review-store.ts'
 import type { ReviewItem } from './queue.ts'
@@ -48,10 +49,10 @@ const CloseIcon = () => (
 )
 
 /** What a marked block can be: the three screens that keep a record and have a right answer. */
-type Question = StepBlock | ChoiceBlock | OrderBlock
+type Question = StepBlock | ChoiceBlock | OrderBlock | SortBlock
 
 const isQuestion = (block: Lesson['blocks'][number] | undefined): block is Question =>
-  block?.type === 'step' || block?.type === 'choice' || block?.type === 'order'
+  block?.type === 'step' || block?.type === 'choice' || block?.type === 'order' || block?.type === 'sort'
 
 /**
  * A marked step, quiz question or ordering puzzle: the lesson's own screen, answered from a clean
@@ -115,6 +116,8 @@ function StepItem({ item, baseOf, cache, onDone }: { item: ReviewItem & { kind: 
         <ChoiceScreen block={block} {...shared} />
       ) : block.type === 'order' ? (
         <OrderScreen block={block} {...shared} />
+      ) : block.type === 'sort' ? (
+        <SortScreen block={block} {...shared} />
       ) : (
         <StepScreen block={block} {...shared} />
       )}

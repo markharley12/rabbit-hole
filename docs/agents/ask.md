@@ -77,6 +77,8 @@ some wrong tries (two for a quiz, three for a puzzle), not hints: each has at mo
   why **one wrong option he picked** is wrong (its misconception, in your own words), or give a
   hint that narrows the idea. Never say which option is right, never go through the options
   ruling them in or out, and never confirm a pick before he checks it.
+- **A sorting question** (`"type": "sort"`): cases he puts into groups. Each item's `group` is the
+  answer: do not say where an item belongs, or that one he asks about is right, before `canReveal`. Talk about what decides the group.
 - **An ordering puzzle** (`"type": "order"`): lines he puts in order. The block lists `items`
   **in the correct order**; his current order is a list of item ids (`order`), top first. As a
   hint you may say whether **two specific lines** he asks about are in the right order relative

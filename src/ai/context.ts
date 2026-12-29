@@ -6,6 +6,7 @@
 import type { Attempt, StepRecord } from '../lesson/progress.ts'
 import { CHOICE_REVEAL_AFTER } from '../lesson/choice.ts'
 import { ORDER_REVEAL_AFTER } from '../lesson/order.ts'
+import { SORT_REVEAL_AFTER } from '../lesson/sort.ts'
 import { canShowAnswer, canShowAnswerAfterTries } from '../lesson/reveal.ts'
 import type { Block, Course, Lesson } from '../lesson/types.ts'
 
@@ -67,6 +68,7 @@ const trimValues = (values: Record<string, string> | undefined): Record<string, 
 export function blockValues(block: Block | undefined, values: Record<string, string> | undefined): Record<string, string> {
   if (block?.type === 'choice') return trimValues(values?.picked !== undefined ? { picked: values.picked } : {})
   if (block?.type === 'order') return trimValues(values?.order !== undefined ? { order: values.order } : {})
+  if (block?.type === 'sort') return trimValues(values?.sorted !== undefined ? { sorted: values.sorted } : {})
   return trimValues(values)
 }
 
@@ -75,6 +77,7 @@ export function canReveal(block: Block | undefined, record: StepRecord | undefin
   if (block?.type === 'step') return canShowAnswer(record)
   if (block?.type === 'choice') return canShowAnswerAfterTries(record, CHOICE_REVEAL_AFTER)
   if (block?.type === 'order') return canShowAnswerAfterTries(record, ORDER_REVEAL_AFTER)
+  if (block?.type === 'sort') return canShowAnswerAfterTries(record, SORT_REVEAL_AFTER)
   return false
 }
 

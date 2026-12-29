@@ -77,11 +77,11 @@ The main screen is a **step**: one task. In order it gives:
 | `next` | The one next action, as the button will say it. Never a choice. |
 
 A **text** screen is only read. Use it rarely: to set a scene, or for a result too long to
-derive here. Code appears only in a lesson's `sideQuest`, never in a step.
+derive here. In a course that rests on facts, one opens most lessons. Code appears only in a lesson's `sideQuest`, never in a step.
 
 Writing rules: short sentences; he reads on a phone. Maths in `$...$` (KaTeX, strict). No
 raw HTML. Links: `https://…`, `lesson:<lesson-id>`, `node:<node-id>`. Plain, specific titles
-("Dependent columns: many best fits"), no cleverness. Do not praise.
+("Dependent columns: many best fits"), no cleverness; a lesson's title at most 34 characters, or a phone cuts it off. Do not praise.
 
 ## 5. Answers the app can check
 
@@ -125,13 +125,18 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | --- | --- |
 | What something looks like: a cross-section, a cutaway, a layout, a map of parts | `drawing` |
 | Kinds side by side, before and after, a thing being built up layer by layer | `drawing` with `frames` |
-| Timing, sizes to scale, a count of things, a rough curve | `drawing` |
+| Something that moves, grows or happens over time: a plate, a valve, an orbit | `drawing` with a `slide` |
+| Timing, sizes to scale, a count of things | `drawing` |
+| How one quantity depends on another; what happens if it grows; values over time | `graph` |
 | What passes through what, in which order | `box-diagram`, with `steps` |
+| What is joined to what, and what happens if a link goes | `network` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
 Rules for all of them:
 
-- **It must earn its place**: he can see something in it that the words alone leave hard. No decoration.
+- **It must earn its place**: he can see something in it that the words alone leave hard. No decoration, and no picture
+  made only to have one: a lone arrow with a question on it, or continents as three ovals, shows nothing. Leave the screen without.
+- **Let the question be about the picture** where you can: "which stripe formed at the same time as X?" makes him read it.
 - **It must not give the answer away.** On a question, draw the situation, not the result: the first three
   rows of a pattern, the block before it is cut, a "?" where the answer goes.
 - **It states facts.** Outside maths, what a picture shows (what touches what, what is inside what, which is
@@ -166,9 +171,42 @@ layer being etched, a volcano. The CPU course (section 14) has seventeen more: t
   character wide and 14 high. It sits wholly on its shape, or outside with `to` pointing at it.
 - `parts` when there is something to say about each piece; `frames` when the point is what changes: keep what
   does not change in the same place, and give only the changing shapes an `in`.
+- `slide` when the point is movement: `"slide": { "label": "time", "from": 0, "to": 6, "unit": "million years" }`, and on each shape or
+  label that moves `"stops": [ { "x": 288 } ]`, the numbers that differ when the slider reaches its end (more stops for a path that bends;
+  sizes and points can change too, so a chamber can fill and a valve can open). He drags it or presses Play. Look for the one thing in a course that is
+  best seen moving, and give it this. The examples `seafloor` and `orbit` are in the same file. Not together with `frames`.
 - Four to twelve shapes is usually plenty. Simplify as a textbook does; two simple drawings beat one crowded one.
 - The validator refuses a drawing with something outside the picture, a shape wholly covered, labels that
   overlap, cross an edge or have a line through them, and a label that points at nothing or at the wrong part.
+
+### graph
+
+Curves on round axes that he can work: sliders change the formulas, a line moved along x reads the values off. Use it when the
+point is a relation ("the further out, the slower"), a level reached over time, or two things compared. It is the one picture
+outside maths where he can try "what if", so a course about quantities should have at least one, with a question that makes him
+use it. Examples: `tools/tests/fixtures/graphs.json`.
+
+```
+{ "alt": "...", "x": { "label": "minutes", "min": 0, "max": 60 }, "y": { "label": "temperature (°C)", "min": 0, "max": 100 },
+  "curves": [ { "name": "drink", "tone": "red", "y": "r + (90 - r)*exp(-x/20)" }, { "name": "room", "tone": "blue", "y": "r", "dash": true } ],
+  "sliders": [ { "id": "r", "label": "room", "min": 5, "max": 35, "step": 1, "start": 20, "unit": "°C" } ],
+  "trace": { "start": 10, "step": 1, "unit": "min", "yPlaces": 0, "yUnit": "°C" } }
+```
+
+- A curve is a formula (`y`) or `points`. Formulas use `x`, the sliders' letters, `pi`, `+ - * / ^`, `sin cos exp ln sqrt abs min max`;
+  write every `*`. No logarithmic axes: choose the range so that the shape shows.
+- **A curve is a claim.** Outside maths a formula needs a page like any sentence, and so do points; if the shape is only sketched or
+  the numbers are invented, the caption says so.
+- Do not leave the answer readable when the question is a sum: ask for a value outside the sliders' range, or for why.
+- The validator refuses a curve that leaves the picture for some place of a slider, so set the axes for the extremes.
+
+### network
+
+Places joined by links. He taps two places and sees the shortest way and its cost; he taps a link to cut it and the way changes, or there is none.
+Good questions sit on it: "which one link cuts the network in two?", "how many can fail before A cannot reach C?". Place each box by its
+middle on a picture 320 wide, 30 high and 6.6 a character plus 12 wide; keep other links from running behind it. `cost` on every link, with a `unit`, when
+the ways differ in time or distance. If the question can be read straight off by tapping, ask for the reason instead.
+Example: `tools/tests/fixtures/networks.json`.
 
 ### box-diagram
 
@@ -302,8 +340,9 @@ app's cheat-sheet formulas come back too, as recall cards, with no work from you
 
 ## 12. Quiz and puzzle screens
 
-A **choice** is one question with two to five options; an **order** is three to seven lines to put
-in sequence. Both keep the step's record (attempts, hint, shown), are checked on the phone with no
+A **choice** is one question with two to five options, answered by tapping a row or **by tapping the picture**; a **sort** is
+three to six cases to put into two or three groups; an **order** is three to seven lines to put
+in sequence. All keep the step's record (attempts, hint, shown), are checked on the phone with no
 model, and can be marked `"review": true` (section 11).
 
 **Use one when a typed number cannot test the idea:**
@@ -311,7 +350,31 @@ model, and can be marked `"review": true` (section 11).
 - which statement is true, or which object could exist ("which of these could be $A^\mathsf{T}A$?");
 - why a step is valid ("what is $r$ perpendicular to?"), with the wrong reasons as the options;
 - what stays the same and what changes (tick every one);
-- the order of a proof, a derivation or an algorithm.
+- the order of a proof, a derivation or an algorithm (order);
+- which kind each of several cases is, or what happens to each (sort: never the same choice on one screen after another);
+- where something happens, or which piece does it (a choice on the picture).
+
+**Ask for thinking, not for what is still in view.** The best questions put the idea to a new case: what would happen if,
+why does this place have none, which of these cannot be, what is wrong with this. Weak ones, all seen in earlier courses:
+
+- a fact the screen before has just stated or labelled ("which layer is liquid?" after a picture that says so);
+- a prompt that says the answer in other words ("the plates slide past each other: which kind is it?");
+- the same question on the next screen with another example. Put the cases in one question, or change what is asked;
+- who said it, on what date, what share: a detail nobody needs in a month. Keep it, if at all, in a `say`.
+
+**Keep the question short.** At most about 45 words, and one thing to find; two only when the second follows from the first. A set-up
+longer than that belongs on the text screen before, or in the picture. A text screen has about 80 words and one idea: a second idea gets
+its own screen, or waits for the question that needs it. The shape to avoid is four sentences of numbers and
+then two questions run together.
+
+**Mix the kinds.** Outside maths, no more than half the questions are numbers to type. Where a sum only repeats a multiplication, ask
+what it shows instead.
+
+**Count without doubt.** "The 3rd time it is sent" and "the 3rd resend" are different numbers. Say which one is the first, and
+read each question once as someone who takes it the other way.
+
+And **teach before you ask**: a question he could only answer if he already knew is a guess. The idea comes first, on a text
+screen or in the step's `define` and `why`; the reply to an option adds to it.
 
 **Do not use one** when a number would do (make it a step, which also checks the arithmetic he slips
 on); for a definition to be recalled with no reasoning; to pad a lesson; or for a question whose
@@ -338,13 +401,34 @@ wrong options are silly. A wrong option nobody could believe teaches nothing.
   (a non-symmetric $A^\mathsf{T}A$, a transposed factor), a near-by true statement that answers a different
   question ($\lambda$ for $\sigma$), or a result that is true of something else. Not a joke, not "none of
   the above", not an option that is wrong only by being longer or vaguer.
-- Options of one length and shape, so the right one cannot be picked by looking. Texts must differ.
+- Options of one length and shape, so the right one cannot be picked by looking. The right one tends to come out longest, as it
+  carries its reasons: move those to its `say`. The app sends a new course back once for this. Texts must differ.
 - The prompt asks one thing, in the positive ("which could be", not "which could not be").
 - `multiple`: the app says how many of his ticks are right, and gives the `say` of each wrong tick. It
   never says which unticked options are right.
 - What he is told: after two wrong tries "Show the answer" appears; it is never shown unasked. One `hint`
   at most, a nudge toward the idea, never the answer.
 - Add nothing the lessons do not already establish. Use the course's own notation and numbers.
+
+**On the picture**: give every option a `part`, and the screen a `drawing` with exactly those `parts`. He taps the place, and no
+rows are shown; the `text`s, short and plain ("The left chamber"), appear with the `say`s once he has answered. The best use of a
+picture there is: "where is the satellite fastest?", "which valve is shut now?", "tap the step that waits". Do not label a
+part with its answer, make each at least 24 units across, and use no `frames` (a `slide` is fine). The parts' own `say`s are not shown here.
+Letters `A`, `B`, `C` as labels help when the parts look alike.
+
+### sort
+
+```
+{ "type": "sort", "id": "rock-or-ice", "title": "...", "why": "...", "prompt": "What decides the group?", "widget": { ... },
+  "groups": [ { "id": "rock", "name": "Rock" }, { "id": "ice", "name": "Ice" } ],
+  "items": [ { "id": "mars", "text": "Mars", "group": "rock", "say": "Why it belongs there." }, ... ],
+  "hint": "...", "solution": "...", "review": false, "next": "..." }
+```
+
+- Cases he has **not been told the answer to**, that the lesson's idea decides. Include one that looks as if it belongs elsewhere.
+- Group names stand side by side on a phone: at most 20 characters, one or two words. Every group gets an item, and the split is not
+  half and half every time.
+- A wrong Check says how many are right and marks the first wrong one. Every `say` is shown at the end, so write them to be read together.
 
 ### order
 
@@ -378,7 +462,7 @@ itself, not "the matrix above".
 ### What the validator checks
 
 The schema; ids unique; choice: one correct option (or at least one when `multiple`), at least one
-incorrect, distinct texts; order: `fixed` and `say` name real items, three movable, distinct texts; every
+incorrect, distinct texts, and on a picture the same parts as options; sort: real groups, all used, distinct texts; order: `fixed` and `say` name real items, three movable, distinct texts; every
 Markdown string; widgets; the lesson rules (in maths one step at least, quizzes at most half). It cannot check
 that distractors are good or that the order is unique: that is for the author and the reviewer.
 
@@ -425,9 +509,11 @@ copy is `content/everything-else/courses/how-a-cpu-runs-a-program/`.
   screen with no dated fact; a plain date is better anyway.
 - **Numbers you made up** for a sum ("a program needs 40 minutes") are not facts. Write them so that nobody could
   take them for one, and never give an invented number to a real product.
+- **Sources stay out of the lesson.** Never "the page says" or "no date is given": he sees them under Sources.
 - Every screen is named by at least one fact: the one it states, or the one its question rests on.
 - **The lesson rules are different.** At most 5 screens. Quiz screens may be most of a lesson, and no typed step is
-  needed, but the last screen is something to work out. Use a step where there is an honest sum. There are no
+  needed, but the last screen is something to work out. Use a step where there is an honest sum, and more than one kind of
+  sum in a course: reading a value off a picture, a comparison, two steps in a row, not one multiplication each time. There are no
   typed words: spelling and synonyms would mark right answers wrong. As in section 13, start with a recap.
 - `sources` in `course.json` is still needed; one line that names the main source and points to `facts.json` is enough.
 - The validator checks the list against the lessons, the dates, and that no source is a chat or a private address.

@@ -1,0 +1,265 @@
+{
+ "graphs": {
+  "beats": {
+   "alt": "Two tones added together: the sum swells and fades when the tones are close in pitch.",
+   "x": {
+    "label": "time (s)",
+    "min": 0,
+    "max": 1
+   },
+   "y": {
+    "label": "air pressure (no unit)",
+    "min": -2.2,
+    "max": 2.2
+   },
+   "curves": [
+    {
+     "name": "both together",
+     "tone": "purple",
+     "y": "sin(2*pi*10*x) + sin(2*pi*f*x)"
+    },
+    {
+     "name": "swell and fade",
+     "tone": "grey",
+     "dash": true,
+     "y": "2*abs(cos(pi*(f - 10)*x))"
+    }
+   ],
+   "sliders": [
+    {
+     "id": "f",
+     "label": "second tone",
+     "min": 10,
+     "max": 14,
+     "step": 0.5,
+     "start": 12,
+     "places": 1,
+     "unit": "Hz"
+    }
+   ],
+   "readouts": [
+    {
+     "label": "swells a second",
+     "value": "abs(f - 10)",
+     "places": 1
+    }
+   ]
+  },
+  "cooling": {
+   "alt": "A hot drink cools quickly at first, then ever more slowly toward the temperature of the room.",
+   "x": {
+    "label": "minutes",
+    "min": 0,
+    "max": 60
+   },
+   "y": {
+    "label": "temperature (°C)",
+    "min": 0,
+    "max": 100
+   },
+   "curves": [
+    {
+     "name": "drink",
+     "tone": "red",
+     "y": "r + (90 - r)*exp(-x/20)"
+    },
+    {
+     "name": "room",
+     "tone": "blue",
+     "dash": true,
+     "y": "r"
+    }
+   ],
+   "sliders": [
+    {
+     "id": "r",
+     "label": "room",
+     "min": 5,
+     "max": 35,
+     "step": 1,
+     "start": 20,
+     "unit": "°C"
+    }
+   ],
+   "trace": {
+    "start": 10,
+    "step": 1,
+    "unit": "min",
+    "yPlaces": 0,
+    "yUnit": "°C"
+   },
+   "marks": [
+    {
+     "text": "never below the room",
+     "at": [
+      40,
+      12
+     ]
+    }
+   ]
+  },
+  "day": {
+   "alt": "Demand for electricity over an invented day, low at night with a peak in the early evening.",
+   "x": {
+    "label": "hour of the day",
+    "min": 0,
+    "max": 24
+   },
+   "y": {
+    "label": "demand (invented units)",
+    "min": 0,
+    "max": 50
+   },
+   "curves": [
+    {
+     "name": "demand",
+     "tone": "amber",
+     "points": [
+      [
+       0,
+       24
+      ],
+      [
+       4,
+       20
+      ],
+      [
+       8,
+       33
+      ],
+      [
+       12,
+       35
+      ],
+      [
+       16,
+       36
+      ],
+      [
+       18,
+       43
+      ],
+      [
+       21,
+       34
+      ],
+      [
+       24,
+       25
+      ]
+     ]
+    }
+   ],
+   "trace": {
+    "start": 4,
+    "step": 1,
+    "yPlaces": 0
+   }
+  }
+ },
+ "formulas": [
+  [
+   "2*x + 1",
+   {
+    "x": 3
+   },
+   7
+  ],
+  [
+   "-x^2",
+   {
+    "x": 3
+   },
+   -9
+  ],
+  [
+   "2^-1",
+   {},
+   0.5
+  ],
+  [
+   "2^3^2",
+   {},
+   512
+  ],
+  [
+   "8/4/2",
+   {},
+   1
+  ],
+  [
+   "1 - 2 - 3",
+   {},
+   -4
+  ],
+  [
+   "max(a, min(x, 4))*sqrt(9)",
+   {
+    "a": 1,
+    "x": 9
+   },
+   12
+  ],
+  [
+   "exp(ln(5))",
+   {},
+   5
+  ],
+  [
+   "cos(pi)",
+   {},
+   -1
+  ],
+  [
+   "2x",
+   {
+    "x": 1
+   },
+   null
+  ],
+  [
+   "sin x",
+   {
+    "x": 1
+   },
+   null
+  ],
+  [
+   "b + 1",
+   {},
+   null
+  ],
+  [
+   "(1 + 2",
+   {},
+   null
+  ],
+  [
+   "1 +",
+   {},
+   null
+  ],
+  [
+   "min(1)",
+   {},
+   null
+  ],
+  [
+   "1 2",
+   {},
+   null
+  ],
+  [
+   "x; 1",
+   {
+    "x": 1
+   },
+   null
+  ],
+  [
+   "constructor",
+   {},
+   null
+  ]
+ ]
+}
