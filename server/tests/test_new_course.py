@@ -1074,6 +1074,15 @@ class Notes(OverHttp):
         self.assertIn("3 of 3 questions", rs.weak_teaching(folder)[0])
         write("Lengths", [quiz("a", long, "Wrong"), quiz("b", "Short"), quiz("c", "Brief")])
         self.assertEqual(rs.weak_teaching(folder), [])
+        write("Walls", [{"type": "text", "id": "wall", "body": "word " * 111}, {"type": "step", "id": "fine", "prompt": "word " * 55}])
+        self.assertIn("phone: wall in one.json (111 words). Aim", rs.weak_teaching(folder)[0])
+        sums = [{"type": "step", "id": "s%d" % i, "prompt": "Add."} for i in range(7)]
+        write("Sums", [*sums, quiz("a", "Right", "Wrong")])
+        self.assertEqual(rs.weak_teaching(folder), [])  # as maths may
+        open(os.path.join(folder, "facts.json"), "w").close()
+        self.assertIn("7 of 8 questions are numbers to type", rs.weak_teaching(folder)[0])
+        write("Sums", [*sums, {"type": "sort", "id": "a"}])
+        self.assertEqual(rs.weak_teaching(folder), [])
 
     def test_waiting_for_a_tap(self):
         self.assertEqual(self.api("GET", "/api/state")[1]["settings"], {"autoBuild": True})

@@ -1910,6 +1910,7 @@ def few_pictures(folder, by_facts, skip=()):
     return problems
 
 
+LONGEST = {"prompt": 55, "body": 110}  # words of a question, and of a text screen, before they are a wall on a phone
 TITLE_FITS = 34  # characters of a lesson title that show whole in the lesson's top bar on a phone
 SOURCE_TALK = re.compile(r"\b(?:the|this|its|that) (?:page|source|article)s? (?:that )?(?:say|give|do(?:es)? not|report|rest)|"
                          r"\bpages? this (?:lesson|course) rests? on\b|\baccording to (?:the|this|its) (?:page|source)s?\b", re.I)
@@ -1917,9 +1918,10 @@ SOURCE_TALK = re.compile(r"\b(?:the|this|its|that) (?:page|source|article)s? (?:
 
 def weak_teaching(folder, skip=()):
     """What a reader notices at once and a schema cannot say: right answers that can be picked by their
-    length, the same options screen after screen, talk about sources, titles that are cut off. Like
+    length, the same options screen after screen, talk about sources, titles that are cut off, walls of
+    words, nothing but numbers to type (outside maths, where a course rests on facts.json). Like
     few_pictures, told to the builder once and never a reason to fail (docs/course-authoring.md section 12)."""
-    problems, longest, quizzes = [], [], 0
+    problems, longest, quizzes, long, asked, typed, varied = [], [], 0, [], 0, 0, False
     try:
         with open(os.path.join(folder, "course.json"), encoding="utf-8") as fh:
             lessons = [(str(l["id"]), str(l["title"])) for l in json.load(fh)["lessons"]]
@@ -1940,6 +1942,10 @@ def weak_teaching(folder, skip=()):
                 if said:
                     problems.append("%s, %s: it talks about the sources (%r). Say the thing itself; the page belongs in facts.json."
                                     % (name, block["id"], said.group(0)))
+                long += ["%s in %s (%d words)" % (block["id"], name, words) for key, most in LONGEST.items()
+                         if (words := len(str(block.get(key, "")).split())) > most]
+                asked, typed = asked + (block["type"] != "text"), typed + (block["type"] == "step")
+                varied = varied or block["type"] == "sort" or any("part" in o for o in block.get("options", []))
                 options = {o["text"] for o in block["options"]} if block["type"] == "choice" else None
                 if options and options == before:
                     problems.append("%s, %s: the same options as the screen before. Ask about something else, or put the cases "
@@ -1952,6 +1958,12 @@ def weak_teaching(folder, skip=()):
                         longest.append("%s in %s" % (block["id"], name))
         except (OSError, ValueError, KeyError, TypeError, IndexError):
             continue
+    if long:
+        problems.append("Too long to read on a phone: %s. Aim for 45 words in a question and 80 on a text screen: cut, let the picture "
+                        "say it, or split it in two." % ", ".join(long))
+    if asked >= 8 and typed * 2 > asked and not varied and os.path.exists(os.path.join(folder, "facts.json")):
+        problems.append("%d of %d questions are numbers to type, and none is a `sort` or a choice answered by tapping the picture. Turn two "
+                        "or three into those, where they fit (docs/course-authoring.md section 12)." % (typed, asked))
     if len(longest) >= 3 and len(longest) * 2 > quizzes:
         problems.append("The right option is clearly the longest in %d of %d questions, so it can be picked by looking: %s. Make the "
                         "options of one length, by trimming the right one or filling out the wrong ones." % (len(longest), quizzes, ", ".join(longest)))

@@ -354,8 +354,12 @@ why does this place have none, which of these cannot be, what is wrong with this
 - who said it, on what date, what share: a detail nobody needs in a month. Keep it, if at all, in a `say`.
 
 **Keep the question short.** At most about 45 words, and one thing to find; two only when the second follows from the first. A set-up
-longer than that belongs on the text screen before, or in the picture. The shape to avoid is four sentences of numbers and
+longer than that belongs on the text screen before, or in the picture. A text screen has about 80 words and one idea: a second idea gets
+its own screen, or waits for the question that needs it. The shape to avoid is four sentences of numbers and
 then two questions run together.
+
+**Mix the kinds.** Outside maths, no more than half the questions are numbers to type. Where a sum only repeats a multiplication, ask
+what it shows instead.
 
 **Count without doubt.** "The 3rd time it is sent" and "the 3rd resend" are different numbers. Say which one is the first, and
 read each question once as someone who takes it the other way.
