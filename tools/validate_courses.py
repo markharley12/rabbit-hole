@@ -1125,7 +1125,27 @@ def check_maps(public: Path, subjects: list[str], report: Report):
             report.add(str(path), f"totals say {document['totals']}, the nodes add up to {totals}")
 
 
-def validate(content: Path, public: Path, schema_dir: Path, report: Report | None = None) -> tuple[Report, dict[str, list[tuple[Path, dict]]]]:
+def local_copy(content: Path, course_dir: Path) -> Path | None:
+    """His changed copy of a course that is in git, if there is one: local-content/ beside content/, gitignored.
+
+    The server on the PC writes it when he asks for a change to such a course (docs/ai-sessions.md
+    section 13). A copy whose course is not in content/ is never looked at."""
+    local = content.parent / "local-content" / course_dir.relative_to(content)
+    return local if local.is_dir() else None
+
+
+def broken_copies(content: Path, report: Report, editing: str | None) -> set[str]:
+    """The changed copies with problems, but for the one being edited: they are left out and the
+    repo's own version used, so that a stale copy never stops a build after the rules change."""
+    broken = set()
+    for error in report.errors:
+        parts = error.replace(":", "/").split("/")
+        if parts[0] == "local-content" and len(parts) > 3 and parts[3] != editing:
+            broken.add(parts[3])
+    return broken
+
+
+def validate(content: Path, public: Path, schema_dir: Path, report: Report | None = None, skip: set[str] = frozenset()) -> tuple[Report, dict[str, list[tuple[Path, dict]]]]:
     """Check every course; return the report and, per field, the courses found."""
     report = report or Report()
     course_validator, lesson_validator, cheatsheet_validator, facts_validator, widget_validators = validators(schema_dir)
@@ -1145,6 +1165,8 @@ def validate(content: Path, public: Path, schema_dir: Path, report: Report | Non
         nodes = map_ids(map_path)
         found[field] = []
         for course_dir in sorted(p for p in courses_dir.iterdir() if p.is_dir()):
+            if course_dir.name not in skip:
+                course_dir = local_copy(content, course_dir) or course_dir
             where = str(course_dir.relative_to(content.parent)) if content.parent in course_dir.parents else str(course_dir)
             course = load_json(course_dir / "course.json", report)
             if course is None or schema_errors(course_validator, course, f"{where}/course.json", report):
@@ -1336,11 +1358,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--publish", action="store_true", help="copy into public/ if everything passes")
     parser.add_argument("--content", type=Path, default=ROOT / "content")
+    parser.add_argument("--editing", metavar="COURSE-ID", help="the course whose changed copy in local-content/ must pass; others that do not are left out")
     parser.add_argument("--public", type=Path, default=ROOT / "public")
     parser.add_argument("--schema", type=Path, default=ROOT / "schema")
     args = parser.parse_args(argv)
 
     report, found = validate(args.content, args.public, args.schema)
+    broken = broken_copies(args.content, report, args.editing)
+    if broken:
+        for error in report.errors:
+            print(f"  left out: {error}")
+        print(f"Using the repo's own version of {', '.join(sorted(broken))}: the changed copy in local-content/ does not pass.")
+        report, found = validate(args.content, args.public, args.schema, skip=broken)
     resources = validate_resources(args.content, args.public, args.schema, report)
     subjects = load_subjects(args.schema)
     check_maps(args.public, subjects, report)

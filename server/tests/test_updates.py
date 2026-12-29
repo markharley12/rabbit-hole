@@ -6,6 +6,7 @@ because of feedback, putting it back, and what keeps the phone's record true.
 
 import json
 import os
+import subprocess
 import sys
 import time
 import unittest
@@ -51,6 +52,9 @@ class Updates(OverHttp):
 
     def said(self, run=0):
         return [m for m in self.runs()[run]["stdin"] if m.get("type") == "user"][0]["message"]["content"]
+
+    def assertAsBefore(self):
+        self.assertEqual(rs.folder_hash(self.folder), self.before)
 
     def lessons(self):
         with open(os.path.join(self.folder, "course.json"), encoding="utf-8") as fh:
@@ -107,7 +111,7 @@ class Updates(OverHttp):
         _, build = self.settle()
         self.assertTrue(build["canUndo"])
         self.assertEqual(self.api("POST", "/api/update/undo", {"buildId": build["id"]}), (200, {"ok": True}))
-        self.assertEqual(rs.folder_hash(self.folder), self.before)
+        self.assertAsBefore()
         self.assertFalse(os.path.exists(os.path.join(self.root, "dist", "content", "maths", "courses", "existing-course", "more-numbers.json")))
         after = self.api("GET", "/api/build?id=" + build["id"])[1]
         self.assertEqual((after["undone"], after["canUndo"]), (True, False))
@@ -126,7 +130,7 @@ class Updates(OverHttp):
         self.ask("update-invalid")
         update, build = self.settle()
         self.assertEqual((update["state"], build["state"], build["round"]), ("failed", "failed", rs.BUILD_REPAIRS))
-        self.assertEqual(rs.folder_hash(self.folder), self.before)
+        self.assertAsBefore()
         self.assertTrue(os.path.isdir(os.path.join(self.root, "data", "drafts", build["draftId"], "failed-course")))
         self.assertTrue(build["canRetry"])
         os.environ["FAKE_CLAUDE_MODE"] = "update"
@@ -165,7 +169,7 @@ class Updates(OverHttp):
         self.api("POST", "/api/build/stop", {"buildId": build["id"]})
         update, build = self.settle()
         self.assertEqual((update["state"], build["state"], build["canRetry"]), ("failed", "stopped", True))
-        self.assertEqual(rs.folder_hash(self.folder), self.before)
+        self.assertAsBefore()
 
     def test_a_restart_puts_the_course_back_and_tries_again(self):
         self.ask("update")
@@ -176,7 +180,7 @@ class Updates(OverHttp):
         self.server.updates.save(dict(update, state="building"))
         self.server.closing = True
         rs.recover_builds(self.server)
-        self.assertEqual(rs.folder_hash(self.folder), self.before)
+        self.assertAsBefore()
         rs.recover_updates(self.server)
         self.assertEqual(self.server.updates.load(update["id"])["state"], "queued")
         self.server.builds.save(dict(record, state="failed", interrupted=True))
@@ -216,6 +220,50 @@ class Updates(OverHttp):
         # Feedback on a course that is gone is kept, with nothing to update.
         self.assertEqual(self.api("POST", "/api/feedback", {"items": [item(courseId="gone", change=CHANGE)]})[1]["refused"], [])
         self.assertEqual(self.server.updates.all(), [])
+
+
+class CourseInGit(Updates):
+    """The same, in a clone where git tracks the course: every test above, with the repo's files never touched."""
+
+    def setUp(self):
+        super().setUp()
+        for args in (["init", "-q"], ["add", "content"],
+                     ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "c"]):
+            subprocess.run(["git"] + args, cwd=self.root, check=True, capture_output=True)
+        self.tracked = self.folder
+        self.folder = os.path.join(self.root, "local-content", "maths", "courses", "existing-course")
+
+    def tearDown(self):
+        try:
+            self.assertEqual(rs.folder_hash(self.tracked), self.before)
+            changed = subprocess.run(["git", "status", "--porcelain", "-uall", "content", "local-content"], cwd=self.root, capture_output=True, text=True).stdout
+            self.assertEqual(changed, "")
+        finally:
+            super().tearDown()
+
+    def assertAsBefore(self):
+        self.assertFalse(os.path.exists(self.folder))
+        self.assertEqual(self.server.library.course_folders()["existing-course"], self.tracked)
+
+    def test_a_second_change_builds_on_the_first_and_each_can_be_undone(self):
+        self.ask("update")
+        update, first = self.settle()
+        once = rs.folder_hash(self.folder)
+        uid = self.ask("update-swap")[1]["updateId"]
+        _, second = self.settle(uid)
+        self.assertEqual(second["state"], "done")
+        self.assertNotEqual(rs.folder_hash(self.folder), once)
+        self.assertEqual(self.api("POST", "/api/update/undo", {"buildId": first["id"]})[0], 409)
+        self.assertEqual(self.api("POST", "/api/update/undo", {"buildId": second["id"]})[0], 200)
+        self.assertEqual(rs.folder_hash(self.folder), once)
+        self.assertEqual(self.api("POST", "/api/update/undo", {"buildId": first["id"]})[0], 200)
+        self.assertAsBefore()
+
+    def test_the_tutor_reads_the_changed_copy(self):
+        self.ask("update")
+        self.settle()
+        self.assertEqual(rs.course_files("existing-course", "more-numbers", self.root)["lesson"],
+                         "local-content/maths/courses/existing-course/more-numbers.json")
 
 
 class WhatIsAsked(unittest.TestCase):

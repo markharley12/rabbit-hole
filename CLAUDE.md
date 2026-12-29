@@ -112,7 +112,8 @@ marking, no Capacitor yet. What is where:
   shown on the New course screen (`src/ai/Pending.tsx`) and as one line in the Courses menu. The planner estimates the
   build time (`buildMinutes:` in the brief, from what earlier builds took). docs/ai-sessions.md section 11.
 - **Changing a course that exists** (29 Dec 2026): from a lesson's feedback box or the course's sheet
-  (`src/components/AskChange.tsx`); kind `update-course` edits the course in place, the same checks run, the old version can be
+  (`src/components/AskChange.tsx`); kind `update-course` edits the course (one that git tracks as a copy in the gitignored
+  `local-content/`, shown in place of the repo's own), the same checks run, the old version can be
   put back. **Lesson, screen and cheat-sheet ids carry his progress**: `id_problems` in the server guards them. Not yet
   run with the real Claude. docs/ai-sessions.md section 13.
 - **Review** (stage C): lessons mark steps `review: true` (11 in the first course; `--publish` lists

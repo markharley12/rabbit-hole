@@ -900,6 +900,46 @@ class Subjects(unittest.TestCase):
         self.assertTrue((self.public / "content/everything-else/courses" / CPU_COURSE.name / "facts.json").exists())
 
 
+class ChangedCopies(unittest.TestCase):
+    """local-content/ holds his changed copy of a course that is in git."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        self.content, self.public = self.root / "content", self.root / "public"
+        copy_fixture_content(self.content)
+        copy_maps(self.public)
+        self.copy = self.root / "local-content" / "maths" / "courses" / COURSE_ID
+        shutil.copytree(self.content / "maths" / "courses" / COURSE_ID, self.copy)
+
+    def retitle(self, title):
+        course = json.loads((self.copy / "course.json").read_text())
+        course["title"] = title
+        (self.copy / "course.json").write_text(json.dumps(course))
+
+    def publish(self, *more):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = vc.main(["--publish", "--content", str(self.content), "--public", str(self.public), "--schema", str(ROOT / "schema"), *more])
+        index = self.public / "content" / "maths" / "courses" / "index.json"
+        return code, [c["title"] for c in json.loads(index.read_text())["courses"]] if index.exists() else None, out.getvalue()
+
+    def test_the_copy_is_published_in_place_of_the_repos_own(self):
+        self.retitle("My own version")
+        shutil.copytree(self.copy, self.copy.parent / "gone-from-the-repo")
+        self.assertEqual(self.publish()[:2], (0, ["My own version"]))
+
+    def test_a_copy_that_does_not_pass_is_left_out_unless_it_is_being_edited(self):
+        self.retitle("x")
+        code, _, said = self.publish("--editing", COURSE_ID)
+        self.assertEqual(code, 1)
+        self.assertIn(f"local-content/maths/courses/{COURSE_ID}/course.json", said)
+        code, titles, said = self.publish()
+        self.assertEqual(code, 0)
+        self.assertEqual(titles, [json.loads((COURSE / "course.json").read_text())["title"]])
+        self.assertIn("Using the repo's own version", said)
+
+
 class Facts(unittest.TestCase):
     """Courses in a subject with `facts: true`: the public CPU course, and broken copies of it."""
 

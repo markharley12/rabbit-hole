@@ -166,6 +166,9 @@ BUILD_STATES = BUILD_ACTIVE + ("done", "failed", "stopped")
 MAX_LOG = 400
 MAX_BRIEF = 32 * 1024
 DEFAULT_FIELD = "maths"
+# <this>/<field>/courses/<id>/: his changed copy of a course that is in git. The app shows it in place of
+# the one in content/, whose files are never touched. Gitignored; tools/validate_courses.py reads it too.
+LOCAL_CONTENT = "local-content"
 
 # Notes (POST /api/note): a summary of a chat, handed over to become a course.
 MAX_NOTE = 16 * 1024
@@ -361,7 +364,7 @@ def describe(tool, inp, repo):
             return "Reading the cheat sheet"
         if name == "facts.json":
             return "Reading the facts and sources"
-        if where.startswith("content" + os.sep) and os.sep + "courses" + os.sep in where and name.endswith(".json"):
+        if where.split(os.sep)[0] in ("content", LOCAL_CONTENT) and os.sep + "courses" + os.sep in where and name.endswith(".json"):
             return "Reading the course file" if name == "course.json" else "Reading the lesson file"
         return "Reading %s" % (where or "a file")
     if tool == "Grep":
@@ -682,6 +685,8 @@ def course_files(course_id, lesson_id, repo):
         folder = os.path.join(content, field, "courses", course_id)
         if not os.path.isdir(folder):
             continue
+        local = os.path.join(repo, LOCAL_CONTENT, field, "courses", course_id)
+        folder = local if os.path.isdir(local) else folder
         for key, name in (("lesson", lesson_id + ".json"), ("cheatsheet", "cheatsheet.json"), ("facts", "facts.json")):
             path = os.path.realpath(os.path.join(folder, name))
             if _inside(path, repo) and os.path.isfile(path):
@@ -914,7 +919,7 @@ class Library:
             return nodes
 
     def course_folders(self):
-        """{course id: folder} for every content/<field>/courses/<id>/ folder."""
+        """{course id: folder} for every content/<field>/courses/<id>/ folder, or his changed copy of it."""
         found = {}
         content = os.path.join(self.repo, "content")
         try:
@@ -927,7 +932,8 @@ class Library:
                 continue
             for name in sorted(os.listdir(courses)):
                 if os.path.isdir(os.path.join(courses, name)):
-                    found[name] = os.path.join(courses, name)
+                    local = os.path.join(self.repo, LOCAL_CONTENT, field, "courses", name)
+                    found[name] = local if os.path.isdir(local) else os.path.join(courses, name)
         return found
 
     def courses(self):
@@ -1535,8 +1541,9 @@ def session_grant(server, record):
 
 
 def course_dir(server, record):
-    """A build's course folder. A build made before there were subjects has no `field`: it was maths."""
-    return os.path.join(server.repo, "content", record.get("field") or DEFAULT_FIELD, "courses", record["courseId"])
+    """A build's course folder. A build made before there were subjects has no `field`: it was maths.
+    `local` is an update of a course that is in git."""
+    return os.path.join(server.repo, LOCAL_CONTENT if record.get("local") else "content", record.get("field") or DEFAULT_FIELD, "courses", record["courseId"])
 
 
 def reading_file(server, record):
@@ -1799,10 +1806,12 @@ def build_log(server, record, text):
     server.builds.save(record)
 
 
-def run_validator(server, publish=False):
+def run_validator(server, publish=False, editing=None):
     """(exit code, stdout, stderr) of tools/validate_courses.py, or (None, '',
     reason) if it could not run or took too long. Stoppable through server.build."""
     cmd = [server.python, os.path.join(server.repo, "tools", "validate_courses.py")] + (["--publish"] if publish else [])
+    if editing:  # a changed copy that does not pass is otherwise left out, not an error
+        cmd += ["--editing", editing]
     env = child_env()
     env.pop("PYTHONPATH", None)
     try:
@@ -2211,7 +2220,7 @@ def prepare_build(server, draft):
     brief, problems = check_brief(text, server.library)
     if problems:
         raise BuildRefused("The brief has problems.", problems)
-    if os.path.lexists(course_dir(server, brief)):
+    if os.path.lexists(course_dir(server, brief)) or os.path.lexists(course_dir(server, dict(brief, local=True))):
         raise BuildRefused("A course called %s exists already." % brief["courseId"])
     note = server.notes.load(draft["noteId"]) if draft.get("noteId") else None
     bid, sid, at = secrets.token_hex(8), secrets.token_urlsafe(16), now_iso()
@@ -2238,8 +2247,15 @@ def prepare_build(server, draft):
 
 
 def keep_out_of_git(server, record):
-    """The repo is public and a course from a note comes from a private chat:
-    list its files in this clone's .git/info/exclude before they are written,
+    """The repo is public and a course from a note comes from a private chat: git must pass its files by."""
+    rules = ["/%s/" % os.path.relpath(course_dir(server, record), server.repo)]
+    if record["readingGranted"]:
+        rules.append("/%s" % os.path.relpath(reading_file(server, record), server.repo))
+    exclude_from_git(server, rules)
+
+
+def exclude_from_git(server, rules):
+    """List paths in this clone's .git/info/exclude, before anything is written there,
     so `git add -A` passes them by. `git add -f` still adds them on purpose."""
     try:
         found = subprocess.run(["git", "rev-parse", "--show-toplevel", "--git-path", "info/exclude"], cwd=server.repo,
@@ -2250,9 +2266,6 @@ def keep_out_of_git(server, record):
     if found.returncode != 0 or len(lines) != 2 or os.path.realpath(lines[0]) != server.repo:
         return  # not a git checkout: nothing to keep it out of
     path = os.path.join(server.repo, lines[1])
-    rules = ["/%s/" % os.path.relpath(course_dir(server, record), server.repo)]
-    if record["readingGranted"]:
-        rules.append("/%s" % os.path.relpath(reading_file(server, record), server.repo))
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "a+", encoding="utf-8") as fh:
@@ -2322,7 +2335,7 @@ def run_build(server, build_id):
 
             record["state"] = "validating"
             build_log(server, record, "Validating")
-            code, _, err = run_validator(server)
+            code, _, err = run_validator(server, editing=record["courseId"] if update else None)
             if job["stop"]:
                 return finish("stopped", ["Stopped while validating."])
             if code is None:
@@ -2361,7 +2374,7 @@ def run_build(server, build_id):
                     text = repair_message(server, record, wrong, session["fence"], round_no + 1, by="facts")
                     continue
             build_log(server, record, "Publishing")
-            code, _, err = run_validator(server, publish=True)
+            code, _, err = run_validator(server, publish=True, editing=record["courseId"] if update else None)
             if code != 0:
                 return finish("failed", ["Publishing failed: %s" % (err or "").strip()[-400:]])
             try:
@@ -2737,7 +2750,8 @@ def pending_item(server, key, state, title, draft, build, updated, elapsed=None,
 # feedback) or the course's own page (POST /api/update). The worker thread
 # takes updates in turn with the notes. An update is an ordinary build with
 # `update: true` and another session kind: the session edits the course's
-# files in place, then come the same validator, fact check and publishing,
+# files (its own copy of them, in LOCAL_CONTENT, when git tracks the course),
+# then come the same validator, fact check and publishing,
 # plus id_problems, which keeps what the phone remembers true. The course as
 # it was is copied to data/drafts/<buildId>/before/ first; it goes back if the
 # update does not pass, and on "Put the old version back". The app is served
@@ -2808,7 +2822,7 @@ def update_course(server, update_id):
             if server.closing or update["state"] != "queued":
                 return
             save_update(server, update, state="building", tries=update["tries"] + 1, buildId=None)
-        if not os.path.isfile(os.path.join(course_dir(server, update), "course.json")):
+        if update["courseId"] not in server.library.course_folders():
             return save_update(server, update, state="failed", message="The course is gone, so it was not changed.")
         bid = prepare_update(server, update)
         save_update(server, update, buildId=bid)
@@ -2835,17 +2849,41 @@ def prepare_update(server, update):
     for key in ("note", "maxScreens"):
         if first.get(key):
             record[key] = first[key]
-    course = read_json(os.path.join(course_dir(server, update), "course.json")) or {}
+    current = server.library.course_folders()[update["courseId"]]
+    record["hadLocal"] = os.path.isdir(course_dir(server, dict(record, local=True)))
+    record["local"] = record["hadLocal"] or in_git(server, current)
+    course = read_json(os.path.join(current, "course.json")) or {}
     # The node as the file has it now, since the course may have been moved on the map since he asked.
     record["nodeId"] = course.get("nodeId") or record["nodeId"]
     record["lessonCount"] = len(course.get("lessons") or [])
-    shutil.copytree(course_dir(server, record), before_dir(server, record), symlinks=True)
+    shutil.copytree(current, before_dir(server, record), symlinks=True)
+    if record["local"]:
+        exclude_from_git(server, ["/%s/" % LOCAL_CONTENT])  # .gitignore says so too, but not in every version he may switch to
     server.store.save({"id": sid, "kind": "update-course", "title": "Update: %s" % update["title"],
                        "context": {"draftId": bid, "buildId": bid, "courseId": record["courseId"], "nodeId": record["nodeId"]},
                        "fence": secrets.token_hex(6), "claudeSession": None, "started": at, "updated": at, "turns": 0, "messages": []})
     server.builds.save(record)
+    if record["local"] and not record["hadLocal"]:
+        try:
+            swap_course(server, record, current, "unused")
+        except OSError:
+            record.update(state="failed", problems=["The course could not be copied."], finished=now_iso())
+            server.builds.save(record)
+            raise
     server.build = {"id": bid, "session": sid, "stop": False, "validator": None}
     return bid
+
+
+def in_git(server, folder):
+    """Whether git tracks files in this folder. When git cannot say, it is taken to."""
+    if not os.path.lexists(os.path.join(server.repo, ".git")):
+        return False
+    try:
+        found = subprocess.run(["git", "ls-files", "--", os.path.relpath(folder, server.repo)], cwd=server.repo,
+                               capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    return found.returncode != 0 or bool(found.stdout.strip())
 
 
 def update_estimate(server, field):
@@ -2929,14 +2967,26 @@ def swap_course(server, record, source, aside):
         if os.path.lexists(aside):
             shutil.rmtree(aside)
         shutil.move(folder, aside)
+    os.makedirs(os.path.dirname(folder), exist_ok=True)
     shutil.move(fresh, folder)
 
 
+def go_back(server, record, aside):
+    """The course as it was before this update: the copy kept then or, for the first
+    change to a course that is in git, no changed copy, so the repo's own shows again."""
+    if not record.get("local") or record.get("hadLocal"):
+        return swap_course(server, record, before_dir(server, record), aside)
+    folder, aside = course_dir(server, record), os.path.join(server.drafts.dir(record["draftId"]), aside)
+    if os.path.lexists(folder):
+        if os.path.lexists(aside):
+            shutil.rmtree(aside)
+        shutil.move(folder, aside)
+
+
 def restore_course(server, record):
-    before = before_dir(server, record)
-    if not os.path.isdir(before):  # nothing was kept, so nothing had been touched
+    if not os.path.isdir(before_dir(server, record)):  # nothing was kept, so nothing had been touched
         return []
-    swap_course(server, record, before, "failed-course")
+    go_back(server, record, "failed-course")
     return ["Put the course back as it was"]
 
 
@@ -3009,7 +3059,7 @@ def id_problems(server, record, last=False):
 def can_retry(server, record):
     update = server.updates.load(record["updateId"]) if record.get("state") in ("failed", "stopped") else None
     return bool(update and update["state"] == "failed" and update["buildId"] == record["id"]
-                and os.path.isfile(os.path.join(course_dir(server, record), "course.json")))
+                and record["courseId"] in server.library.course_folders())
 
 
 def undo_problem(server, record):
@@ -3025,8 +3075,8 @@ def undo_problem(server, record):
 def undo_update(server, record):
     """Put the course back as it was before the update and publish it. Returns why it could not."""
     home = server.drafts.dir(record["draftId"])
-    swap_course(server, record, before_dir(server, record), "after")
-    code, _, err = run_validator(server, publish=True)
+    go_back(server, record, "after")
+    code, _, err = run_validator(server, publish=True, editing=record["courseId"])
     if code != 0:
         swap_course(server, record, os.path.join(home, "after"), "not-restored")
         log("undo of %s failed: %s" % (record["id"], (err or "")[-400:]))

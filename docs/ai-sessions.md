@@ -355,8 +355,8 @@ old version's place, which can be put back.
 - **The queue** is the notes' queue (`notes_loop`), oldest first over both. Requests for one course that still waits join into
   one update. Updates are in `data/updates/`, and in `GET /api/pending` with `update: true`. The build record
   has `update: true`, and `GET /api/build` adds `undone`, `canUndo` and `canRetry`.
-- **The session** (kind `update-course`, `docs/agents/update-course.md` plus the authoring contract, Opus) edits the course's own
-  folder in place. It gets the requests, the course's other thumbs, and the note the course came from, if any. The app is served
+- **The session** (kind `update-course`, `docs/agents/update-course.md` plus the authoring contract, Opus) edits the course's
+  files in place (a copy of them, see Git below). It gets the requests, the course's other thumbs, and the note the course came from, if any. The app is served
   from `dist/`, so nobody sees a course while it changes. Its last reply is what the app shows under "What changed".
 - **The checks** are a new course's: the validator, the same repair rounds and, for a subject that rests on facts, the
   whole fact check, over every fact and not only the changed ones. Only lessons the update added are asked about pictures.
@@ -367,7 +367,11 @@ old version's place, which can be put back.
   off by a restart (which tries again, three times in all). Undo is refused once the course has changed since.
 - **On the phone**, opening the course from the update's screen fetches its files past the service worker's cache
   (`src/course-files.ts`). Opened any other way, it shows the old lessons until "Update" is tapped, as after any build.
-- **Git.** A course that is in the repo changes in the PC's working copy, uncommitted, and a `git switch` or pull that touches
-  the same files will refuse until it is committed or put aside. A course from a note stays out of git as before. The
-  session is told never to quote the request or the note in the course.
+- **Git.** The files of a course that git tracks are never touched. Its first change makes a copy in `local-content/<subject>/courses/<id>/`
+  (gitignored, and in `.git/info/exclude`), later ones change that copy, and the server, the validator and so the app use it in
+  place of the one in `content/`. So the PC's clone stays clean, and switching version, pulling and Jarvis's builder all
+  work. While the copy is there, a newer version of that course in the repo does not show; putting the old version back,
+  for the first change, removes the copy and shows whatever the repo has by then. A copy that no longer passes the validator is left
+  out with a message, and the repo's own is shown, so it never stops a build. A course git does not track (one made from a note) is
+  changed where it is. The session is told never to quote the request or the note in the course.
 - **Not yet run with the real Claude.**

@@ -11,6 +11,9 @@ __pycache__/
 # Courses are published here by tools/validate_courses.py --publish (npm run courses)
 # only after they pass; the source is content/.
 /public/content/*/courses/
+# His changed copies of the courses above, made when he asks for a change in the app. They replace
+# the repo's own on this PC only (docs/ai-sessions.md section 13).
+/local-content/
 /dist-packs/
 # Reading links are published the same way (resources/<node-id>.json and an index).
 /public/content/*/resources/
