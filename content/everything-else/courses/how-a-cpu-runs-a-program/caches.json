@@ -25,6 +25,26 @@
       ],
       "why": "A recap: at 4 GHz a clock cycle lasts a quarter of a nanosecond, and a full pipeline can finish an instruction every cycle. Memory cannot keep up.",
       "prompt": "Getting data from main memory took about 100 ns on a typical workstation in 2020. How many clock cycles is that at 4 GHz?",
+      "widget": {
+        "name": "drawing",
+        "caption": "Not to scale: only what is inside the CPU and what is outside.",
+        "params": {
+          "alt": "The CPU, with its registers inside, and the main memory apart from it, joined by a line.",
+          "height": 150,
+          "shapes": [
+            {"kind": "rect", "x": 15, "y": 20, "w": 120, "h": 110, "tone": "grey", "round": 6},
+            {"kind": "rect", "x": 35, "y": 60, "w": 80, "h": 50, "tone": "blue"},
+            {"kind": "rect", "x": 225, "y": 20, "w": 80, "h": 110, "tone": "green", "round": 6},
+            {"kind": "line", "points": [[139, 75], [221, 75]], "arrow": "both", "thick": true}
+          ],
+          "labels": [
+            {"text": "CPU", "at": [75, 38]},
+            {"text": "Registers", "at": [75, 85]},
+            {"text": "Main\nmemory", "at": [265, 75]},
+            {"text": "100 ns", "at": [180, 55]}
+          ]
+        }
+      },
       "answer": {
         "fields": [
           {
@@ -145,6 +165,28 @@
       "title": "Why it works",
       "why": "A small cache helps only because programs are predictable, in two ways: they reuse the same data soon (**temporal locality**), and they use data that sits close together (**spatial locality**).",
       "prompt": "On a miss, the cache copies not only the number asked for but the whole block of neighbours around it. Which habit of programs makes that worth doing?",
+      "widget": {
+        "name": "drawing",
+        "caption": "The program asked for one number. The cache copies the block it is in.",
+        "params": {
+          "alt": "A row of numbers in memory. One was asked for; it and its three neighbours are copied to the cache together.",
+          "height": 160,
+          "shapes": [
+            {"kind": "rect", "x": 16, "y": 100, "w": 24, "h": 28, "tone": "plain", "repeat": {"cols": 12, "dx": 24}},
+            {"kind": "rect", "x": 112, "y": 100, "w": 24, "h": 28, "tone": "green", "repeat": {"cols": 4, "dx": 24}},
+            {"kind": "rect", "x": 136, "y": 100, "w": 24, "h": 28, "tone": "red"},
+            {"kind": "rect", "x": 112, "y": 30, "w": 24, "h": 28, "tone": "green", "repeat": {"cols": 4, "dx": 24}},
+            {"kind": "rect", "x": 136, "y": 30, "w": 24, "h": 28, "tone": "red"},
+            {"kind": "line", "points": [[160, 96], [160, 62]], "arrow": "end", "thick": true}
+          ],
+          "labels": [
+            {"text": "Cache", "at": [80, 44]},
+            {"text": "Main memory", "at": [60, 145]},
+            {"text": "asked for", "at": [185, 145], "to": [150, 126]},
+            {"text": "copied as\none block", "at": [265, 65]}
+          ]
+        }
+      },
       "options": [
         {
           "id": "spatial",
@@ -175,6 +217,36 @@
       "review": true,
       "why": "This is what copying whole blocks is worth.",
       "prompt": "A program reads 12 numbers stored one after another. The cache starts empty, and each miss copies a block of 4 numbers. The first number is at the start of a block. How many of the 12 reads miss, and how many hit?",
+      "widget": {
+        "name": "drawing",
+        "caption": "The list in memory. The first miss copies the first block.",
+        "params": {
+          "alt": "Twelve numbers in a row. The first four are one block.",
+          "height": 105,
+          "shapes": [
+            {"kind": "rect", "x": 16, "y": 34, "w": 24, "h": 28, "tone": "plain", "repeat": {"cols": 12, "dx": 24}},
+            {"kind": "rect", "x": 16, "y": 34, "w": 24, "h": 28, "tone": "green", "repeat": {"cols": 4, "dx": 24}},
+            {"kind": "line", "points": [[16, 74], [112, 74]], "arrow": "both"},
+            {"kind": "line", "points": [[20, 24], [300, 24]], "arrow": "end"}
+          ],
+          "labels": [
+            {"text": "1", "at": [28, 48]},
+            {"text": "2", "at": [52, 48]},
+            {"text": "3", "at": [76, 48]},
+            {"text": "4", "at": [100, 48]},
+            {"text": "5", "at": [124, 48]},
+            {"text": "6", "at": [148, 48]},
+            {"text": "7", "at": [172, 48]},
+            {"text": "8", "at": [196, 48]},
+            {"text": "9", "at": [220, 48]},
+            {"text": "10", "at": [244, 48]},
+            {"text": "11", "at": [268, 48]},
+            {"text": "12", "at": [292, 48]},
+            {"text": "one block", "at": [64, 90]},
+            {"text": "read in this order", "at": [220, 15]}
+          ]
+        }
+      },
       "answer": {
         "fields": [
           {
@@ -230,6 +302,25 @@
       ],
       "why": "The aim of a cache is an average close to its own speed, with main memory's size behind it.",
       "prompt": "The cache takes 5 ns, and every read tries it first. A miss costs another 100 ns. What is the average time per read if 1 read in 4 misses? And if 1 in 20 misses?",
+      "widget": {
+        "name": "drawing",
+        "caption": "One read, drawn to scale.",
+        "params": {
+          "alt": "Two bars. A hit takes 5 nanoseconds. A miss takes the same 5 and then 100 more for main memory.",
+          "height": 130,
+          "shapes": [
+            {"kind": "rect", "x": 60, "y": 24, "w": 12, "h": 26, "tone": "blue"},
+            {"kind": "rect", "x": 60, "y": 74, "w": 12, "h": 26, "tone": "blue"},
+            {"kind": "rect", "x": 72, "y": 74, "w": 240, "h": 26, "tone": "green"}
+          ],
+          "labels": [
+            {"text": "Hit", "at": [30, 37]},
+            {"text": "Miss", "at": [30, 87]},
+            {"text": "cache, 5 ns", "at": [130, 37], "to": [70, 37]},
+            {"text": "main memory, 100 ns", "at": [192, 87]}
+          ]
+        }
+      },
       "answer": {
         "fields": [
           {

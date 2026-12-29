@@ -1044,5 +1044,59 @@ class BoxDiagrams(unittest.TestCase):
                     self.assertIn(needle, self.errors(self.cpu))
 
 
+class Drawings(unittest.TestCase):
+    """The drawing widget: the writer cannot see it, so the validator must."""
+
+    def setUp(self):
+        self.drawings = json.loads((ROOT / "tools/tests/fixtures/drawings.json").read_text())
+        self.widgets = vc.validators(ROOT / "schema")[-1]
+
+    def errors(self, params):
+        report = vc.Report()
+        vc.check_widget({"name": "drawing", "params": params}, "here", self.widgets, report)
+        return "\n".join(report.errors)
+
+    def test_the_examples_pass(self):
+        for name, params in self.drawings.items():
+            with self.subTest(name=name):
+                self.assertEqual(self.errors(params), "")
+
+    def test_the_geometry_is_the_apps(self):
+        source = (ROOT / "src/widgets/drawing-math.ts").read_text()
+        for name, value in (("WIDTH", vc.DRAW_WIDTH), ("CHAR", vc.CHAR), ("LINE", vc.LINE), ("SLANT", vc.SLANT)):
+            self.assertRegex(source, rf"const {name} = {value}\n")
+
+    def test_a_block_and_a_curve_are_where_the_app_draws_them(self):
+        front, top, side = vc.shape_outlines({"kind": "block", "x": 10, "y": 50, "w": 20, "h": 30, "d": 10, "z": 4, "tone": "red"})
+        self.assertEqual((front[0], top[2], side[2]), ((12, 48), (37, 43), (37, 73)))
+        curve = vc.smooth([(0, 0), (10, 10), (20, 0)], False)
+        self.assertEqual((curve[0], curve[8], curve[-1]), ((0, 0), (10, 10), (20, 0)))
+
+    def test_problems_are_named(self):
+        cases = [
+            (lambda d: d["shapes"][0].update(w=310), "shapes/0 (rect) leaves the picture"),
+            (lambda d: d["shapes"][0].update(depth=3), "params"),
+            (lambda d: d["shapes"][1].update(tone="gold"), "params"),
+            (lambda d: d["shapes"].append(d["shapes"].pop(0)), "shapes/0 (rect) cannot be seen"),
+            (lambda d: d["shapes"][4].update(part="lid"), "names the part 'lid'"),
+            (lambda d: d["parts"].append({"id": "lid", "name": "Lid", "say": "A lid."}), "no shape or label belongs to the part 'lid'"),
+            (lambda d: d["shapes"][5].update({"in": [3]}), "is in frame 3, which does not exist"),
+            (lambda d: [t.pop("in", None) for t in d["shapes"] + d["labels"]], "show the same picture"),
+            (lambda d: d["labels"][0].update(at=[5, 80]), "label 'Gate' leaves the picture"),
+            (lambda d: d["labels"][0].update(at=[110, 80]), "label 'Gate' lies across an edge of shapes/4 (rect)"),
+            (lambda d: d["labels"][1].update(at=[75, 133]) or d["labels"][2].update(at=[78, 135]), "label 'Drain' and label 'Source' overlap"),
+            (lambda d: d["labels"][4].update(to=[60, 100]), "label 'Gate oxide' points at (60, 100), where nothing is drawn"),
+            (lambda d: d["labels"][4].update(to=[60, 120]), "for the part 'oxide', but it points at shapes/1 (rect)"),
+            (lambda d: d["labels"][0].update(at=[160, 185]) or d["labels"].pop(3), "for the part 'gate', but it sits on shapes/0 (rect)"),
+            (lambda d: d["shapes"][6].update(points=[[60, 130], [220, 130]]), "shapes/6 (line) runs through label 'Source'"),
+        ]
+        for change, needle in cases:
+            self.setUp()
+            drawing = self.drawings["transistor"]
+            change(drawing)
+            with self.subTest(needle=needle):
+                self.assertIn(needle, self.errors(drawing))
+
+
 if __name__ == "__main__":
     unittest.main()

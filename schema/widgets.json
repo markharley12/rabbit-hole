@@ -124,6 +124,167 @@
         }
       }
     },
+    "drawing": {
+      "summary": "A labelled drawing of what a thing looks like, made of plain shapes: a cross-section, a cutaway, blocks with depth, a layout, a timeline, a curve. Parts can be tapped, and `frames` switch between versions (before and after, three kinds side by side, layer by layer).",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alt", "height", "shapes"],
+        "properties": {
+          "alt": { "description": "What the drawing shows, in one or two sentences, for someone who cannot see it.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "height": { "description": "The picture is 320 units wide (a phone's width) and this many high. x runs right from 0, y runs DOWN from 0.", "type": "integer", "minimum": 60, "maximum": 420 },
+          "parts": {
+            "description": "Optional: the things that can be tapped. A shape or a label belongs to a part by naming its id. `say` (plain text) is what the part is or does.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "say"],
+              "properties": {
+                "id": { "$ref": "#/$defs/slug" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "say": { "type": "string", "minLength": 3, "maxLength": 240 }
+              }
+            }
+          },
+          "frames": {
+            "description": "Optional: versions of the same picture, one shown at a time, chosen by a row of buttons. A shape or label with no `in` is in all of them.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "say"],
+              "properties": {
+                "name": { "description": "The button.", "type": "string", "minLength": 1, "maxLength": 24 },
+                "say": { "description": "What this version shows (plain text).", "type": "string", "minLength": 3, "maxLength": 240 }
+              }
+            }
+          },
+          "shapes": {
+            "description": "Drawn in this order, so a later shape covers an earlier one: background first.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 80,
+            "items": {
+              "description": "Dispatched on kind (not oneOf), so a mistake is reported against the right kind of shape.",
+              "type": "object",
+              "required": ["kind"],
+              "properties": { "kind": { "enum": ["rect", "block", "ellipse", "polygon", "line"] } },
+              "allOf": [
+                { "if": { "properties": { "kind": { "const": "rect" } } }, "then": { "$ref": "#/$defs/rect" } },
+                { "if": { "properties": { "kind": { "const": "block" } } }, "then": { "$ref": "#/$defs/block" } },
+                { "if": { "properties": { "kind": { "const": "ellipse" } } }, "then": { "$ref": "#/$defs/ellipse" } },
+                { "if": { "properties": { "kind": { "const": "polygon" } } }, "then": { "$ref": "#/$defs/polygon" } },
+                { "if": { "properties": { "kind": { "const": "line" } } }, "then": { "$ref": "#/$defs/line" } }
+              ]
+            }
+          },
+          "labels": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "at"],
+              "properties": {
+                "text": { "description": "Plain text; \\n starts a new line (at most three). A line is about 6.6 units a character wide and 14 high.", "type": "string", "minLength": 1, "maxLength": 60 },
+                "at": { "description": "The middle of the text's height, and its middle, start or end across (align).", "$ref": "#/$defs/point" },
+                "align": { "description": "Default middle.", "enum": ["start", "middle", "end"] },
+                "to": { "description": "Draw a thin line from the label to this point, which must be on a shape: use it whenever the label does not sit on the thing it names.", "$ref": "#/$defs/point" },
+                "part": { "$ref": "#/$defs/slug" },
+                "in": { "$ref": "#/$defs/in" }
+              }
+            }
+          }
+        },
+        "$defs": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+          "point": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "items": false, "minItems": 2 },
+          "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 420 },
+          "in": { "description": "The frames it is in, counted from 1. Left out: all of them.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 1, "maximum": 6 } },
+          "tone": { "description": "One tone per material or role, the same all through the course. plain is the page's own colour (a hole, air); none is an outline.", "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey", "plain", "none"] },
+          "repeat": {
+            "description": "Draw it again in a grid: `cols` by `rows` copies, `dx` and `dy` apart. For arrays, stacks, electrons.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cols": { "type": "integer", "minimum": 1, "maximum": 20 },
+              "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
+              "dx": { "type": "number" },
+              "dy": { "type": "number" }
+            }
+          },
+          "rect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "x", "y", "w", "h", "tone"],
+            "properties": {
+              "kind": { "const": "rect" },
+              "x": { "type": "number" }, "y": { "type": "number" }, "w": { "$ref": "#/$defs/size" }, "h": { "$ref": "#/$defs/size" },
+              "round": { "description": "Corner radius.", "type": "number", "minimum": 0, "maximum": 60 },
+              "tone": { "$ref": "#/$defs/tone" }, "strong": { "$ref": "#/$defs/strong" }, "dash": { "$ref": "#/$defs/dash" },
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+            }
+          },
+          "block": {
+            "description": "A solid box seen from the front, above and the right. x, y, w, h are its front face; it goes back by `d`. `z` is how far back the front face stands: a point z back is drawn 0.5z right and 0.5z up. Draw what is behind first.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "x", "y", "w", "h", "d", "tone"],
+            "properties": {
+              "kind": { "const": "block" },
+              "x": { "type": "number" }, "y": { "type": "number" }, "w": { "$ref": "#/$defs/size" }, "h": { "$ref": "#/$defs/size" }, "d": { "$ref": "#/$defs/size" },
+              "z": { "type": "number", "minimum": 0, "maximum": 420 },
+              "tone": { "$ref": "#/$defs/tone" },
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+            }
+          },
+          "ellipse": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "cx", "cy", "rx", "ry", "tone"],
+            "properties": {
+              "kind": { "const": "ellipse" },
+              "cx": { "type": "number" }, "cy": { "type": "number" }, "rx": { "$ref": "#/$defs/size" }, "ry": { "$ref": "#/$defs/size" },
+              "tone": { "$ref": "#/$defs/tone" }, "strong": { "$ref": "#/$defs/strong" }, "dash": { "$ref": "#/$defs/dash" },
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+            }
+          },
+          "polygon": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "points", "tone"],
+            "properties": {
+              "kind": { "const": "polygon" },
+              "points": { "type": "array", "minItems": 3, "maxItems": 24, "items": { "$ref": "#/$defs/point" } },
+              "curve": { "description": "Round it: a smooth outline through the points.", "type": "boolean" },
+              "tone": { "$ref": "#/$defs/tone" }, "strong": { "$ref": "#/$defs/strong" }, "dash": { "$ref": "#/$defs/dash" },
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+            }
+          },
+          "line": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "points"],
+            "properties": {
+              "kind": { "const": "line" },
+              "points": { "type": "array", "minItems": 2, "maxItems": 24, "items": { "$ref": "#/$defs/point" } },
+              "curve": { "description": "A smooth line through the points.", "type": "boolean" },
+              "arrow": { "description": "Heads at the end, or at both ends (a dimension).", "enum": ["end", "both"] },
+              "thick": { "type": "boolean" },
+              "tone": { "description": "Default grey.", "$ref": "#/$defs/tone" }, "dash": { "$ref": "#/$defs/dash" },
+              "repeat": { "$ref": "#/$defs/repeat" }, "part": { "$ref": "#/$defs/slug" }, "in": { "$ref": "#/$defs/in" }
+            }
+          },
+          "strong": { "description": "Full colour instead of a tint, for small marks such as an electron. No label may sit on it.", "type": "boolean" },
+          "dash": { "type": "boolean" }
+        }
+      }
+    },
     "box-diagram": {
       "summary": "Named boxes joined by arrows, for the parts of a machine or the stages of a process: tap a box to read what it does or, given `steps`, go through them in order with each box and the arrow into it lit.",
       "params": {

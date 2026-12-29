@@ -18,6 +18,27 @@
       "title": "The trouble with if",
       "why": "A recap: a full pipeline fetches a new instruction every cycle and finishes one every cycle. A **branch** is an instruction that may jump, such as an `if` or the end of a loop.",
       "prompt": "The CPU has just fetched the branch “jump to address 800 if x is 0”, and the next cycle is starting. What does it not know yet?",
+      "widget": {
+        "name": "drawing",
+        "caption": "The branch has two ways on.",
+        "params": {
+          "alt": "A road that forks after the branch: one way goes to the next instruction, the other jumps to address 800.",
+          "height": 150,
+          "shapes": [
+            {"kind": "rect", "x": 20, "y": 58, "w": 110, "h": 34, "tone": "amber"},
+            {"kind": "rect", "x": 200, "y": 14, "w": 105, "h": 34, "tone": "plain"},
+            {"kind": "rect", "x": 200, "y": 102, "w": 105, "h": 34, "tone": "plain"},
+            {"kind": "line", "points": [[130, 75], [165, 75], [165, 31], [196, 31]], "arrow": "end", "dash": true},
+            {"kind": "line", "points": [[130, 75], [165, 75], [165, 119], [196, 119]], "arrow": "end", "dash": true}
+          ],
+          "labels": [
+            {"text": "jump if x is 0", "at": [75, 75]},
+            {"text": "next in line", "at": [252, 31]},
+            {"text": "address 800", "at": [252, 119]},
+            {"text": "which?", "at": [220, 75]}
+          ]
+        }
+      },
       "options": [
         {
           "id": "next",
@@ -91,6 +112,25 @@
       ],
       "why": "The simplest guess is that no branch ever jumps. University of Pennsylvania lecture slides use these numbers to price it.",
       "prompt": "In a program, 20% of the instructions are branches, and 75% of those branches jump. The CPU always guesses “no jump”, and each wrong guess loses 2 cycles. Without wrong guesses the CPI would be 1. What is it?",
+      "widget": {
+        "name": "drawing",
+        "caption": "100 instructions of this program, one square each.",
+        "params": {
+          "alt": "A grid of 100 squares: 80 are ordinary instructions, 15 are branches that jump and 5 are branches that do not.",
+          "height": 250,
+          "shapes": [
+            {"kind": "rect", "x": 12, "y": 12, "w": 18, "h": 18, "tone": "grey", "repeat": {"cols": 10, "rows": 8, "dx": 21, "dy": 21}},
+            {"kind": "rect", "x": 12, "y": 180, "w": 18, "h": 18, "tone": "red", "repeat": {"cols": 10, "rows": 1, "dx": 21, "dy": 21}},
+            {"kind": "rect", "x": 12, "y": 201, "w": 18, "h": 18, "tone": "red", "repeat": {"cols": 5, "rows": 1, "dx": 21, "dy": 21}},
+            {"kind": "rect", "x": 117, "y": 201, "w": 18, "h": 18, "tone": "green", "repeat": {"cols": 5, "rows": 1, "dx": 21, "dy": 21}}
+          ],
+          "labels": [
+            {"text": "not a\nbranch", "at": [272, 80], "to": [215, 80]},
+            {"text": "branch\nthat jumps", "at": [280, 165], "to": [215, 186]},
+            {"text": "branch\nthat does\nnot", "at": [275, 215], "to": [215, 210]}
+          ]
+        }
+      },
       "answer": {
         "fields": [
           {

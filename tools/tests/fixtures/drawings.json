@@ -1,0 +1,205 @@
+{
+  "transistor": {
+    "alt": "A transistor cut through the middle: a gate on a thin layer of oxide, above a gap between two electrodes set into silicon. When it is on, a thin channel joins the two.",
+    "height": 230,
+    "parts": [
+      {"id": "gate", "name": "Gate", "say": "The control. A voltage here pulls electrons to the surface of the silicon below it."},
+      {"id": "oxide", "name": "Gate oxide", "say": "A very thin insulator. It lets the gate's field through, but no current."},
+      {"id": "source", "name": "Source", "say": "Where the electrons come from."},
+      {"id": "drain", "name": "Drain", "say": "Where the electrons go."},
+      {"id": "body", "name": "Silicon body", "say": "The silicon the transistor is made in. In this kind it has almost no free electrons."},
+      {"id": "channel", "name": "Channel", "say": "A thin layer of electrons under the oxide. While it is there, current flows."}
+    ],
+    "frames": [
+      {"name": "Off", "say": "No voltage on the gate. Nothing joins source and drain, so no current flows."},
+      {"name": "On", "say": "A voltage on the gate has made a channel, and electrons cross from source to drain."}
+    ],
+    "shapes": [
+      {"kind": "rect", "x": 20, "y": 110, "w": 280, "h": 100, "tone": "grey", "part": "body"},
+      {"kind": "rect", "x": 40, "y": 110, "w": 80, "h": 40, "tone": "blue", "part": "source"},
+      {"kind": "rect", "x": 200, "y": 110, "w": 80, "h": 40, "tone": "blue", "part": "drain"},
+      {"kind": "rect", "x": 110, "y": 100, "w": 100, "h": 10, "tone": "amber", "part": "oxide"},
+      {"kind": "rect", "x": 110, "y": 60, "w": 100, "h": 40, "tone": "red", "part": "gate"},
+      {"kind": "rect", "x": 120, "y": 110, "w": 80, "h": 8, "tone": "blue", "strong": true, "part": "channel", "in": [2]},
+      {"kind": "line", "points": [[100, 128], [220, 128]], "arrow": "end", "tone": "blue", "in": [2]}
+    ],
+    "labels": [
+      {"text": "Gate", "at": [160, 80], "part": "gate"},
+      {"text": "Source", "at": [72, 130], "part": "source"},
+      {"text": "Drain", "at": [248, 130], "part": "drain"},
+      {"text": "Silicon body", "at": [160, 185], "part": "body"},
+      {"text": "Gate oxide", "at": [50, 70], "part": "oxide", "to": [112, 105]},
+      {"text": "Channel", "at": [275, 70], "part": "channel", "to": [195, 113], "in": [2]}
+    ]
+  },
+  "transistor-shapes": {
+    "alt": "Three transistors seen from the front and above. Planar: the gate lies on top of flat silicon. FinFET: the gate folds over a thin upright fin. Gate-all-around: the gate surrounds three flat sheets.",
+    "height": 230,
+    "parts": [
+      {"id": "gate", "name": "Gate", "say": "Switches the channel on and off. The more sides of the channel it touches, the better its grip."},
+      {"id": "channel", "name": "Channel", "say": "The silicon that carries the current, from front to back in this picture."},
+      {"id": "silicon", "name": "Silicon wafer", "say": "What it is all built on."},
+      {
+        "id": "oxide",
+        "name": "Gate oxide",
+        "say": "The thin insulator between gate and channel. The other two versions have it as well, too thin to draw here."
+      }
+    ],
+    "frames": [
+      {"name": "Planar", "say": "The channel is flat, and the gate touches it on one side: the top."},
+      {"name": "FinFET", "say": "The channel stands up as a fin, and the gate covers three sides of it."},
+      {"name": "Gate-all-around", "say": "The channel is a stack of thin sheets, and the gate goes round every side of each one."}
+    ],
+    "shapes": [
+      {"kind": "block", "x": 40, "y": 150, "w": 150, "h": 50, "d": 140, "tone": "grey", "part": "silicon", "in": [1]},
+      {"kind": "polygon", "points": [[75.0, 150.0], [155.0, 150.0], [225.0, 80.0], [145.0, 80.0]], "tone": "blue", "part": "channel", "in": [1]},
+      {"kind": "block", "x": 40, "y": 146, "w": 150, "h": 4, "d": 40, "z": 50, "tone": "amber", "part": "oxide", "in": [1]},
+      {"kind": "block", "x": 40, "y": 116, "w": 150, "h": 30, "d": 40, "z": 50, "tone": "red", "part": "gate", "in": [1]},
+      {"kind": "block", "x": 40, "y": 180, "w": 150, "h": 30, "d": 140, "tone": "grey", "part": "silicon", "in": [2]},
+      {"kind": "block", "x": 40, "y": 165, "w": 150, "h": 15, "d": 140, "tone": "plain", "in": [2]},
+      {"kind": "block", "x": 105, "y": 115, "w": 20, "h": 50, "d": 50, "z": 90, "tone": "blue", "part": "channel", "in": [2]},
+      {"kind": "block", "x": 40, "y": 95, "w": 150, "h": 70, "d": 40, "z": 50, "tone": "red", "part": "gate", "in": [2]},
+      {"kind": "block", "x": 105, "y": 115, "w": 20, "h": 50, "d": 50, "tone": "blue", "part": "channel", "in": [2]},
+      {"kind": "block", "x": 40, "y": 180, "w": 150, "h": 30, "d": 140, "tone": "grey", "part": "silicon", "in": [3]},
+      {"kind": "block", "x": 40, "y": 165, "w": 150, "h": 15, "d": 140, "tone": "plain", "in": [3]},
+      {
+        "kind": "block",
+        "x": 80,
+        "y": 146,
+        "w": 70,
+        "h": 8,
+        "d": 50,
+        "z": 90,
+        "tone": "blue",
+        "part": "channel",
+        "repeat": {"rows": 3, "dy": -20},
+        "in": [3]
+      },
+      {"kind": "block", "x": 40, "y": 85, "w": 150, "h": 80, "d": 40, "z": 50, "tone": "red", "part": "gate", "in": [3]},
+      {"kind": "block", "x": 80, "y": 146, "w": 70, "h": 8, "d": 50, "tone": "blue", "part": "channel", "repeat": {"rows": 3, "dy": -20}, "in": [3]}
+    ],
+    "labels": [
+      {"text": "Gate", "at": [140, 106], "part": "gate", "in": [1]},
+      {"text": "Gate", "at": [185, 105], "part": "gate", "in": [2]},
+      {"text": "Gate", "at": [85, 72], "part": "gate", "in": [3]},
+      {"text": "Channel", "at": [55, 72], "part": "channel", "to": [108, 138], "in": [1]},
+      {"text": "Channel (fin)", "at": [50, 34], "part": "channel", "to": [118, 110], "in": [2]},
+      {"text": "Channel (sheets)", "at": [200, 18], "part": "channel", "to": [130, 98], "in": [3]},
+      {"text": "Gate oxide", "at": [275, 60], "part": "oxide", "to": [214, 120], "in": [1]},
+      {"text": "Silicon wafer", "at": [115, 176], "part": "silicon", "in": [1]},
+      {"text": "Silicon wafer", "at": [115, 196], "part": "silicon", "in": [2, 3]},
+      {"text": "Insulator", "at": [60, 220], "to": [60, 172], "in": [2, 3]}
+    ]
+  },
+  "dram-cells": {
+    "alt": "Four memory cells where two word lines cross two bit lines. Each cell is one transistor and one capacitor.",
+    "height": 250,
+    "parts": [
+      {"id": "word", "name": "Word line", "say": "Switches on every transistor in its row, so that the whole row can be read at once."},
+      {"id": "bit", "name": "Bit line", "say": "Carries the charge of one cell in its column out to be read, or in to be stored."},
+      {"id": "transistor", "name": "Transistor", "say": "The switch between the bit line and the capacitor."},
+      {"id": "capacitor", "name": "Capacitor", "say": "Holds the bit as charge. It leaks, so it has to be refreshed."}
+    ],
+    "shapes": [
+      {"kind": "line", "points": [[30, 60], [310, 60]], "thick": true, "tone": "red", "repeat": {"rows": 2, "dy": 95}, "part": "word"},
+      {"kind": "line", "points": [[70, 20], [70, 240]], "thick": true, "tone": "blue", "repeat": {"cols": 2, "dx": 130}, "part": "bit"},
+      {"kind": "line", "points": [[70, 95], [140, 95]], "repeat": {"cols": 2, "rows": 2, "dx": 130, "dy": 95}},
+      {"kind": "line", "points": [[105, 60], [105, 85]], "tone": "red", "repeat": {"cols": 2, "rows": 2, "dx": 130, "dy": 95}},
+      {
+        "kind": "rect",
+        "x": 92,
+        "y": 85,
+        "w": 26,
+        "h": 20,
+        "tone": "green",
+        "round": 3,
+        "repeat": {"cols": 2, "rows": 2, "dx": 130, "dy": 95},
+        "part": "transistor"
+      },
+      {
+        "kind": "rect",
+        "x": 140,
+        "y": 80,
+        "w": 8,
+        "h": 30,
+        "tone": "amber",
+        "repeat": {"cols": 2, "rows": 2, "dx": 130, "dy": 95},
+        "part": "capacitor"
+      },
+      {
+        "kind": "rect",
+        "x": 154,
+        "y": 80,
+        "w": 8,
+        "h": 30,
+        "tone": "amber",
+        "repeat": {"cols": 2, "rows": 2, "dx": 130, "dy": 95},
+        "part": "capacitor"
+      }
+    ],
+    "labels": [
+      {"text": "Word line", "at": [270, 40], "part": "word", "to": [290, 60]},
+      {"text": "Bit line", "at": [36, 16], "part": "bit", "to": [70, 30]},
+      {"text": "Transistor", "at": [120, 130], "part": "transistor", "to": [106, 100]},
+      {"text": "Capacitor", "at": [240, 130], "part": "capacitor", "to": [284, 108]}
+    ]
+  },
+  "etching-a-layer": {
+    "alt": "A wafer in cross-section through five stages: a layer of oxide, a coat of resist, light through a mask, the exposed resist gone, and the oxide etched where the resist was gone.",
+    "height": 200,
+    "frames": [
+      {"name": "1. Layer", "say": "A layer of oxide covers the silicon."},
+      {"name": "2. Coat", "say": "A light-sensitive film, the resist, is spread on top."},
+      {"name": "3. Expose", "say": "Light shines through the gap in a mask and changes the resist below it."},
+      {"name": "4. Develop", "say": "The changed resist washes away, and the oxide shows in the gap."},
+      {"name": "5. Etch", "say": "The bare oxide is etched away. Then the rest of the resist is removed."}
+    ],
+    "shapes": [
+      {"kind": "rect", "x": 20, "y": 150, "w": 280, "h": 40, "tone": "grey"},
+      {"kind": "rect", "x": 20, "y": 120, "w": 280, "h": 30, "tone": "amber", "in": [1, 2, 3, 4]},
+      {"kind": "rect", "x": 20, "y": 120, "w": 110, "h": 30, "tone": "amber", "in": [5]},
+      {"kind": "rect", "x": 190, "y": 120, "w": 110, "h": 30, "tone": "amber", "in": [5]},
+      {"kind": "rect", "x": 20, "y": 95, "w": 280, "h": 25, "tone": "pink", "in": [2, 3]},
+      {"kind": "rect", "x": 130, "y": 95, "w": 60, "h": 25, "tone": "purple", "in": [3]},
+      {"kind": "rect", "x": 20, "y": 95, "w": 110, "h": 25, "tone": "pink", "in": [4, 5]},
+      {"kind": "rect", "x": 190, "y": 95, "w": 110, "h": 25, "tone": "pink", "in": [4, 5]},
+      {"kind": "rect", "x": 20, "y": 40, "w": 110, "h": 12, "tone": "teal", "in": [3]},
+      {"kind": "rect", "x": 190, "y": 40, "w": 110, "h": 12, "tone": "teal", "in": [3]},
+      {"kind": "line", "points": [[140, 20], [140, 90]], "arrow": "end", "tone": "purple", "repeat": {"cols": 3, "dx": 20}, "in": [3]}
+    ],
+    "labels": [
+      {"text": "Silicon", "at": [160, 170]},
+      {"text": "Oxide", "at": [75, 135]},
+      {"text": "Resist", "at": [75, 107], "in": [2, 3, 4, 5]},
+      {"text": "Mask", "at": [50, 20], "to": [60, 45], "in": [3]},
+      {"text": "Light", "at": [225, 18], "to": [182, 30], "in": [3]}
+    ]
+  },
+  "volcano": {
+    "alt": "A volcano cut in half: magma rises from a chamber through a pipe to the crater, between layers of old lava and ash.",
+    "height": 240,
+    "parts": [
+      {"id": "chamber", "name": "Magma chamber", "say": "Melted rock gathers here, under the ground."},
+      {"id": "pipe", "name": "Conduit", "say": "The pipe the magma rises through."},
+      {"id": "layers", "name": "Lava and ash", "say": "The cone is built up from the layers that earlier eruptions left."}
+    ],
+    "shapes": [
+      {"kind": "rect", "x": 0, "y": 150, "w": 320, "h": 90, "tone": "brown"},
+      {"kind": "polygon", "points": [[50, 150], [145, 50], [175, 50], [270, 150]], "tone": "grey", "part": "layers"},
+      {"kind": "line", "points": [[85, 150], [149, 75]]},
+      {"kind": "line", "points": [[235, 150], [171, 75]]},
+      {"kind": "line", "points": [[115, 150], [152, 105]]},
+      {"kind": "line", "points": [[205, 150], [168, 105]]},
+      {"kind": "polygon", "points": [[152, 50], [168, 50], [170, 195], [150, 195]], "tone": "red", "part": "pipe"},
+      {"kind": "ellipse", "cx": 160, "cy": 205, "rx": 75, "ry": 24, "tone": "red", "part": "chamber"},
+      {"kind": "polygon", "points": [[150, 42], [128, 30], [138, 12], [165, 8], [190, 16], [194, 32], [170, 42]], "curve": true, "tone": "plain"}
+    ],
+    "labels": [
+      {"text": "Magma chamber", "at": [160, 208], "part": "chamber"},
+      {"text": "Conduit", "at": [275, 90], "part": "pipe", "to": [160, 90]},
+      {"text": "Layers of lava\nand ash", "at": [60, 75], "part": "layers", "to": [110, 110]},
+      {"text": "Ash", "at": [161, 25]},
+      {"text": "Ground", "at": [40, 180]}
+    ]
+  }
+}

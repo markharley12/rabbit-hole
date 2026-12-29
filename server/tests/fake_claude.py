@@ -35,6 +35,8 @@ For a note (plan-note, then build-course), one mode that plays both parts:
   note-bad-brief  a taken courseId first, fixed when the app says so
   note-bad-build  the brief, then a build that never passes
   note-long       the brief, then a first lesson of 6 screens, cut on repair
+  note-no-pictures  the brief, then a lesson with no picture, drawn on repair
+  note-never-pictures  the same, but it never draws one
   note-no-course  writes nothing and says NOT A COURSE
   facts           a brief on the everything-else map, a course with facts.json,
                   then (check-facts) a verdict that backs every fact
@@ -177,6 +179,7 @@ def write(path, content, tool="Write"):
 TEXT = user["message"]["content"] if isinstance(user["message"]["content"], str) else ""
 
 LONG = MODE == "note-long"
+BARE = MODE if MODE.endswith("-pictures") else None
 if MODE == "note-no-course":
     finish("NOT A COURSE: it is a shopping list.")
 
@@ -322,6 +325,10 @@ def course_files(course_id, node, wrong):
             lesson = json.loads(text)
             lesson["blocks"] += [{"type": "text", "id": "more-%d" % i, "title": "More", "body": "More.", "next": "On"}
                                  for i in range(6 - len(lesson["blocks"]))]
+            text = json.dumps(lesson)
+        if name == "two-numbers.json" and (BARE == "note-never-pictures" or BARE == "note-no-pictures" and "[app-validator" not in TEXT):
+            lesson = json.loads(text)
+            del lesson["blocks"][0]["widget"]
             text = json.dumps(lesson)
         files[name] = text
     if PLAY:

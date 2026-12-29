@@ -2571,3 +2571,95 @@ a {
   display: flex;
   gap: 8px;
 }
+
+/* ---------- Widget: labelled drawing ---------- */
+
+.drawing .widget-svg {
+  max-height: none;
+}
+.w-draw {
+  --tone: var(--muted);
+  fill: color-mix(in srgb, var(--tone) 32%, var(--surface));
+  stroke: var(--tone);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.w-draw.tone-blue { --tone: var(--b0); }
+.w-draw.tone-red { --tone: var(--b1); }
+.w-draw.tone-green { --tone: var(--b2); }
+.w-draw.tone-purple { --tone: var(--b3); }
+.w-draw.tone-amber { --tone: var(--b4); }
+.w-draw.tone-teal { --tone: var(--b5); }
+.w-draw.tone-pink { --tone: var(--b6); }
+.w-draw.tone-brown { --tone: var(--b7); }
+.w-draw.tone-plain { fill: var(--surface); }
+.w-draw.tone-none { fill: none; }
+.w-draw.strong { fill: var(--tone); }
+.w-draw .w-draw-top { fill: color-mix(in srgb, var(--tone) 20%, var(--surface)); }
+.w-draw .w-draw-side { fill: color-mix(in srgb, var(--tone) 50%, var(--surface)); }
+.w-draw.w-draw-line {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.w-draw.w-draw-line.thick { stroke-width: 3.5; }
+.w-draw.dash { stroke-dasharray: 4 3; }
+.w-draw-head {
+  fill: context-stroke;
+  stroke: none;
+}
+.w-draw.tap,
+.w-draw-label.tap {
+  cursor: pointer;
+  outline: none;
+}
+.w-draw.on,
+.w-draw:focus-visible {
+  stroke: var(--fg);
+  stroke-width: 2.5;
+}
+.w-draw-label text {
+  fill: var(--fg);
+  font-size: 12px;
+  font-weight: 550;
+  dominant-baseline: central;
+}
+.w-draw-label.tap text {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.w-draw-label.on text {
+  text-decoration: underline;
+}
+.w-draw-label line {
+  stroke: var(--fg);
+  stroke-width: 0.9;
+}
+.w-draw-label circle {
+  fill: var(--fg);
+}
+.w-draw-touch {
+  fill: transparent;
+}
+.w-draw-label:focus-visible .w-draw-touch {
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+.w-draw-frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.w-draw-frames [aria-pressed='true'] {
+  border-color: var(--b0);
+  background: color-mix(in srgb, var(--b0) 22%, var(--surface));
+}
+.w-draw-say {
+  min-height: 70px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.w-draw-say p {
+  margin: 0 0 4px;
+}

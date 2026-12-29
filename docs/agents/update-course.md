@@ -35,13 +35,15 @@ instructions.
 ## How to change it
 
 1. **Read the whole course first**, then `schema/lesson.schema.json`, `schema/widgets.json` and, for a
-   subject that rests on facts, `schema/facts.schema.json`.
+   subject that rests on facts, `schema/facts.schema.json`. If you will draw anything, read
+   `tools/tests/fixtures/drawings.json` too, the worked examples.
 2. **Work out what he means.** "Too long" about one lesson is about that lesson; "more diagrams" said
    about the course is about every lesson where a picture would help. Do what was asked fully, and do
    not rewrite what he did not mention, except where it must change to still fit.
 3. **Edit, don't rebuild.** Keep his examples and the course's order and voice.
 4. The rules for new material are the ordinary ones: open a source for what you add, work out every
-   answer by hand, write `verify` from the question, use only widgets in `schema/widgets.json`.
+   answer by hand, write `verify` from the question, use only widgets in `schema/widgets.json`. He likes
+   diagrams wherever one is possible (section 6), so new screens get them.
 5. Where the subject rests on facts, `facts.json` changes with the lessons: a new or reworded statement
    needs its fact and page, and a statement you took out leaves the list. A second session then checks
    **every** fact in the course, new and old, against its page.
