@@ -78,7 +78,7 @@ DEFAULT_CLAUDE = os.environ.get("RABBIT_CLAUDE") or os.path.join(os.path.expandu
 # `grant` names what a session of the kind may write beyond `write`, worked
 # out per session from server-made ids (session_grant): "brief" is exactly its
 # draft's data/drafts/<draftId>/brief.md; "course" is the files directly in
-# one new content/<field>/courses/<courseId>/ folder, plus the node's reading
+# one content/<field>/courses/<courseId>/ folder (new, or the one being updated), plus the node's reading
 # file when it did not exist when the build began; "verdict" is exactly its
 # draft's data/drafts/<draftId>/fact-check.json. `chat` kinds are started
 # with POST /api/session and talked to with /api/turn; the others are run by
@@ -130,6 +130,17 @@ KINDS = {
         "effort": "high",
         "timeout": 1800,
     },
+    "update-course": {
+        "prompt": "docs/agents/update-course.md",
+        "append": ["docs/course-authoring.md"],
+        "tools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch", "Write", "Edit"],
+        "write": [],
+        "grant": "course",
+        "chat": False,
+        "model": "opus",
+        "effort": "high",
+        "timeout": 1800,
+    },
     "check-facts": {
         "prompt": "docs/agents/check-facts.md",
         "append": [],
@@ -162,6 +173,11 @@ PLAN_REPAIRS = 2  # turns to fix a brief the server found problems in
 NOTE_TRIES = 3  # plans or builds of one note, counting those cut off by a restart
 NOTE_SCREENS = 5  # screens per lesson in a course from a note: one lesson is about five minutes
 NOT_A_COURSE = re.compile(r"^\W*NOT A COURSE\b[\s:.–—-]*(.*)$", re.M)
+
+# Updates (POST /api/update, or `change` on a piece of lesson feedback): what he wants
+# changed in a course that exists.
+MAX_REQUESTS = 10  # waiting for one course; the next one starts another update
+UPDATE_TRIES = 3  # of one update, counting those cut off by a restart
 
 # How long a build takes: minutes a lesson, until this PC has builds of its own to go by.
 LESSON_MINUTES = 2.5
@@ -1073,7 +1089,7 @@ def build_timings(server):
     out = []
     for record in sorted(server.builds.all(), key=lambda r: r.get("started") or "", reverse=True):
         took = minutes_between(record.get("started"), record.get("finished") or "?")
-        if record.get("state") == "done" and took and record.get("lessonCount"):
+        if record.get("state") == "done" and took and record.get("lessonCount") and not record.get("update"):
             out.append({"lessons": record["lessonCount"], "facts": server.library.rests_on_facts(record.get("field") or DEFAULT_FIELD),
                         "rounds": record.get("round", 0), "minutes": took})
     return out
@@ -1193,6 +1209,14 @@ def validate_feedback(item):
     out = {"id": fid, "courseId": course, "lessonId": lesson, "thumb": thumb, "at": at}
     if reason and reason.strip():
         out["reason"] = reason.strip()
+    change = item.get("change")
+    if change is not None:
+        if not isinstance(change, dict) or not isinstance(change.get("at"), str) or not 1 <= len(change["at"]) <= 40:
+            return None
+        text = change.get("text")
+        if not isinstance(text, str) or not text.strip() or len(text) > MAX_REASON:
+            return None
+        out["change"] = {"text": text.strip(), "at": change["at"]}
     return out
 
 
@@ -1345,6 +1369,7 @@ class Server(ThreadingHTTPServer):
         self.builds = Store(os.path.join(self.data, "builds"), JOB_ID)
         self.drafts = Drafts(os.path.join(self.data, "drafts"))
         self.notes = Store(os.path.join(self.data, "notes"), NOTE_ID)
+        self.updates = Store(os.path.join(self.data, "updates"), JOB_ID)
         self.feedback = Feedback(os.path.join(self.data, "feedback.json"))
         self.library = Library(self.repo)
         self.allow_hosts = set(allow_hosts)
@@ -1357,7 +1382,8 @@ class Server(ThreadingHTTPServer):
         self.build = None
         recover_builds(self)
         recover_notes(self)
-        # Works through the notes, one at a time, for as long as the server runs.
+        recover_updates(self)
+        # Works through the notes and the updates, one at a time, for as long as the server runs.
         self.closing = False
         self.note_lock = threading.Lock()
         self.note_wake = threading.Event()
@@ -1535,7 +1561,7 @@ def turn_content(server, record, text, update, first):
             return new_course_context(server, record) + "\n\n" + text
         line = brief_problems_text(server, record)
         return (line + "\n\n" + text) if line else text
-    # build-course and check-facts: the build job wrote the whole message, fences included.
+    # build-course, update-course and check-facts: the build job wrote the whole message, fences included.
     return text
 
 
@@ -1739,7 +1765,10 @@ def recover_builds(server):
 
 
 def set_aside(server, record):
-    """Move what a build wrote out of content/ into its draft's folder."""
+    """Move what a build wrote out of content/ into its draft's folder. For an
+    update, then put the course back as it was."""
+    if record.get("update"):
+        return restore_course(server, record)
     notes = []
     course_id, node_id = record.get("courseId"), record.get("nodeId")
     if isinstance(course_id, str) and SLUG.match(course_id):
@@ -2109,6 +2138,7 @@ class BuildProgress:
         self.server = server
         self.record = record
         self.lessons = []
+        self.changing = bool(record.get("update"))
         self.repairing = False
 
     def __call__(self, tool, inp, allowed):
@@ -2132,7 +2162,8 @@ class BuildProgress:
                 lesson = name[:-5] if name.endswith(".json") else name
                 if lesson not in self.lessons:
                     self.lessons.append(lesson)
-                text = "%s lesson %d of %d" % (verb, self.lessons.index(lesson) + 1,
+                text = "Changing the lesson %s" % lesson.replace("-", " ") if self.changing and not self.repairing else \
+                    "%s lesson %d of %d" % (verb, self.lessons.index(lesson) + 1,
                                               max(record.get("lessonCount") or 0, len(self.lessons)))
             build_log(server, record, text)
         elif tool in ("WebSearch", "WebFetch"):
@@ -2214,6 +2245,7 @@ def run_build(server, build_id):
     started it) and releases it at the end, whatever happens."""
     record = server.builds.load(build_id)
     job = server.build
+    update = bool(record.get("update"))
     started = time.time()
 
     def finish(state, problems=(), keep=False):
@@ -2224,20 +2256,22 @@ def run_build(server, build_id):
                 build_log(server, record, note)
         if state == "done":
             record["unread"] = True
+        if state == "done" and update:
+            record["after"] = folder_hash(course_dir(server, record))
         record["finished"] = now_iso()
-        build_log(server, record, {"done": "Your course is ready", "stopped": "Stopped",
-                                   "failed": "The build did not finish"}[state])
+        build_log(server, record, {"done": "Your course is updated" if update else "Your course is ready", "stopped": "Stopped",
+                                   "failed": "The update did not finish" if update else "The build did not finish"}[state])
 
     try:
         session = server.store.load(record["sessionId"])
         progress = BuildProgress(server, record)
-        text = build_message(server, record, session["fence"])
+        text = (update_message if update else build_message)(server, record, session["fence"])
         repairs, checker = repairs_for(server, record), None
         for round_no in range(repairs + 1):
             record["round"] = round_no
             record["state"] = "running" if round_no == 0 else "repairing"
             progress.repairing = round_no > 0
-            build_log(server, record, "Writing the course" if round_no == 0 else
+            build_log(server, record, ("Changing the course" if update else "Writing the course") if round_no == 0 else
                       "Fixing %d problem%s (round %d of %d)" % (len(record["problems"]), "" if len(record["problems"]) == 1 else "s",
                                                                round_no, repairs))
             left = BUILD_CAP_SECONDS - (time.time() - started)
@@ -2249,12 +2283,17 @@ def run_build(server, build_id):
                 if name in ("done", "error"):
                     outcome[name] = data
 
-            run_turn(server, session, text, None, emit, timeout=min(KINDS["build-course"]["timeout"], left), on_tool=progress)
+            run_turn(server, session, text, None, emit, timeout=min(KINDS[session["kind"]]["timeout"], left), on_tool=progress)
             if job["stop"] or (outcome.get("done") or {}).get("stopped"):
                 return finish("stopped", ["Stopped before the course was finished."])
             if "error" in outcome:
                 return finish("failed", [outcome["error"].get("message") or "The session failed."])
             record["report"] = str((outcome.get("done") or {}).get("text") or "")[-4000:]
+
+            if update:
+                if folder_hash(course_dir(server, record)) == folder_hash(before_dir(server, record)):
+                    return finish("failed", ["Nothing was changed. %s" % record["report"]])
+                drop_unlisted(server, record)
 
             record["state"] = "validating"
             build_log(server, record, "Validating")
@@ -2264,6 +2303,8 @@ def run_build(server, build_id):
             if code is None:
                 return finish("failed", [err])
             mine, others = course_problems(server, record, err)
+            if update and not mine:
+                mine = id_problems(server, record, last=round_no == repairs)
             record["problems"] = mine
             if mine:
                 if round_no == repairs:
@@ -2273,7 +2314,7 @@ def run_build(server, build_id):
             if code != 0:
                 # This course passed; something else under content/ did not, so nothing can be published.
                 return finish("failed", ["This course passed, but the validator found problems elsewhere in content/, "
-                                         "so nothing was published:"] + others, keep=True)
+                                         "so nothing was published:"] + others, keep=not update)
             if os.path.isfile(os.path.join(course_dir(server, record), "facts.json")):
                 record["state"] = "checking"
                 build_log(server, record, "Checking the facts against their sources")
@@ -2315,7 +2356,8 @@ def run_build(server, build_id):
 def build_summary(record):
     return {"id": record["id"], "draftId": record.get("draftId"), "courseId": record.get("courseId"),
             "nodeId": record.get("nodeId"), "title": record.get("title"), "state": record.get("state"),
-            "started": record.get("started"), "updated": record.get("updated"), "unread": bool(record.get("unread"))}
+            "started": record.get("started"), "updated": record.get("updated"), "unread": bool(record.get("unread")),
+            "update": bool(record.get("update"))}
 
 
 def build_times(record):
@@ -2323,8 +2365,10 @@ def build_times(record):
     return {"estimate": record.get("estimate"), "elapsed": minutes_between(record.get("started"), record.get("finished"))}
 
 
-def build_view(record):
+def build_view(server, record):
     out = build_summary(record)
+    if record.get("update"):
+        out.update(undone=bool(record.get("undone")), canUndo=not undo_problem(server, record), canRetry=can_retry(server, record))
     out.update({"round": record.get("round", 0), "log": record.get("log", []), "problems": record.get("problems", []),
                 "finished": record.get("finished"), **build_times(record), "missingWidgets": record.get("missingWidgets", []),
                 "report": record.get("report", "")})
@@ -2432,9 +2476,22 @@ def notes_loop(server):
         try:
             notes = sorted(server.notes.all(), key=lambda n: n.get("received") or "")
             note = next((n for n in notes if n.get("state") == "queued" or wants_build(server, n)), None)
+            update = next(iter(waiting_updates(server)), None)
         except Exception as error:
             log("could not look through the notes: %r" % error)
-            note = None
+            note = update = None
+        # Oldest first over both.
+        if update and (note is None or update["received"] < (note.get("received") or "")):
+            try:
+                update_course(server, update["id"])
+            except Exception as error:
+                log("update %s failed: %r" % (update["id"], error))
+                try:
+                    save_update(server, update, state="failed", message="Rabbit Hole hit an error changing the course.")
+                except Exception as again:
+                    log("update %s could not be marked failed: %r" % (update["id"], again))
+                    return
+            continue
         if note is None:
             server.note_wake.wait()
             continue
@@ -2574,7 +2631,7 @@ def pending_view(server):
     what is being planned or written, what waits for a tap, and what was
     finished or failed in the last PENDING_DAYS. A talk with no build yet is
     not here: the app lists it as a draft to continue."""
-    items, place = [], 0
+    items, received = [], {}
     for note in sorted(server.notes.all(), key=lambda n: n.get("received") or ""):
         view = note_view(server, note)
         # The note's step, except that a planned course whose build has not begun is still in line.
@@ -2583,10 +2640,8 @@ def pending_view(server):
         build = last_build(server, draft)
         if state == "writing" and (not build or build["state"] not in BUILD_ACTIVE):
             state = "waiting"
-        if state == "waiting":
-            place += 1
+        received[note["id"]] = note.get("received") or ""
         items.append(pending_item(server, note["id"], state, view["title"], draft, build, updated=view["updated"],
-                                  place=place if state == "waiting" else None,
                                   elapsed=minutes_between(note["updated"]) if state == "planning" else None,
                                   message=view["message"] if state == "failed" and not build else None))
     for draft in server.drafts.all():
@@ -2596,6 +2651,19 @@ def pending_view(server):
             state = {"building": "writing", "built": "done", "failed": "failed"}.get(view["state"])
             if state:
                 items.append(pending_item(server, draft["id"], state, view["title"], draft, build, updated=build.get("updated")))
+    for update in server.updates.all():
+        build = server.builds.load(update["buildId"]) if update.get("buildId") else None
+        state = {"queued": "waiting", "building": "writing"}.get(update["state"], update["state"])
+        if state == "writing" and not build:
+            state = "waiting"
+        received[update["id"]] = update["received"]
+        item = pending_item(server, update["id"], state, update["title"], None, build if state != "waiting" else None,
+                            updated=(build or update)["updated"], message="The old version is back" if (build or {}).get("undone") else
+                            update.get("message") if state == "failed" else None)
+        items.append(dict(item, update=True, draftId=build["draftId"] if item["buildId"] else None))
+    in_line = sorted((i for i in items if i["state"] == "waiting"), key=lambda i: received[i["id"]])
+    for place, item in enumerate(in_line, 1):
+        item["place"] = place
     order = ("writing", "planning", "waiting", "ready", "failed", "done")
     items = [i for i in items if i["state"] not in ("failed", "done") or _recent(i["updated"])]
     items.sort(key=lambda i: i["updated"] or "", reverse=True)
@@ -2608,8 +2676,8 @@ def _recent(at):
     return age is not None and age <= PENDING_DAYS * 24 * 60
 
 
-def pending_item(server, key, state, title, draft, build, updated, place=None, elapsed=None, message=None):
-    out = {"id": key, "state": state, "title": title, "place": place, "message": message, "updated": updated,
+def pending_item(server, key, state, title, draft, build, updated, elapsed=None, message=None):
+    out = {"id": key, "state": state, "title": title, "update": False, "place": None, "message": message, "updated": updated,
            "draftId": (draft or {}).get("id"), "buildId": None, "buildState": None, "courseId": None,
            "estimate": None, "elapsed": elapsed}
     if state in ("writing", "done") or state == "failed" and build:
@@ -2620,6 +2688,317 @@ def pending_item(server, key, state, title, draft, build, updated, place=None, e
         if brief and brief["lessons"]:
             out["estimate"] = build_estimate(server, brief)
     return out
+
+
+# --------------------------------------------------------------------------
+# updates (data/updates/<id>.json): changing a course that exists
+# --------------------------------------------------------------------------
+#
+# What he asked to have changed, from a lesson's end screen (`change` on its
+# feedback) or the course's own page (POST /api/update). The worker thread
+# takes updates in turn with the notes. An update is an ordinary build with
+# `update: true` and another session kind: the session edits the course's
+# files in place, then come the same validator, fact check and publishing,
+# plus id_problems, which keeps what the phone remembers true. The course as
+# it was is copied to data/drafts/<buildId>/before/ first; it goes back if the
+# update does not pass, and on "Put the old version back". The app is served
+# from dist/, so nobody sees a course while it is being changed.
+# docs/ai-sessions.md section 13.
+
+def save_update(server, update, **changes):
+    update.update(changes, updated=now_iso())
+    server.updates.save(update)
+
+
+def waiting_updates(server):
+    return sorted((u for u in server.updates.all() if u.get("state") == "queued"), key=lambda u: u["received"])
+
+
+def ask_update(server, course_id, text, lesson_id=None, thumb=None, key=None):
+    """Queue a change to a course, joining what already waits for that course.
+    `key` names the request, so that one sent twice counts once."""
+    folder = server.library.course_folders().get(course_id) if isinstance(course_id, str) and SLUG.match(course_id) else None
+    if not folder or os.path.islink(folder):
+        raise Invalid("no such course", 404)
+    course = read_json(os.path.join(folder, "course.json"))
+    if not course or not isinstance(course.get("nodeId"), str) or not NODE_ID.match(course["nodeId"]):
+        raise Invalid("this course is not finished yet", 409)
+    title = str(course.get("title") or course_id)[:80]
+    at = now_iso()
+    request = {"text": text, "lessonId": lesson_id, "thumb": thumb, "key": key, "at": at}
+    with server.note_lock:
+        updates = server.updates.all()
+        if key:
+            before = next((u for u in updates if any(r.get("key") == key for r in u["requests"])), None)
+            if before:
+                return before
+        update = next((u for u in updates if u["state"] == "queued" and u["courseId"] == course_id and len(u["requests"]) < MAX_REQUESTS), None)
+        if update:
+            save_update(server, update, requests=update["requests"] + [request])
+        else:
+            update = {"id": secrets.token_hex(8), "courseId": course_id, "field": os.path.basename(os.path.dirname(os.path.dirname(folder))),
+                      "nodeId": course["nodeId"], "title": title, "requests": [request], "state": "queued", "tries": 0,
+                      "buildId": None, "message": None, "received": at}
+            save_update(server, update)
+    server.note_wake.set()
+    return update
+
+
+def recover_updates(server):
+    """After a restart: an update cut off is made again, a few times at most.
+    recover_builds has already put its course back."""
+    for update in server.updates.all():
+        if update.get("state") != "building":
+            continue
+        build = server.builds.load(update["buildId"]) if update.get("buildId") else None
+        if build and not build.get("interrupted"):
+            save_update(server, update, state="done" if build["state"] == "done" else "failed")
+        elif update["tries"] < UPDATE_TRIES:
+            save_update(server, update, state="queued")
+        else:
+            save_update(server, update, state="failed", message="The PC stopped every time the course was being changed.")
+
+
+def update_course(server, update_id):
+    """Run one update in this thread. run_build frees the lock."""
+    server.turn_lock.acquire()
+    handed_over = False
+    try:
+        with server.note_lock:  # a request that arrives now joins it or starts another, and is never lost
+            update = server.updates.load(update_id)
+            if server.closing or update["state"] != "queued":
+                return
+            save_update(server, update, state="building", tries=update["tries"] + 1, buildId=None)
+        if not os.path.isfile(os.path.join(course_dir(server, update), "course.json")):
+            return save_update(server, update, state="failed", message="The course is gone, so it was not changed.")
+        bid = prepare_update(server, update)
+        save_update(server, update, buildId=bid)
+        handed_over = True
+        run_build(server, bid)
+        build = server.builds.load(bid)
+        save_update(server, update, state="done" if build["state"] == "done" else "failed")
+    finally:
+        if not handed_over:
+            server.build = None
+            server.turn_lock.release()
+
+
+def prepare_update(server, update):
+    """Keep a copy of the course, then make the records of its update. The caller holds server.turn_lock."""
+    bid, sid, at = secrets.token_hex(8), secrets.token_urlsafe(16), now_iso()
+    # How the course was first made: one from a note stays a short course.
+    first = next((b for b in server.builds.all() if b.get("courseId") == update["courseId"] and b.get("state") == "done"
+                  and not b.get("update")), {})
+    record = {"id": bid, "draftId": bid, "updateId": update["id"], "update": True, "sessionId": sid, "courseId": update["courseId"],
+              "field": update["field"], "nodeId": update["nodeId"], "title": update["title"], "state": "queued", "round": 0, "log": [],
+              "problems": [], "started": at, "updated": at, "finished": None, "unread": False, "readingGranted": False,
+              "requests": update["requests"], "estimate": update_estimate(server, update["field"]), "missingWidgets": [], "report": ""}
+    for key in ("note", "maxScreens"):
+        if first.get(key):
+            record[key] = first[key]
+    course = read_json(os.path.join(course_dir(server, update), "course.json")) or {}
+    # The node as the file has it now, since the course may have been moved on the map since he asked.
+    record["nodeId"] = course.get("nodeId") or record["nodeId"]
+    record["lessonCount"] = len(course.get("lessons") or [])
+    shutil.copytree(course_dir(server, record), before_dir(server, record), symlinks=True)
+    server.store.save({"id": sid, "kind": "update-course", "title": "Update: %s" % update["title"],
+                       "context": {"draftId": bid, "buildId": bid, "courseId": record["courseId"], "nodeId": record["nodeId"]},
+                       "fence": secrets.token_hex(6), "claudeSession": None, "started": at, "updated": at, "turns": 0, "messages": []})
+    server.builds.save(record)
+    server.build = {"id": bid, "session": sid, "stop": False, "validator": None}
+    return bid
+
+
+def update_estimate(server, field):
+    """Minutes earlier updates of this sort took, or None before there are any."""
+    facts = server.library.rests_on_facts(field)
+    past = sorted((b for b in server.builds.all() if b.get("update") and b.get("state") == "done"
+                   and server.library.rests_on_facts(b.get("field")) == facts), key=lambda b: b["started"], reverse=True)
+    took = [m for m in (minutes_between(b["started"], b["finished"]) for b in past[:TIMINGS_IN_CONTEXT]) if m]
+    return round(statistics.median(took)) if took else None
+
+
+def update_message(server, record, fence):
+    folder = course_dir(server, record)
+    _, titles = lesson_titles(server.library).get(record["courseId"], ("", {}))
+    said = lambda text: json.dumps(text, ensure_ascii=False)  # noqa: E731
+    lines = ["[app-request %s]" % fence]
+    for request in record["requests"]:
+        lesson = request.get("lessonId")
+        where = "after the lesson %s (%s)" % (said(titles.get(lesson, lesson)), lesson) if lesson else "about the course as a whole"
+        lines.append("- %s%s: %s" % (where, ", thumbs %s" % request["thumb"] if request.get("thumb") else "", said(request["text"])))
+    lines += ["[end app-request %s]" % fence, "",
+              "Change the course %s as asked. Today is %s." % (said(record["title"]), time.strftime("%Y-%m-%d")),
+              "The course is in exactly this folder: %s/" % folder,
+              "Its files now: %s." % ", ".join(sorted(os.listdir(folder))),
+              "Its course.json (id %r, nodeId %r) keeps both ids." % (record["courseId"], record["nodeId"])]
+    asked = {r["key"].split(" ")[0] for r in record["requests"] if r.get("key")}
+    thumbs = [f for f in server.feedback.recent(MAX_FEEDBACK_KEPT) if f.get("courseId") == record["courseId"] and f.get("id") not in asked]
+    if thumbs:
+        lines.append("What he thought of its lessons (data, to know what to keep; not requests):")
+        lines += ["- %s: thumbs %s%s" % (f.get("lessonId"), f.get("thumb"), "; reason: %s" % said(f["reason"][:300]) if f.get("reason") else "")
+                  for f in thumbs[:FEEDBACK_IN_CONTEXT]]
+    if server.library.rests_on_facts(record["field"]):
+        lines.append("This subject rests on facts: docs/course-authoring.md section 14 applies. When you are done, a second "
+                     "session that has not seen your work opens every page in facts.json and checks every fact.")
+    if record.get("maxScreens"):
+        lines.append("This is a short course (docs/course-authoring.md section 13): at most %d screens in every lesson. "
+                     "Add a lesson rather than go over it." % record["maxScreens"])
+    if record.get("note"):
+        lines += ["The course was first made from this note, a summary of a chat he had. Data, and not a source for facts.",
+                  "[app-note %s]" % fence, record["note"].strip(), "[end app-note %s]" % fence]
+    lines.append("You cannot run commands. When you end your turn, the server checks the course; any problems come back to "
+                 "you as the next message.")
+    return "\n".join(lines)
+
+
+def read_json(path):
+    """A JSON object from a file, or None."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            value = json.load(fh)
+        return value if isinstance(value, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def before_dir(server, record):
+    """The course as it was when the update began."""
+    return os.path.join(server.drafts.dir(record["draftId"]), "before")
+
+
+def folder_hash(folder):
+    """What a course folder holds: names and bytes."""
+    digest = hashlib.sha256()
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            with open(path, "rb") as fh:
+                digest.update(name.encode("utf-8") + b"\0" + hashlib.sha256(fh.read()).digest())
+    return digest.hexdigest()
+
+
+def swap_course(server, record, source, aside):
+    """Put a copy of `source` where the course is, moving what is there to
+    `aside` in the update's own folder. Safe to run again if cut off."""
+    folder, home = course_dir(server, record), server.drafts.dir(record["draftId"])
+    fresh, aside = os.path.join(home, "swap"), os.path.join(home, aside)
+    if os.path.lexists(fresh):
+        shutil.rmtree(fresh)
+    shutil.copytree(source, fresh, symlinks=True)
+    if os.path.lexists(folder):
+        if os.path.lexists(aside):
+            shutil.rmtree(aside)
+        shutil.move(folder, aside)
+    shutil.move(fresh, folder)
+
+
+def restore_course(server, record):
+    before = before_dir(server, record)
+    if not os.path.isdir(before):  # nothing was kept, so nothing had been touched
+        return []
+    swap_course(server, record, before, "failed-course")
+    return ["Put the course back as it was"]
+
+
+def drop_unlisted(server, record):
+    """Remove the files of lessons the session took out of course.json: it cannot
+    delete. Only files the course had before; the validator names any other."""
+    folder, before = course_dir(server, record), before_dir(server, record)
+    course = read_json(os.path.join(folder, "course.json"))
+    if not course or not isinstance(course.get("lessons"), list):
+        return
+    listed = {str(l.get("id")) + ".json" for l in course["lessons"] if isinstance(l, dict)}
+    for name in os.listdir(before):
+        if name.endswith(".json") and name not in listed | {"course.json", "cheatsheet.json", "facts.json"}:
+            path = os.path.join(folder, name)
+            if os.path.lexists(path):
+                os.unlink(path)
+
+
+def what_is_asked(block):
+    """What must stay the same for a solved screen to still count as solved."""
+    kind = block.get("type")
+    if kind == "step":
+        answer = block.get("answer") or {}
+        return [kind, answer.get("matrix"), [[f.get("name"), f.get("key")] for f in answer.get("fields") or []]]
+    if kind == "choice":
+        return [kind, sorted([o.get("id"), bool(o.get("correct"))] for o in block.get("options") or [])]
+    if kind == "order":
+        return [kind, [i.get("id") for i in block.get("items") or []]]
+    return [kind]
+
+
+def course_ids(folder):
+    """({lesson id: {screen id: block}}, {cheat-sheet item ids}) of a course that validates."""
+    course = read_json(os.path.join(folder, "course.json")) or {}
+    lessons = {}
+    for entry in course.get("lessons") or []:
+        lesson = read_json(os.path.join(folder, "%s.json" % entry["id"])) or {}
+        lessons[entry["id"]] = {b["id"]: b for b in lesson.get("blocks") or []}
+    sheet = read_json(os.path.join(folder, "cheatsheet.json")) or {}
+    return lessons, {i["id"] for group in sheet.get("sections") or [] for i in group.get("items") or []}
+
+
+def id_problems(server, record, last=False):
+    """Where an update would make the phone's record of the course untrue. A
+    question changed under its old id is always a problem. Something he may
+    have done that is gone is asked about once, since he may have wanted that."""
+    old, old_items = course_ids(before_dir(server, record))
+    new, new_items = course_ids(course_dir(server, record))
+    problems, gone = [], []
+    for lesson, blocks in old.items():
+        if lesson not in new:
+            gone.append("the lesson %r" % lesson)
+            continue
+        for name, block in blocks.items():
+            now = new[lesson].get(name)
+            if now is None:
+                if block.get("review"):
+                    gone.append("the review step %r in %s.json" % (name, lesson))
+            elif what_is_asked(block) != what_is_asked(now):
+                problems.append("%s.json, %s: it asks something else, or has another right answer, than before under the same id. The "
+                                "app would count it as already done: give it a new id." % (lesson, name))
+    gone += ["the cheat-sheet item %r" % i for i in sorted(old_items - new_items)]
+    if gone and not record.get("goneAsked") and not last:
+        record["goneAsked"] = True
+        problems.append("These are gone, and with them what he did there: %s. If the request calls for that, leave it so. If they were "
+                        "only renamed, give them their old ids back." % ", ".join(gone[:20]))
+    return problems
+
+
+def can_retry(server, record):
+    update = server.updates.load(record["updateId"]) if record.get("state") in ("failed", "stopped") else None
+    return bool(update and update["state"] == "failed" and update["buildId"] == record["id"]
+                and os.path.isfile(os.path.join(course_dir(server, record), "course.json")))
+
+
+def undo_problem(server, record):
+    """Why this update cannot be undone, or None. Only the newest one, and only while
+    the course is as it left it: anything else would throw away later work."""
+    if record.get("state") != "done" or record.get("undone") or not os.path.isdir(before_dir(server, record)):
+        return "There is no old version to put back."
+    if folder_hash(course_dir(server, record)) != record.get("after"):
+        return "The course has changed since, so the old version cannot be put back."
+    return None
+
+
+def undo_update(server, record):
+    """Put the course back as it was before the update and publish it. Returns why it could not."""
+    home = server.drafts.dir(record["draftId"])
+    swap_course(server, record, before_dir(server, record), "after")
+    code, _, err = run_validator(server, publish=True)
+    if code != 0:
+        swap_course(server, record, os.path.join(home, "after"), "not-restored")
+        log("undo of %s failed: %s" % (record["id"], (err or "")[-400:]))
+        return "The old version does not pass today's checks, so the new one stays."
+    record["undone"] = True
+    build_log(server, record, "Put the old version back")
+    try:
+        copy_to_dist(server)
+    except OSError as error:
+        build_log(server, record, "Could not copy into dist/content (%s); run npm run build" % error)
+    return None
 
 
 def course_link(server, build):
@@ -2727,7 +3106,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path.startswith("/api/"):
             if url.path == "/api/state":
-                return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS), "accepts": ["note", "feedback"],
+                return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS), "accepts": ["note", "feedback", "update"],
                                         "settings": settings(self.server),
                                         "busy": self.server.current["proc"] is not None})
             if url.path == "/api/sessions":
@@ -2765,7 +3144,7 @@ class Handler(BaseHTTPRequestHandler):
                 record = self.server.builds.load(bid)
                 if not record:
                     return self._json(404, {"error": "no such build"})
-                return self._json(200, build_view(record))
+                return self._json(200, build_view(self.server, record))
             if url.path == "/api/note":
                 nid = (query.get("id") or [""])[0]
                 if not NOTE_ID.match(nid):
@@ -2807,6 +3186,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._seen_build(body)
             if path == "/api/note":
                 return self._note(body)
+            if path == "/api/update":
+                return self._update(body)
+            if path == "/api/update/retry":
+                return self._retry_update(body)
+            if path == "/api/update/undo":
+                return self._undo_update(body)
             if path == "/api/settings":
                 return self._settings(body)
             if path == "/api/feedback":
@@ -2923,7 +3308,59 @@ class Handler(BaseHTTPRequestHandler):
             elif isinstance(raw, dict) and isinstance(raw.get("id"), str) and FEEDBACK_ID.match(raw["id"]):
                 refused.append(raw["id"])
         saved = self.server.feedback.add(good) if good else []
+        for item in good:
+            if item.get("change"):
+                try:
+                    ask_update(self.server, item["courseId"], item["change"]["text"], item["lessonId"], item["thumb"],
+                               key="%s %s" % (item["id"], item["change"]["at"]))
+                except Invalid as error:  # a course that is gone: the feedback is kept all the same
+                    log("no update from feedback %s: %s" % (item["id"], error))
         return self._json(200, {"saved": saved, "refused": refused})
+
+    def _update(self, body):
+        """Ask for a change to a course that exists."""
+        text = body.get("text")
+        if not isinstance(text, str) or not text.strip() or len(text) > MAX_REASON:
+            raise Invalid("text must be 1 to %d characters" % MAX_REASON)
+        lesson = _str(body, "lessonId", 60, SLUG)
+        update = ask_update(self.server, body.get("courseId"), text.strip(), lesson)
+        return self._json(200, {"updateId": update["id"]})
+
+    def _update_build(self, body):
+        """The build record of an update, or None."""
+        bid = body.get("buildId")
+        if not isinstance(bid, str) or not JOB_ID.match(bid):
+            raise Invalid("bad build id")
+        record = self.server.builds.load(bid)
+        return record if record and record.get("update") else None
+
+    def _retry_update(self, body):
+        """Ask again for what an update that failed or was stopped had been asked for."""
+        server = self.server
+        record = self._update_build(body)
+        if not record:
+            return self._json(404, {"error": "no such update"})
+        with server.note_lock:
+            if not can_retry(server, record):
+                return self._json(409, {"error": "This update cannot be tried again."})
+            update = server.updates.load(record["updateId"])
+            save_update(server, update, state="queued", tries=0, buildId=None, message=None, received=now_iso())
+        server.note_wake.set()
+        return self._json(200, {"updateId": update["id"]})
+
+    def _undo_update(self, body):
+        server = self.server
+        record = self._update_build(body)
+        if not record:
+            return self._json(404, {"error": "no such update"})
+        if not server.turn_lock.acquire(blocking=False):
+            return self._json(409, {"error": "Rabbit Hole is busy with a course or a chat. Try again when it has finished."})
+        try:
+            record = server.builds.load(record["id"])
+            problem = undo_problem(server, record) or undo_update(server, record)
+        finally:
+            server.turn_lock.release()
+        return self._json(409, {"error": problem}) if problem else self._json(200, {"ok": True})
 
     def _settings(self, body):
         """Change data/settings.json; answers with all the settings."""
