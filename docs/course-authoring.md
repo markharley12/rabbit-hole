@@ -126,6 +126,7 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | What something looks like: a cross-section, a cutaway, a layout, a map of parts | `drawing` |
 | Kinds side by side, before and after, a thing being built up layer by layer | `drawing` with `frames` |
 | Something that moves, grows or happens over time: a plate, a valve, an orbit | `drawing` with a `slide` |
+| The same, with something measured as it goes: pressure in a beating heart, height and speed of a ball | `drawing` with a `slide` and `traces` |
 | Timing, sizes to scale, a count of things | `drawing` |
 | How one quantity depends on another; what happens if it grows; values over time | `graph` |
 | What passes through what, in which order | `box-diagram`, with `steps` |
@@ -175,6 +176,11 @@ layer being etched, a volcano. The CPU course (section 14) has seventeen more: t
   label that moves `"stops": [ { "x": 288 } ]`, the numbers that differ when the slider reaches its end (more stops for a path that bends;
   sizes and points can change too, so a chamber can fill and a valve can open). He drags it or presses Play. Look for the one thing in a course that is
   best seen moving, and give it this. The examples `seafloor` and `orbit` are in the same file. Not together with `frames`.
+- `traces`, with a `slide`, when something is measured while the thing moves: strips under the picture, each with up to three curves
+  over the slider's range, and one marker that goes along all of them. A chamber squeezes while its pressure rises and its volume falls.
+  Each curve is `points`, `[slider's number, value]`, from one end of the slider to the other. Put curves he should compare in one strip.
+  The picture and the curves must agree at every place. `bare` for a sketch without values. The values are facts, or say they are made
+  up. The example is `throw`.
 - Four to twelve shapes is usually plenty. Simplify as a textbook does; two simple drawings beat one crowded one.
 - The validator refuses a drawing with something outside the picture, a shape wholly covered, labels that
   overlap, cross an edge or have a line through them, and a label that points at nothing or at the wrong part.

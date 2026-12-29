@@ -125,7 +125,7 @@
       }
     },
     "drawing": {
-      "summary": "A labelled drawing of what a thing looks like, made of plain shapes: a cross-section, a cutaway, blocks with depth, a layout, a timeline, a curve. Parts can be tapped, and `frames` switch between versions (before and after, three kinds side by side, layer by layer). A `slide` sets it in motion.",
+      "summary": "A labelled drawing of what a thing looks like, made of plain shapes: a cross-section, a cutaway, blocks with depth, a layout, a timeline, a curve. Parts can be tapped, and `frames` switch between versions (before and after, three kinds side by side, layer by layer). A `slide` sets it in motion, and `traces` under it show what is measured meanwhile.",
       "params": {
         "type": "object",
         "additionalProperties": false,
@@ -160,6 +160,47 @@
               "to": { "type": "number" },
               "places": { "description": "Decimal places of the number shown.", "type": "integer", "minimum": 0, "maximum": 3 },
               "unit": { "type": "string", "minLength": 1, "maxLength": 20 }
+            }
+          },
+          "traces": {
+            "description": "Only with a slide: strips under the drawing, each with up to three curves over the slider's range, and one marker that moves along all of them with it. For quantities that change together as the thing moves: pressure and volume, voltage, height, speed.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "min", "max", "curves"],
+              "properties": {
+                "name": { "description": "What the strip measures, such as pressure.", "type": "string", "minLength": 1, "maxLength": 28 },
+                "min": { "description": "The value at the strip's bottom edge.", "type": "number" },
+                "max": { "description": "The value at its top edge.", "type": "number" },
+                "unit": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "places": { "description": "Decimal places of the values shown.", "type": "integer", "minimum": 0, "maximum": 3 },
+                "bare": { "description": "Show no values, for a sketch of a shape whose numbers mean nothing, or where the value is the answer.", "type": "boolean" },
+                "curves": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["name", "tone", "points"],
+                    "properties": {
+                      "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+                      "tone": { "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey"] },
+                      "dash": { "type": "boolean" },
+                      "points": {
+                        "description": "[slider's number, value], from one end of the slider to the other, joined by straight lines. The sharper the bend, the closer the points.",
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 80,
+                        "items": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "items": false, "minItems": 2 }
+                      }
+                    }
+                  }
+                }
+              }
             }
           },
           "frames": {

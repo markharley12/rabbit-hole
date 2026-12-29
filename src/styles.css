@@ -2827,6 +2827,12 @@ a {
   vertical-align: middle;
 }
 .w-graph-key output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.w-traces figure { margin: 8px 0 0; }
+.w-traces figcaption { font-size: 13px; font-weight: 600; }
+.w-traces .w-graph-key { margin-top: 2px; }
+.w-trace-strip { fill: none; stroke: var(--line); }
+.w-trace-zero { stroke: var(--line); stroke-dasharray: 3 3; }
+.w-trace-now { stroke: var(--fg); stroke-width: 1; }
 .graph .w-readout > div { display: contents; }
 .w-draw-slide {
   grid-template-columns: 1fr auto;

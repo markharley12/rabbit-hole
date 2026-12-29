@@ -1238,6 +1238,20 @@ class Drawings(unittest.TestCase):
         line = {"kind": "line", "points": [[10, 60], [20, 60]], "stops": [{"points": [[1, 2], [3, 4], [5, 6]]}]}
         self.assertIn("every stop must give 2 points", self.errors({**sea, "shapes": [*sea["shapes"], line]}))
 
+    def test_traces_run_the_slider_s_whole_way_inside_their_strip(self):
+        throw = self.drawings["throw"]
+        strip = throw["traces"][1]
+        def changed(points, **more):
+            return self.errors({**throw, "traces": [{**strip, **more, "curves": [{**strip["curves"][0], "points": points}]}]})
+        self.assertEqual(changed([[0, 20], [4, -20]]), "")
+        self.assertIn("must run from 0 to 4", changed([[0, 20], [3, -10]]))
+        self.assertIn("one way along the slider", changed([[0, 20], [3, 1], [2, 0], [4, -20]]))
+        self.assertIn("leaves its strip at 4", changed([[0, 20], [4, -30]]))
+        self.assertIn("min must be below max", changed([[0, 20], [4, -20]], min=30))
+        self.assertIn("two curves have this name", self.errors({**throw, "traces": [strip, {**strip, "name": "again"}]}))
+        still = {k: v for k, v in throw.items() if k != "slide"}
+        self.assertIn("give the drawing a `slide`", self.errors({**still, "shapes": still["shapes"][:2]}))
+
     def test_a_block_and_a_curve_are_where_the_app_draws_them(self):
         front, top, side = vc.shape_outlines({"kind": "block", "x": 10, "y": 50, "w": 20, "h": 30, "d": 10, "z": 4, "tone": "red"})
         self.assertEqual((front[0], top[2], side[2]), ((12, 48), (37, 43), (37, 73)))

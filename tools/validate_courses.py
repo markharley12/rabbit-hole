@@ -1008,6 +1008,8 @@ def check_drawing(params: dict, where: str, report: Report):
         if moving:
             report.add(where, f"{moving[0][0]} has stops, but there is no `slide` to move it")
             return
+        if "traces" in params:
+            report.add(where, "`traces` follow a slider: give the drawing a `slide`")
         return check_still(params, where, report)
     before = len(report.errors)
     if "frames" in params:
@@ -1016,6 +1018,8 @@ def check_drawing(params: dict, where: str, report: Report):
         report.add(where, "nothing has `stops`, so the slider moves nothing")
     if params["slide"]["from"] == params["slide"]["to"]:
         report.add(where, "slide: from and to are the same number")
+    else:
+        check_traces(params, where, report)
     for name, thing in moving:
         for key in sorted({k for s in thing["stops"] for k in s}):
             if key not in thing:
@@ -1039,6 +1043,28 @@ def check_drawing(params: dict, where: str, report: Report):
                 report.add(where, f"with the slider at {t:.0%}: {said}")
     for name in sorted(set.intersection(*hidden)):
         report.add(where, f"{name} cannot be seen at any place of the slider: later shapes cover it")
+
+
+def check_traces(params: dict, where: str, report: Report):
+    """The strips under a moving drawing: every curve runs the slider's whole way, forwards, inside its strip."""
+    start, end = params["slide"]["from"], params["slide"]["to"]
+    names = [c["name"] for strip in params.get("traces", []) for c in strip["curves"]]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        report.add(where, f"trace {name!r}: two curves have this name")
+    for strip in params.get("traces", []):
+        if strip["min"] >= strip["max"]:
+            report.add(where, f"strip {strip['name']!r}: min must be below max")
+            continue
+        for curve in strip["curves"]:
+            along = [(x - start) / (end - start) for x, _ in curve["points"]]
+            if any(b <= a for a, b in zip(along, along[1:])):
+                report.add(where, f"trace {curve['name']!r}: its points must go one way along the slider, from {start:g} to {end:g}")
+            elif abs(along[0]) > 1e-6 or abs(along[-1] - 1) > 1e-6:
+                report.add(where, f"trace {curve['name']!r}: it must run from {start:g} to {end:g}, the slider's ends")
+            for x, y in curve["points"]:
+                if not strip["min"] <= y <= strip["max"]:
+                    report.add(where, f"trace {curve['name']!r} leaves its strip at {x:g}: {y:g} is not from {strip['min']:g} to {strip['max']:g}")
+                    break
 
 
 def check_still(params: dict, where: str, report: Report, covered: set[str] | None = None):
