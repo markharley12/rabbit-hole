@@ -1131,6 +1131,30 @@ class BoxDiagrams(unittest.TestCase):
                     self.assertIn(needle, self.errors(self.cpu))
 
 
+class Trusses(unittest.TestCase):
+    def test_the_examples_stand_and_what_would_fold_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/trusses.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "truss", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        tri, war = fixture["triangle"], fixture["warren"]
+        # The right number of bars, but one panel has two and another none.
+        square = {"joints": [{"id": i, "at": at} for i, at in (("A", [40, 120]), ("B", [100, 120]), ("C", [160, 120]), ("D", [40, 60]), ("E", [100, 60]), ("F", [160, 60]))],
+                  "bars": [["A", "B"], ["B", "C"], ["D", "E"], ["E", "F"], ["A", "D"], ["B", "E"], ["C", "F"], ["A", "E"], ["D", "B"]], "pin": "A", "roller": "C",
+                  "load": {"size": 1, "unit": "kN", "at": "B", "joints": ["B"]}}
+        for name, changes, says in (("triangle", {"bars": [*tri["bars"][:2], ["C", "X"]]}, "no such joint: ['X']"), ("warren", {"bars": war["bars"][:-1]}, "it would fold"),
+                                    ("warren", {"bars": [*war["bars"], ["A", "G"]]}, "by balance alone"), ("warren", square, "would fold or slide"),
+                                    ("triangle", {"load": {**tri["load"], "joints": ["C", "A"]}}, "straight into its support"), ("triangle", {"height": 170}, "too near the edge"),
+                                    ("triangle", {"roller": "A"}, "two different joints"), ("triangle", {"load": {**tri["load"], "joints": ["A"]}}, "must be one of")):
+            self.assertIn(says, errors(name, **changes))
+
+
 class Networks(unittest.TestCase):
     def test_the_examples_pass_and_what_would_mislead_is_refused(self):
         fixture = json.loads((ROOT / "tools/tests/fixtures/networks.json").read_text())

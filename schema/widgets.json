@@ -353,6 +353,45 @@
         }
       }
     },
+    "truss": {
+      "summary": "A frame of straight bars joined by pins that works out its own forces: he taps a joint to put the load there and sees every bar turn blue (pulled) or red (pushed), thicker for a larger force, and taps a bar to read its force. For bridges, roofs, cranes, towers.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alt", "height", "joints", "bars", "pin", "roller", "load"],
+        "properties": {
+          "alt": { "description": "What the picture shows, in words, for a screen reader.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "height": { "description": "Height of the picture; it is 320 wide.", "type": "integer", "minimum": 80, "maximum": 320 },
+          "joints": {
+            "description": "The pins, drawn to scale: the forces follow from the angles in the picture. Name them with one letter; a bar is named by its two.",
+            "type": "array", "minItems": 3, "maxItems": 14,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "at"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[A-Z]$" },
+                "at": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "items": false, "minItems": 2 }
+              }
+            }
+          },
+          "bars": {
+            "description": "Pairs of joints. A truss that can be worked out has twice as many bars as joints, less three.",
+            "type": "array", "minItems": 3, "maxItems": 25,
+            "items": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": "string" }], "items": false, "minItems": 2 }
+          },
+          "pin": { "description": "The joint on the support that holds both ways.", "type": "string" },
+          "roller": { "description": "The joint on the support that only holds up.", "type": "string" },
+          "load": {
+            "type": "object", "additionalProperties": false, "required": ["size", "unit", "at", "joints"],
+            "properties": {
+              "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000 },
+              "unit": { "type": "string", "minLength": 1, "maxLength": 6 },
+              "at": { "description": "The joint it is on at the start.", "type": "string" },
+              "joints": { "description": "The joints he may put it on.", "type": "array", "minItems": 1, "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
     "network": {
       "summary": "Places joined by links, to play with: he taps two places and sees the shortest way between them and what it costs, and taps a link to cut it and see the way change. For computer networks, routes, food webs, anything where what is joined to what decides what can happen.",
       "params": {

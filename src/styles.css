@@ -2827,6 +2827,29 @@ a {
   vertical-align: middle;
 }
 .w-graph-key output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.w-truss-bar,
+.w-truss-joint.can { cursor: pointer; outline: none; }
+.w-truss-bar { --tone: var(--muted); }
+.w-truss-bar.pulled { --tone: var(--b0); }
+.w-truss-bar.pushed { --tone: var(--b1); }
+.w-truss-bar line { stroke: var(--tone); }
+.w-truss-bar.idle line:not(.w-net-touch) { stroke-dasharray: 5 4; }
+.w-truss-bar .w-net-touch { stroke: transparent; stroke-width: 18; }
+.w-truss-bar .w-truss-halo { stroke: color-mix(in srgb, var(--tone) 30%, var(--surface)); stroke-width: 15; stroke-linecap: round; }
+.w-truss-bar:focus-visible .w-net-touch,
+.w-truss-joint.can:focus-visible .w-truss-touch { stroke-width: 3; stroke: color-mix(in srgb, var(--fg) 25%, transparent); }
+.w-truss-joint circle { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+.w-truss-joint.can circle { stroke: var(--b3); stroke-width: 2.5; }
+.w-truss-joint .w-truss-touch,
+.w-truss-joint.can .w-truss-touch { fill: transparent; stroke: none; }
+.truss svg text { font-size: 12px; }
+.truss svg .w-truss-joint text { font-size: 11px; }
+.w-truss-support path { fill: color-mix(in srgb, var(--muted) 30%, var(--surface)); stroke: var(--muted); }
+.w-truss-load path { fill: none; stroke: var(--b3); stroke-width: 3; }
+.truss svg text { font-weight: 600; text-anchor: middle; fill: var(--fg); }
+.w-truss-key li::before { content: ''; display: inline-block; width: 18px; height: 5px; margin-right: 6px; vertical-align: middle; background: var(--muted); }
+.w-truss-key .pulled::before { background: var(--b0); }
+.w-truss-key .pushed::before { background: var(--b1); }
 .w-traces figure { margin: 8px 0 0; }
 .w-traces figcaption { font-size: 13px; font-weight: 600; }
 .w-traces .w-graph-key { margin-top: 2px; }

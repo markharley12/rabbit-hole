@@ -531,8 +531,70 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_drawing(params, at, report)
     if widget["name"] == "graph":
         check_graph(params, at, report)
+    if widget["name"] == "truss":
+        check_truss(params, at, report)
     if widget["name"] == "network":
         check_network(params, at, report)
+
+
+def check_truss(params: dict, where: str, report: Report):
+    """A truss that stands up, whose forces can be worked out, inside the picture (the sums are those of src/widgets/truss-math.ts)."""
+    joints, bars, load = {j["id"]: j["at"] for j in params["joints"]}, params["bars"], params["load"]
+    if len(joints) < len(params["joints"]):
+        report.add(where, "joint ids repeat")
+    named = {*(e for bar in bars for e in bar), params["pin"], params["roller"], load["at"], *load["joints"]}
+    if missing := sorted(named - set(joints)):
+        return report.add(where, f"no such joint: {missing}")
+    if len({frozenset(bar) for bar in bars}) < len(bars) or any(a == b for a, b in bars):
+        return report.add(where, "a bar joins two different joints, and only one bar joins the same two")
+    if params["pin"] == params["roller"]:
+        return report.add(where, "pin and roller must be two different joints")
+    if load["at"] not in load["joints"]:
+        report.add(where, "load: `at` must be one of its `joints`")
+    if on := sorted({params["pin"], params["roller"]} & set(load["joints"])):
+        report.add(where, f"a load on {on} goes straight into its support: leave it out of the load's joints")
+    lowest = max(y for _, y in joints.values())
+    for i, (x, y) in joints.items():
+        above, below = 10, 10
+        if i in (params["pin"], params["roller"]):
+            below = 38
+        if i in load["joints"]:
+            above, below = (above, 56) if y == lowest else (56, below)
+        if x < 20 or x > DRAW_WIDTH - 20 or y < above or y > params["height"] - below:
+            report.add(where, f"joint {i} is too near the edge: keep 20 at the sides, {above} above and {below} below it, for its support and load")
+        for j, other in joints.items():
+            if i < j and math.dist((x, y), other) < 30:
+                report.add(where, f"joints {i} and {j} are closer than 30: too close to tap apart")
+        for a, b in bars:
+            if i not in (a, b) and crosses(joints[a], joints[b], (x, y), (8, 8)):
+                report.add(where, f"bar {a}{b} runs through joint {i}: make it two bars")
+    if len(bars) + 3 != 2 * len(joints):
+        few = len(bars) + 3 < 2 * len(joints)
+        return report.add(where, f"{len(joints)} joints need {2 * len(joints) - 3} bars, not {len(bars)}: " + ("it would fold" if few else "the forces could not be worked out by balance alone"))
+    if not truss_stands(joints, bars, params["pin"], params["roller"]):
+        report.add(where, "this truss would fold or slide: some part is not held by triangles")
+
+
+def truss_stands(joints: dict, bars: list, pin: str, roller: str) -> bool:
+    """Whether every joint's balance has one answer: Gauss with the largest pivot."""
+    row = {i: 2 * n for n, i in enumerate(joints)}
+    size = 2 * len(joints)
+    m = [[0.0] * size for _ in range(size)]
+    for k, (a, b) in enumerate(bars):
+        dx, dy = joints[b][0] - joints[a][0], joints[b][1] - joints[a][1]
+        long = math.hypot(dx, dy) or 1
+        for joint, sign in ((a, 1), (b, -1)):
+            m[row[joint]][k], m[row[joint] + 1][k] = sign * dx / long, sign * dy / long
+    m[row[pin]][size - 3] = m[row[pin] + 1][size - 2] = m[row[roller] + 1][size - 1] = 1
+    for c in range(size):
+        best = max(range(c, size), key=lambda r: abs(m[r][c]))
+        if abs(m[best][c]) < 1e-6:
+            return False
+        m[c], m[best] = m[best], m[c]
+        for r in range(c + 1, size):
+            f = m[r][c] / m[c][c]
+            m[r] = [x - f * y for x, y in zip(m[r], m[c])]
+    return True
 
 
 def check_network(params: dict, where: str, report: Report):

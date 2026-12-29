@@ -131,6 +131,7 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | How one quantity depends on another; what happens if it grows; values over time | `graph` |
 | What passes through what, in which order | `box-diagram`, with `steps` |
 | What is joined to what, and what happens if a link goes | `network` |
+| Which bars of a frame are pulled and which pushed, as the load moves | `truss` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
 Rules for all of them:
@@ -213,6 +214,14 @@ Good questions sit on it: "which one link cuts the network in two?", "how many c
 middle on a picture 320 wide, 30 high and 6.6 a character plus 12 wide; keep other links from running behind it. `cost` on every link, with a `unit`, when
 the ways differ in time or distance. If the question can be read straight off by tapping, ask for the reason instead.
 Example: `tools/tests/fixtures/networks.json`.
+
+### truss
+
+A frame of straight bars and pins that works out its own forces. He taps a joint to move the load and every bar turns blue (pulled) or red (pushed), thicker
+for more, and a tapped bar says its force. Draw it to scale, since the forces follow from the angles. Joints are single letters, bars are pairs, and
+there are twice as many bars as joints less three, all in triangles; the validator refuses one that would fold. The weight of the bars is left out: say so.
+It gives the answers away, so ask what they show: which bar changes from pulled to pushed as the load crosses, which carries nothing, why the middle
+of the lower edge works hardest. Example: `tools/tests/fixtures/trusses.json`.
 
 ### box-diagram
 
