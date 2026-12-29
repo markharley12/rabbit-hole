@@ -29,6 +29,15 @@ export const sortValues = (block: SortBlock, placed: Placement, seed: string): R
   seed,
 })
 
+/** How wide each group's button must be, in px, when every item is short enough to sit on one line with its buttons on a phone; else null. */
+export function besideWidth(block: SortBlock): number | null {
+  const longest = (texts: string[]) => Math.max(...texts.map((t) => t.length))
+  // A group's name may take two lines, so its longest word is what counts.
+  const button = Math.max(48, Math.ceil(longest(block.groups.flatMap((g) => g.name.split(' '))) * 7.2 + 14), Math.ceil((longest(block.groups.map((g) => g.name)) * 7.2) / 1.6 + 14))
+  const item = longest(block.items.map((i) => i.text)) * 8.4
+  return item + 10 + block.groups.length * (button + 6) <= 330 ? button : null
+}
+
 export const allPlaced = (block: SortBlock, placed: Placement) => block.items.every((i) => placed[i.id])
 
 export type SortVerdict = { status: 'correct' } | { status: 'wrong'; right: number; firstOut: SortItem }

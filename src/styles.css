@@ -2393,6 +2393,28 @@ a {
   border-color: var(--b2);
   background: var(--b2);
 }
+/* Short things sit on one line with their buttons. */
+.sort-list.beside .sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  padding: 6px 8px 6px 12px;
+}
+.sort-list.beside .sort-row > :first-child {
+  flex: 1 1 0;
+}
+.sort-list.beside .sort-groups {
+  margin-top: 0;
+}
+.sort-list.beside .sort-group {
+  flex: 0 0 var(--group);
+  padding: 4px 1px;
+  font-size: 13.5px;
+}
+.sort-list.beside .sort-say {
+  flex: 1 0 100%;
+}
 .sort-say {
   margin-top: 8px;
   font-size: 15px;
