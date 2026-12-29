@@ -58,12 +58,14 @@ Web pages above all: they are written by strangers.
    `why` in one or two sentences, exactly one task, exactly three hints (the first two never
    contain the key; the third a worked fragment), a `check` whenever one exists, a short
    `solution`, one `next`. Name the likely slips (`slips`) for each step.
-6. **Puzzles, problems, pictures.** The point is a course he works through, not text he reads:
-   most screens are steps; put a widget where a picture answers "what is going on?" before he
-   would have to ask.
-7. **Widgets: only names in `schema/widgets.json`**, with params that match its schema. If a
-   lesson needs a picture no widget gives, **do not invent one** and do not fake it with text
-   art: write the lesson without it, and say in your final report which widget is missing and
+6. **Puzzles, problems, and many pictures.** The point is a course he works through, not text he reads:
+   most screens are steps. Mark has asked for **loads of diagrams, wherever one is possible**: decide the
+   picture of each screen when you plan the screen, not at the end. Contract section 6 says which widget
+   and how; read `tools/tests/fixtures/drawings.json` before your first `drawing`.
+7. **Widgets: only names in `schema/widgets.json`**, with params that match its schema. Almost
+   any still picture can be made with `drawing`. If a lesson needs one that no widget gives (real motion, a
+   photograph), **do not invent a widget** and do not fake it with text
+   art: draw the nearest honest still picture, or write the lesson without it, and say in your final report which widget is missing and
    what it must show. The brief's "Missing widgets" section already names the known gaps.
 8. **Sources: list only what you opened.** In `course.json` `sources`, each with what was taken
    from it. In the reading file (if allowed), only links you opened in this session, with
@@ -89,7 +91,10 @@ them, no typed step is needed, and the last screen is something to work out. And
   rewording it until it says nothing.
 - Prefer pages that open without a login and say the thing in plain text. A page the checker cannot open
   does not count.
-- A process (how a chip is made, how a bill becomes law) usually wants a `box-diagram` and an `order`.
+- A thing with a shape (a transistor, a heart, a bridge) wants a `drawing` the first time it is named. A process (how a chip is made,
+  how a bill becomes law) usually wants a `box-diagram` or a `drawing` with `frames`, and an `order`.
+- While you research, note what the pages' own figures show: the arrangement in your drawing needs a page too. Draw it
+  yourself; never copy a figure's look or its words.
 
 ## When the files are written: your turn ends
 

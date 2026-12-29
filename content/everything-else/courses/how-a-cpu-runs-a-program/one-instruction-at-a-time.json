@@ -170,6 +170,27 @@
       ],
       "why": "Nothing tells the CPU which instruction comes next except this one number.",
       "prompt": "Each instruction is 4 bytes long, and every byte in memory has its own address. The program counter holds 400. The CPU fetches 3 instructions, one after another. What does the program counter hold now?",
+      "widget": {
+        "name": "drawing",
+        "caption": "Each cell is one byte of memory.",
+        "params": {
+          "alt": "A row of memory cells, one byte each. The first four, from address 400, hold the first instruction. The program counter points at 400.",
+          "height": 130,
+          "shapes": [
+            {"kind": "rect", "x": 4, "y": 60, "w": 26, "h": 30, "tone": "blue", "repeat": {"cols": 4, "dx": 26}},
+            {"kind": "rect", "x": 108, "y": 60, "w": 26, "h": 30, "tone": "plain", "repeat": {"cols": 8, "dx": 26}},
+            {"kind": "line", "points": [[17, 24], [17, 57]], "arrow": "end", "thick": true, "tone": "red"},
+            {"kind": "line", "points": [[4, 100], [108, 100]], "arrow": "both"},
+            {"kind": "line", "points": [[108, 100], [212, 100]], "arrow": "both"}
+          ],
+          "labels": [
+            {"text": "400", "at": [17, 75]},
+            {"text": "Program counter", "at": [30, 18], "align": "start"},
+            {"text": "1st instruction", "at": [56, 115]},
+            {"text": "2nd", "at": [160, 115]}
+          ]
+        }
+      },
       "answer": {
         "fields": [
           {
@@ -213,6 +234,25 @@
       "title": "Jumping",
       "why": "Loops and `if`s do not run straight down the list.",
       "prompt": "An `if` turns out false, so the program must skip its next 5 instructions. What does the CPU change to do that?",
+      "widget": {
+        "name": "drawing",
+        "caption": "Where it is, and where it has to go.",
+        "params": {
+          "alt": "A list of instructions from top to bottom. After the if come five that must be skipped, then the one to run next.",
+          "height": 230,
+          "shapes": [
+            {"kind": "rect", "x": 90, "y": 14, "w": 140, "h": 22, "tone": "blue"},
+            {"kind": "rect", "x": 90, "y": 44, "w": 140, "h": 20, "tone": "plain", "dash": true, "repeat": {"rows": 5, "dy": 26}},
+            {"kind": "rect", "x": 90, "y": 180, "w": 140, "h": 22, "tone": "green"},
+            {"kind": "line", "points": [[90, 25], [50, 45], [40, 108], [50, 170], [86, 191]], "curve": true, "arrow": "end", "tone": "red"}
+          ],
+          "labels": [
+            {"text": "if … (false)", "at": [160, 25]},
+            {"text": "Run this next", "at": [160, 191]},
+            {"text": "Skip\nthese 5", "at": [275, 108], "to": [228, 106]}
+          ]
+        }
+      },
       "options": [
         {
           "id": "counter",
@@ -255,6 +295,50 @@
       ],
       "why": "The next lesson makes this faster, so first find out what there is to beat.",
       "prompt": "A CPU's clock runs at 4 GHz, which is 4 ticks every nanosecond. Each of the 4 stages takes one clock cycle. How long is one cycle, and how long does one instruction take?",
+      "widget": {
+        "name": "drawing",
+        "caption": "The clock's signal at 4 GHz. It ticks each time it goes up.",
+        "params": {
+          "alt": "A square wave that rises and falls. Four of its ticks fit in one nanosecond.",
+          "height": 125,
+          "shapes": [
+            {
+              "kind": "line",
+              "points": [
+                [20, 70],
+                [20, 40],
+                [37.5, 40],
+                [37.5, 70],
+                [55, 70],
+                [55, 40],
+                [72.5, 40],
+                [72.5, 70],
+                [90, 70],
+                [90, 40],
+                [107.5, 40],
+                [107.5, 70],
+                [125, 70],
+                [125, 40],
+                [142.5, 40],
+                [142.5, 70],
+                [160, 70],
+                [160, 40],
+                [177.5, 40],
+                [177.5, 70],
+                [195, 70],
+                [195, 40],
+                [212.5, 40],
+                [212.5, 70]
+              ],
+              "tone": "blue",
+              "thick": true
+            },
+            {"kind": "line", "points": [[20, 85], [160, 85]], "arrow": "both"},
+            {"kind": "line", "points": [[195, 24], [230, 24]], "arrow": "both", "tone": "red"}
+          ],
+          "labels": [{"text": "1 nanosecond", "at": [90, 102]}, {"text": "one clock cycle", "at": [212, 11]}]
+        }
+      },
       "answer": {
         "fields": [
           {

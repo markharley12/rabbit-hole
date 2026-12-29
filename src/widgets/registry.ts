@@ -9,6 +9,8 @@ import { DescentPath } from './DescentPath.tsx'
 import type { DescentPathParams } from './DescentPath.tsx'
 import { DependentColumns } from './DependentColumns.tsx'
 import type { DependentColumnsParams } from './DependentColumns.tsx'
+import { Drawing } from './Drawing.tsx'
+import type { DrawingParams } from './Drawing.tsx'
 import { LineFitter } from './LineFitter.tsx'
 import type { LineFitterParams } from './LineFitter.tsx'
 import { PcaScatter } from './PcaScatter.tsx'
@@ -27,5 +29,6 @@ export const registry: Record<string, AnyWidget> = {
   'svd-geometry': SvdGeometry satisfies (props: { params: SvdGeometryParams }) => ReactNode,
   'pca-scatter': PcaScatter satisfies (props: { params: PcaScatterParams }) => ReactNode,
   'descent-path': DescentPath satisfies (props: { params: DescentPathParams }) => ReactNode,
+  drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
   'box-diagram': BoxDiagram satisfies (props: { params: BoxDiagramParams }) => ReactNode,
 }

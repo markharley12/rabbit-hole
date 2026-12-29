@@ -46,6 +46,7 @@ function markdownOf(block: Block): string[] {
     texts.push(block.prompt)
     block.items.forEach((i) => texts.push(i.text))
     Object.values(block.say ?? {}).forEach((say) => texts.push(say))
+    widget(block.widget)
     if (block.hint) texts.push(block.hint)
     if (block.solution) texts.push(block.solution)
     return texts
@@ -138,8 +139,7 @@ describe.each(courses)('course $course.id', ({ course, lessons, sheet }) => {
   it('names only widgets the app has', () => {
     for (const lesson of lessons) {
       for (const block of lesson.blocks) {
-        const own = block.type === 'order' ? undefined : block.widget
-        const widgets = [own, block.type === 'step' ? block.check?.widget : undefined].filter(Boolean) as WidgetRef[]
+        const widgets = [block.widget, block.type === 'step' ? block.check?.widget : undefined].filter(Boolean) as WidgetRef[]
         for (const widget of widgets) expect(Object.keys(registry), `${lesson.id}/${block.id}`).toContain(widget.name)
       }
     }

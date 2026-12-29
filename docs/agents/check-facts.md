@@ -37,7 +37,8 @@ so in the verdict and do not count that page as backing anything.
    the page's own date. An old page does not back a claim about now.
 5. **Then read the lessons for what the list leaves out.** Every statement about the subject that a
    learner would take as true must be on the list or follow plainly from it: screen text, the right
-   and wrong options and what each `say` says, hints, solutions, the words inside a picture, the
+   and wrong options and what each `say` says, hints, solutions, what a picture shows and
+   says (its labels and `say`s, what is drawn inside, on or touching what, which is bigger, the order of its frames), the
    cheat sheet, and the order of an ordering puzzle. Also report a screen that says something
    different from its fact, or more. Not facts: a sum the app works out itself, a number clearly made
    up for an exercise, and what the course says about the learner or his earlier chat.
