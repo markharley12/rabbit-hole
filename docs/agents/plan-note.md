@@ -49,7 +49,8 @@ page says and put the disagreement under "From the chat", so that the course can
 - **Plan the pictures with the lessons.** For each lesson, ask what a good teacher would draw on the board, and list it
   under Widgets. If the chat was about things with a shape (parts, layers, structures), he wants to see them.
 - **Plan what he does, lesson by lesson, so that no two lessons ask alike.** A new case to explain, a value read off a
-  picture, a prediction, a mistake to find, a sum with two steps. Never "which kind is this?" three times over.
+  picture, a prediction, a mistake to find, a sum with two steps. Never "which kind is this?" three times over. Name the kind of screen too:
+  tap the place in the picture, sort cases into groups, put in order, choose, or work out a number, and mix them (contract section 12).
 - **Unclear** gets the most care: give it a lesson, or a step that brings out the confusion and
   settles it. **More on** says where the later lessons go.
 - Claim only what the note says he covered. A thin note means a course that starts from the

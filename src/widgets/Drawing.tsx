@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from 'react'
+import { useContext, useEffect, useId, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { LINE, WIDTH, blockFaces, copies, isIn, moved, pathThrough, placeLabel } from './drawing-math.ts'
 import type { Label, Shape } from './drawing-math.ts'
 import { show } from './graph-math.ts'
+import { PickContext } from './pick.ts'
 
 export interface DrawingParams {
   alt: string
@@ -38,7 +39,8 @@ function Outline({ shape, marker }: { shape: Shape; marker: string }) {
 /**
  * A labelled drawing made of plain shapes. With parts, a tap on one (or on its label)
  * says what it is; with frames, a row of buttons shows one version at a time; with a
- * slide, a slider moves whatever has stops, and Play runs it from end to end.
+ * slide, a slider moves whatever has stops, and Play runs it from end to end. On a question
+ * answered by tapping the picture, a tap on a part picks it instead.
  */
 const PLAY_MS = 5000
 
@@ -46,6 +48,7 @@ export function Drawing({ params }: { params: DrawingParams }) {
   const { alt, height, parts = [], frames = [], slide, shapes, labels = [] } = params
   const [frame, setFrame] = useState(1)
   const [tapped, setTapped] = useState<string | null>(null)
+  const pick = useContext(PickContext)
   const marker = `draw-${useId().replace(/[^A-Za-z0-9-]/g, '')}`
 
   const [place, setPlace] = useState(0)
@@ -67,7 +70,8 @@ export function Drawing({ params }: { params: DrawingParams }) {
 
   const drawn = shapes.filter((s) => isIn(s, frame)).map((s) => moved(s, place))
   const named = labels.filter((l) => isIn(l, frame)).map((l) => moved(l, place))
-  const part = parts.find((p) => p.id === tapped)
+  const part = pick ? undefined : parts.find((p) => p.id === tapped)
+  const isOn = (id: string) => (pick ? pick.picked.has(id) : id === tapped)
   const nameOf = (id?: string) => parts.find((p) => p.id === id)?.name
 
   // One thing per part takes the keyboard and speaks its name: its first label, or else its first shape.
@@ -76,22 +80,24 @@ export function Drawing({ params }: { params: DrawingParams }) {
   const tap = (thing: Label | Shape) => {
     const id = thing.part
     if (!id) return {}
-    const press = { onClick: () => setTapped(id) }
+    const act = () => (pick ? pick.onPick(id) : setTapped(id))
+    const press = { onClick: act }
     if (spoken.get(id) !== thing) return press
     return {
       ...press,
       role: 'button',
       tabIndex: 0,
       'aria-label': nameOf(id),
-      'aria-pressed': id === tapped,
+      'aria-pressed': isOn(id),
       onKeyDown: (event: KeyboardEvent) => {
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
-        setTapped(id)
+        act()
       },
     }
   }
-  const classes = (base: string, thing: Label | Shape) => [base, thing.part && 'tap', thing.part && thing.part === tapped && 'on'].filter(Boolean).join(' ')
+  const classes = (base: string, { part: id }: Label | Shape) =>
+    [base, id && 'tap', id && isOn(id) && 'on', id && pick?.off.has(id) && 'off', id && pick?.right.has(id) && 'right'].filter(Boolean).join(' ')
 
   const say = part ?? frames[frame - 1]
   return (
@@ -190,14 +196,14 @@ export function Drawing({ params }: { params: DrawingParams }) {
         </div>
       )}
       {(parts.length > 0 || frames.length > 0) && (
-        <div className="w-draw-say" aria-live="polite">
+        <div className={pick ? 'w-draw-say short' : 'w-draw-say'} aria-live="polite">
           {say ? (
             <>
               <p className="w-box-name">{say.name}</p>
               <p>{say.say}</p>
             </>
           ) : (
-            <p className="w-box-hint">Tap a part to see what it is.</p>
+            <p className="w-box-hint">{!pick ? 'Tap a part to see what it is.' : pick.picked.size ? '' : 'Tap your answer in the picture.'}</p>
           )}
         </div>
       )}

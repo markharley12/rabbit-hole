@@ -285,6 +285,9 @@ class WhatIsAsked(unittest.TestCase):
         self.assertTrue(changed(choice, lambda b: b["options"][1].update(correct=True)))
         self.assertFalse(changed(order, lambda b: b["items"][0].update(text="C")))
         self.assertTrue(changed(order, lambda b: b["items"].reverse()))
+        sort = {"type": "sort", "items": [{"id": "a", "text": "A", "group": "x"}, {"id": "b", "text": "B", "group": "y"}]}
+        self.assertFalse(changed(sort, lambda b: (b["items"].reverse(), b["items"][0].update(text="C"))))
+        self.assertTrue(changed(sort, lambda b: b["items"][0].update(group="y")))
         self.assertTrue(changed(step, lambda b: b.update(type="text")))
 
 

@@ -121,6 +121,8 @@ export interface ChoiceOption {
   id: string
   text: string
   correct: boolean
+  /** The part of the screen's drawing that is this option: when every option has one, he answers by tapping the picture. */
+  part?: string
   /** Why it is right, or the misconception it catches. Required: an option without a reason teaches nothing. */
   say: string
 }
@@ -177,7 +179,34 @@ export interface OrderBlock {
   review?: boolean
 }
 
-export type Block = StepBlock | TextBlock | ChoiceBlock | OrderBlock
+export interface SortItem {
+  id: string
+  text: string
+  /** The id of the group it belongs in. */
+  group: string
+  /** Why it belongs there. Shown for every item once the question is done. */
+  say: string
+}
+
+/** Several cases to put in groups. An attempt's values are { sorted: "item:group,...", seed } (sort.ts). */
+export interface SortBlock {
+  type: 'sort'
+  id: string
+  title?: string
+  why?: string
+  prompt: string
+  widget?: WidgetRef
+  /** Two or three. */
+  groups: { id: string; name: string }[]
+  /** Three to six, shown shuffled. */
+  items: SortItem[]
+  hint?: string
+  solution?: string
+  next: string
+  review?: boolean
+}
+
+export type Block = StepBlock | TextBlock | ChoiceBlock | OrderBlock | SortBlock
 
 export interface Lesson {
   format: 1

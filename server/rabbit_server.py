@@ -605,9 +605,9 @@ def _record(value):
 
 
 # The screens the Ask tutor can be opened on (schema/lesson.schema.json).
-BLOCK_TYPES = ("step", "text", "choice", "order")
+BLOCK_TYPES = ("step", "text", "choice", "order", "sort")
 # Screens with an answer the tutor must hold back until canReveal (docs/agents/ask.md).
-ANSWERED = ("step", "choice", "order")
+ANSWERED = ("step", "choice", "order", "sort")
 
 
 def validate_context(ctx):
@@ -733,6 +733,11 @@ def context_text(ctx, files, fence):
                             json.dumps(block, ensure_ascii=False)))
             hints = "its one hint %s" % ("taken" if record.get("hints", 0) else "not taken")
             typed = "What he has picked now (option ids, not yet checked)"
+        elif kind == "sort":
+            lines.append("A sorting question (verbatim JSON, with the `group` each item belongs in for your eyes only: do not "
+                         "say where an item goes until canReveal is true or it is solved or shown): %s" % json.dumps(block, ensure_ascii=False))
+            hints = "its one hint %s" % ("taken" if record.get("hints", 0) else "not taken")
+            typed = "Where he has put them now (item:group, not yet checked)"
         else:
             lines.append("An ordering puzzle (verbatim JSON). For your eyes only: `items` are listed in the CORRECT "
                          "order; do not give the order, or the place of more than one line, until canReveal is true or "
@@ -3064,6 +3069,8 @@ def what_is_asked(block):
         return [kind, sorted([o.get("id"), bool(o.get("correct"))] for o in block.get("options") or [])]
     if kind == "order":
         return [kind, [i.get("id") for i in block.get("items") or []]]
+    if kind == "sort":
+        return [kind, sorted([i.get("id"), i.get("group")] for i in block.get("items") or [])]
     return [kind]
 
 

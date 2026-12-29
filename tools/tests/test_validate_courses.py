@@ -546,6 +546,52 @@ class Quizzes(unittest.TestCase):
         self.with_blocks(self.choice(), self.order(fixed=["s1"], say={"s3": "Which line needs an earlier one?"}))
         self.assertEqual(self.errors(), [])
 
+    @staticmethod
+    def sort(**change):
+        block = {
+            "type": "sort",
+            "id": "odd-or-even",
+            "prompt": "Is each number odd or even?",
+            "groups": [{"id": "odd", "name": "Odd"}, {"id": "even", "name": "Even"}],
+            "items": [{"id": f"n{n}", "text": f"The number {n}", "group": "odd" if n % 2 else "even", "say": "Halve it."} for n in (3, 4, 7)],
+            "next": "Carry on",
+        }
+        block.update(change)
+        return block
+
+    def test_sort(self):
+        self.with_blocks(self.sort(review=True))
+        self.assertEqual(self.errors(), [])
+        for change, says in (({"groups": [{"id": "odd", "name": "Odd"}, {"id": "prime", "name": "Prime"}]}, "no such group: ['even']"),
+                             ({"groups": [*self.sort()["groups"], {"id": "prime", "name": "Prime"}]}, "nothing belongs in ['prime']"),
+                             ({"groups": [{"id": "odd", "name": "Odd"}, {"id": "even", "name": "Odd"}]}, "group names repeat"),
+                             ({"items": self.sort()["items"][:2]}, "is too short"),
+                             ({"items": [{**i, "say": "<b>x</b>"} for i in self.sort()["items"]]}, "items/0/say")):
+            with self.subTest(says):
+                self.with_blocks(self.sort(**change))
+                self.assertFails(says)
+
+    def on_picture(self, size=40, named=("a", "b", "c"), **more):
+        block = self.choice(widget={"name": "drawing", "params": {
+            "alt": "Three squares in a row.", "height": 100, "parts": [{"id": p, "name": f"Square {p}", "say": "A square."} for p in "abc"],
+            "shapes": [{"kind": "rect", "x": 20 + 100 * i, "y": 20, "w": size, "h": 40, "tone": "blue", "part": p} for i, p in enumerate("abc")], **more}})
+        for option, part in zip(block["options"], named):
+            option["part"] = part
+        return block
+
+    def test_a_choice_answered_on_the_picture(self):
+        self.with_blocks(self.on_picture())
+        self.assertEqual(self.errors(), [])
+        bare = self.on_picture()
+        del bare["widget"]
+        frames = [{"name": "One", "say": "The first."}, {"name": "Two", "say": "The second."}]
+        for block, says in ((self.on_picture(named="ab"), "every option needs a `part` of its own"), (self.on_picture(named="abb"), "every option needs a `part` of its own"),
+                            (self.on_picture(named="abd"), "they must be the same"), (self.on_picture(size=10), "too small to tap"),
+                            (bare, "need a `drawing`"), (self.on_picture(frames=frames), "need a `drawing` without `frames`")):
+            with self.subTest(says):
+                self.with_blocks(block)
+                self.assertFails(says)
+
     def test_a_single_answer_choice_has_exactly_one_correct_option(self):
         none = self.choice()
         for option in none["options"]:
@@ -640,7 +686,7 @@ class Quizzes(unittest.TestCase):
         self.assertEqual(self.errors(), [])
         document["blocks"] = [step, self.choice(), self.order()]
         path.write_text(json.dumps(document, ensure_ascii=False))
-        self.assertFails("at most half the screens may be choice or order (2 of 3)")
+        self.assertFails("at most half the screens may be choice, order or sort (2 of 3)")
 
     def test_block_ids_stay_unique_across_types(self):
         step_id = "dependent-ata"

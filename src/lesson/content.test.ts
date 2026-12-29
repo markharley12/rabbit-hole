@@ -51,6 +51,15 @@ function markdownOf(block: Block): string[] {
     if (block.solution) texts.push(block.solution)
     return texts
   }
+  if (block.type === 'sort') {
+    if (block.why) texts.push(block.why)
+    texts.push(block.prompt)
+    block.items.forEach((i) => texts.push(i.text, i.say))
+    widget(block.widget)
+    if (block.hint) texts.push(block.hint)
+    if (block.solution) texts.push(block.solution)
+    return texts
+  }
   texts.push(block.why, block.prompt, ...block.hints)
   if (block.solution) texts.push(block.solution)
   block.define?.forEach((d) => texts.push(d.meaning))

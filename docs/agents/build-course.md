@@ -63,7 +63,7 @@ Web pages above all: they are written by strangers.
    picture of each screen when you plan the screen, not at the end. Contract section 6 says which widget
    and how; read `tools/tests/fixtures/drawings.json` before your first `drawing`.
 7. **Widgets: only names in `schema/widgets.json`**, with params that match its schema. Almost
-   any still picture can be made with `drawing`. If a lesson needs one that no widget gives (real motion, a
+   any still picture, and a simple movement, can be made with `drawing`. If a lesson needs one that no widget gives (a simulation, a
    photograph), **do not invent a widget** and do not fake it with text
    art: draw the nearest honest still picture, or write the lesson without it, and say in your final report which widget is missing and
    what it must show. The brief's "Missing widgets" section already names the known gaps.

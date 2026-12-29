@@ -25,12 +25,13 @@
         "description": "Dispatched on type (not oneOf), so a mistake is reported against the right kind of block.",
         "type": "object",
         "required": ["type"],
-        "properties": { "type": { "enum": ["step", "text", "choice", "order"] } },
+        "properties": { "type": { "enum": ["step", "text", "choice", "order", "sort"] } },
         "allOf": [
           { "if": { "properties": { "type": { "const": "step" } } }, "then": { "$ref": "#/$defs/step" } },
           { "if": { "properties": { "type": { "const": "text" } } }, "then": { "$ref": "#/$defs/text" } },
           { "if": { "properties": { "type": { "const": "choice" } } }, "then": { "$ref": "#/$defs/choice" } },
-          { "if": { "properties": { "type": { "const": "order" } } }, "then": { "$ref": "#/$defs/order" } }
+          { "if": { "properties": { "type": { "const": "order" } } }, "then": { "$ref": "#/$defs/order" } },
+          { "if": { "properties": { "type": { "const": "sort" } } }, "then": { "$ref": "#/$defs/sort" } }
         ]
       }
     },
@@ -215,6 +216,7 @@
               "id": { "$ref": "#/$defs/slug" },
               "text": { "$ref": "#/$defs/markdown" },
               "correct": { "type": "boolean" },
+              "part": { "description": "The id of a part of the screen's drawing. When every option has one, he answers by tapping the picture and the texts are not shown until he has answered.", "$ref": "#/$defs/slug" },
               "say": { "description": "Why this option is right, or the specific misconception it catches. Shown when it is picked wrongly, and for every option once the question is done.", "$ref": "#/$defs/markdown" }
             }
           }
@@ -265,6 +267,56 @@
         "solution": { "description": "Shown once the puzzle is done.", "$ref": "#/$defs/markdown" },
         "next": { "description": "The one next action, as the button says it.", "type": "string", "minLength": 3, "maxLength": 50 },
         "review": { "description": "True when worth coming back to in spaced review. The prompt must make sense alone.", "type": "boolean" }
+      }
+    },
+    "sort": {
+      "description": "Several cases to put into two or three groups: which kind is each, which would happen, true or not. Use it in place of the same choice asked screen after screen. Every item says why it belongs where it does.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "prompt", "groups", "items", "next"],
+      "properties": {
+        "type": { "const": "sort" },
+        "id": { "$ref": "#/$defs/slug" },
+        "title": { "type": "string", "maxLength": 50 },
+        "why": { "description": "One or two sentences: why the difference matters.", "$ref": "#/$defs/markdown" },
+        "prompt": { "description": "What decides the group. Self-contained if the block is marked for review.", "$ref": "#/$defs/markdown" },
+        "widget": { "$ref": "#/$defs/widget" },
+        "groups": {
+          "description": "Two or three, shown as buttons under every item, in this order. Plain text, short enough to sit side by side on a phone.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name"],
+            "properties": {
+              "id": { "$ref": "#/$defs/slug" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 20 }
+            }
+          }
+        },
+        "items": {
+          "description": "Three to six cases, shown shuffled. Every group gets at least one. Texts must differ.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text", "group", "say"],
+            "properties": {
+              "id": { "$ref": "#/$defs/slug" },
+              "text": { "$ref": "#/$defs/markdown" },
+              "group": { "description": "The id of the group it belongs in.", "$ref": "#/$defs/slug" },
+              "say": { "description": "Why it belongs there. Shown under it once the question is done.", "$ref": "#/$defs/markdown" }
+            }
+          }
+        },
+        "hint": { "description": "One nudge, shown on request.", "$ref": "#/$defs/markdown" },
+        "solution": { "description": "Shown once the question is done: what the groups come down to.", "$ref": "#/$defs/markdown" },
+        "next": { "description": "The one next action, as the button says it.", "type": "string", "minLength": 3, "maxLength": 50 },
+        "review": { "description": "True when worth coming back to in spaced review. The prompt and items must make sense alone.", "type": "boolean" }
       }
     },
     "text": {

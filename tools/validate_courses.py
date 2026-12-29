@@ -478,6 +478,8 @@ def markdown_strings(block: dict):
         yield f"options/{i}/say", option["say"]
     for i, item in enumerate(block.get("items", [])):
         yield f"items/{i}/text", item["text"]
+        if "say" in item:
+            yield f"items/{i}/say", item["say"]
     for name, text in block.get("say", {}).items():
         yield f"say/{name}", text
     for i, item in enumerate(block.get("define", [])):
@@ -673,6 +675,45 @@ def check_choice(block: dict, where: str, report: Report):
         report.add(where, f"a single-answer question needs exactly one correct option (has {right}); set multiple for more")
     if right == len(options):
         report.add(where, "at least one option must be incorrect")
+    check_picked_parts(block, where, report)
+
+
+TAP_ROOM = 24  # units across, about as many pixels on a phone: smaller is hard to hit
+
+
+def check_picked_parts(block: dict, where: str, report: Report):
+    """A question answered by tapping its drawing: every option a part of it, and every part an option."""
+    named = [o["part"] for o in block["options"] if "part" in o]
+    if not named:
+        return
+    widget = block.get("widget", {})
+    if len(named) < len(block["options"]) or len(set(named)) < len(named):
+        report.add(where, "to answer on the picture, every option needs a `part` of its own")
+    elif widget.get("name") != "drawing" or "frames" in widget.get("params", {}):
+        report.add(where, "options with a `part` need a `drawing` without `frames` as the screen's widget")
+    elif set(named) != (parts := {p["id"] for p in widget["params"].get("parts", [])}):
+        report.add(where, f"the options are the parts {sorted(named)}, but the drawing has {sorted(parts)}: they must be the same")
+    else:
+        things = widget["params"]["shapes"]
+        for part in named:
+            faces = [f for s in things if s.get("part") == part and s["kind"] != "line" for f in shape_outlines(s)]
+            wide = [min(max(p[i] for p in f) - min(p[i] for p in f) for i in (0, 1)) for f in faces]
+            if max(wide, default=0) < TAP_ROOM and not any(l.get("part") == part for l in widget["params"].get("labels", [])):
+                report.add(where, f"the part {part!r} is too small to tap: give it a shape at least {TAP_ROOM} by {TAP_ROOM}, or a label")
+
+
+def check_sort(block: dict, where: str, report: Report):
+    """Every item in a real group, every group used, texts distinct."""
+    groups, items = [g["id"] for g in block["groups"]], block["items"]
+    for what, names in (("group ids", groups), ("group names", [g["name"] for g in block["groups"]]), ("item ids", [i["id"] for i in items]),
+                        ("item texts", [" ".join(i["text"].split()) for i in items])):
+        if len(set(names)) != len(names):
+            report.add(where, f"{what} repeat")
+    used = {i["group"] for i in items}
+    if used - set(groups):
+        report.add(where, f"no such group: {sorted(used - set(groups))}")
+    if set(groups) - used:
+        report.add(where, f"nothing belongs in {sorted(set(groups) - used)}: every group needs an item")
 
 
 def check_order(block: dict, where: str, report: Report):
@@ -1075,7 +1116,7 @@ def check_still(params: dict, where: str, report: Report, covered: set[str] | No
                 break
 
 
-QUIZ_TYPES = ("choice", "order")
+QUIZ_TYPES = ("choice", "order", "sort")
 
 
 FACT_LESSON_SCREENS = 5
@@ -1095,7 +1136,7 @@ def check_lesson_shape(lesson: dict, where: str, report: Report, by_facts: bool 
         report.add(where, "a lesson needs at least one step")
     quizzes = sum(1 for b in blocks if b["type"] in QUIZ_TYPES)
     if quizzes * 2 > len(blocks):
-        report.add(where, f"at most half the screens may be choice or order ({quizzes} of {len(blocks)})")
+        report.add(where, f"at most half the screens may be choice, order or sort ({quizzes} of {len(blocks)})")
 
 
 def check_lesson(lesson: dict, where: str, lesson_ids: set[str], node_ids: set[str], widget_validators: dict, report: Report, by_facts: bool = False):
@@ -1126,6 +1167,8 @@ def check_lesson(lesson: dict, where: str, lesson_ids: set[str], node_ids: set[s
             check_choice(block, at, report)
         elif block["type"] == "order":
             check_order(block, at, report)
+        elif block["type"] == "sort":
+            check_sort(block, at, report)
     check_lesson_shape(lesson, where, report, by_facts)
     if "sideQuest" in lesson:
         check_markdown(lesson["sideQuest"]["body"], f"{where} sideQuest", lesson_ids, node_ids, report)
@@ -1517,7 +1560,7 @@ def review_steps(course_dir: Path, course: dict) -> list[dict[str, str]]:
     marked = []
     for entry in course["lessons"]:
         lesson = json.loads((course_dir / f"{entry['id']}.json").read_text(encoding="utf-8"))
-        marked += [{"lesson": entry["id"], "step": b["id"]} for b in lesson["blocks"] if b.get("type") in ("step", "choice", "order") and b.get("review")]
+        marked += [{"lesson": entry["id"], "step": b["id"]} for b in lesson["blocks"] if b.get("type") in ("step", *QUIZ_TYPES) and b.get("review")]
     return marked
 
 

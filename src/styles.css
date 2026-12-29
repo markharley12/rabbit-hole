@@ -2339,6 +2339,64 @@ a {
   display: block;
   font-weight: 650;
 }
+.sort-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.sort-row {
+  padding: 10px 12px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 16px;
+}
+.sort-row.off {
+  border-color: var(--b1);
+  background: color-mix(in srgb, var(--b1) 8%, var(--surface));
+}
+.sort-row p {
+  margin: 0;
+}
+.sort-groups {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sort-group {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.sort-group:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.sort-group[aria-pressed='true'] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 650;
+}
+.sort-row.right .sort-group[aria-pressed='true'] {
+  border-color: var(--b2);
+  background: var(--b2);
+}
+.sort-say {
+  margin-top: 8px;
+  font-size: 15px;
+}
 .order-list {
   display: grid;
   gap: 8px;
@@ -2638,6 +2696,10 @@ a {
   stroke: var(--fg);
   stroke-width: 2.5;
 }
+.w-draw.off { stroke: var(--b1); stroke-width: 3; }
+.w-draw.right { stroke: var(--b2); stroke-width: 3; }
+/* Bold letters run slightly wider than the room a label is given: one at the very edge is not cut. */
+.drawing svg { overflow: visible; }
 .w-draw-label text {
   fill: var(--fg);
   font-size: 12px;
@@ -2680,6 +2742,7 @@ a {
   margin-top: 10px;
   font-size: 15px;
 }
+.w-draw-say.short { min-height: 24px; }
 .w-draw-say p {
   margin: 0 0 4px;
 }

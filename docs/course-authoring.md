@@ -331,8 +331,9 @@ app's cheat-sheet formulas come back too, as recall cards, with no work from you
 
 ## 12. Quiz and puzzle screens
 
-A **choice** is one question with two to five options; an **order** is three to seven lines to put
-in sequence. Both keep the step's record (attempts, hint, shown), are checked on the phone with no
+A **choice** is one question with two to five options, answered by tapping a row or **by tapping the picture**; a **sort** is
+three to six cases to put into two or three groups; an **order** is three to seven lines to put
+in sequence. All keep the step's record (attempts, hint, shown), are checked on the phone with no
 model, and can be marked `"review": true` (section 11).
 
 **Use one when a typed number cannot test the idea:**
@@ -340,7 +341,9 @@ model, and can be marked `"review": true` (section 11).
 - which statement is true, or which object could exist ("which of these could be $A^\mathsf{T}A$?");
 - why a step is valid ("what is $r$ perpendicular to?"), with the wrong reasons as the options;
 - what stays the same and what changes (tick every one);
-- the order of a proof, a derivation or an algorithm.
+- the order of a proof, a derivation or an algorithm (order);
+- which kind each of several cases is, or what happens to each (sort: never the same choice on one screen after another);
+- where something happens, or which piece does it (a choice on the picture).
 
 **Ask for thinking, not for what is still in view.** The best questions put the idea to a new case: what would happen if,
 why does this place have none, which of these cannot be, what is wrong with this. Weak ones, all seen in earlier courses:
@@ -349,6 +352,13 @@ why does this place have none, which of these cannot be, what is wrong with this
 - a prompt that says the answer in other words ("the plates slide past each other: which kind is it?");
 - the same question on the next screen with another example. Put the cases in one question, or change what is asked;
 - who said it, on what date, what share: a detail nobody needs in a month. Keep it, if at all, in a `say`.
+
+**Keep the question short.** At most about 45 words, and one thing to find; two only when the second follows from the first. A set-up
+longer than that belongs on the text screen before, or in the picture. The shape to avoid is four sentences of numbers and
+then two questions run together.
+
+**Count without doubt.** "The 3rd time it is sent" and "the 3rd resend" are different numbers. Say which one is the first, and
+read each question once as someone who takes it the other way.
 
 And **teach before you ask**: a question he could only answer if he already knew is a guess. The idea comes first, on a text
 screen or in the step's `define` and `why`; the reply to an option adds to it.
@@ -387,6 +397,26 @@ wrong options are silly. A wrong option nobody could believe teaches nothing.
   at most, a nudge toward the idea, never the answer.
 - Add nothing the lessons do not already establish. Use the course's own notation and numbers.
 
+**On the picture**: give every option a `part`, and the screen a `drawing` with exactly those `parts`. He taps the place, and no
+rows are shown; the `text`s, short and plain ("The left chamber"), appear with the `say`s once he has answered. The best use of a
+picture there is: "where is the satellite fastest?", "which valve is shut now?", "tap the step that waits". Do not label a
+part with its answer, make each at least 24 units across, and use no `frames` (a `slide` is fine). The parts' own `say`s are not shown here.
+Letters `A`, `B`, `C` as labels help when the parts look alike.
+
+### sort
+
+```
+{ "type": "sort", "id": "rock-or-ice", "title": "...", "why": "...", "prompt": "What decides the group?", "widget": { ... },
+  "groups": [ { "id": "rock", "name": "Rock" }, { "id": "ice", "name": "Ice" } ],
+  "items": [ { "id": "mars", "text": "Mars", "group": "rock", "say": "Why it belongs there." }, ... ],
+  "hint": "...", "solution": "...", "review": false, "next": "..." }
+```
+
+- Cases he has **not been told the answer to**, that the lesson's idea decides. Include one that looks as if it belongs elsewhere.
+- Group names stand side by side on a phone: at most 20 characters, one or two words. Every group gets an item, and the split is not
+  half and half every time.
+- A wrong Check says how many are right and marks the first wrong one. Every `say` is shown at the end, so write them to be read together.
+
 ### order
 
 ```
@@ -419,7 +449,7 @@ itself, not "the matrix above".
 ### What the validator checks
 
 The schema; ids unique; choice: one correct option (or at least one when `multiple`), at least one
-incorrect, distinct texts; order: `fixed` and `say` name real items, three movable, distinct texts; every
+incorrect, distinct texts, and on a picture the same parts as options; sort: real groups, all used, distinct texts; order: `fixed` and `say` name real items, three movable, distinct texts; every
 Markdown string; widgets; the lesson rules (in maths one step at least, quizzes at most half). It cannot check
 that distractors are good or that the order is unique: that is for the author and the reviewer.
 
