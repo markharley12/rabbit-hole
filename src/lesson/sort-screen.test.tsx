@@ -75,7 +75,7 @@ function show(block: SortBlock | ChoiceBlock, start: Partial<StepRecord> = {}) {
 }
 
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name })
-const put = (item: string, group: string) => fireEvent.click(within(screen.getByRole('group', { name: item })).getByRole('button', { name: group }))
+const put = (item: string, group: string) => fireEvent.click(within(screen.getByRole('group', { name: new RegExp(`^${item}`) })).getByRole('button', { name: group }))
 
 describe('a sorting screen', () => {
   it('waits for every item, marks only the first wrong one, and says why once it is right', () => {
