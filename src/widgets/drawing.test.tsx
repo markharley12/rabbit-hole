@@ -29,7 +29,7 @@ describe('drawing geometry', () => {
   })
 
   it('starts a line at the edge of its label', () => {
-    expect(placeLabel({ text: 'ab\nabcd', at: [50, 20], to: [50, 90] }).leader).toEqual([[50, 34], [50, 90]])
+    expect(placeLabel({ text: 'ab\nabcd', at: [50, 20], to: [50, 90] }).leader).toEqual([[50, 38], [50, 90]])
     expect(placeLabel({ text: 'ab', at: [50, 20], align: 'end' })).toMatchObject({ x: 50 - 13.2, y: 13, h: 14 })
   })
 })

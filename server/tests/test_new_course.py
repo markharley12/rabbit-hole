@@ -1051,6 +1051,30 @@ class Notes(OverHttp):
             json.dump(lesson, fh)
         self.assertEqual(rs.few_pictures(folder, True), [])
 
+    def test_weak_teaching(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        kinds = [{"text": t, "correct": t == "Transform"} for t in ("Divergent", "Convergent", "Transform")]
+        def quiz(i, right, wrong="A short one"):
+            return {"type": "choice", "id": i, "options": [{"text": wrong, "correct": False}, {"text": right, "correct": True}]}
+        def write(title, blocks):
+            for name, value in (("course.json", {"lessons": [{"id": "one", "title": title}]}), ("one.json", {"blocks": blocks})):
+                with open(os.path.join(folder, name), "w") as fh:
+                    json.dump(value, fh)
+        write("Three kinds", [{"type": "choice", "id": "a", "options": kinds}, quiz("b", "A right one"), {"type": "text", "id": "c", "body": "A page of Homer."}])
+        self.assertEqual(rs.weak_teaching(folder), [])
+        write("Why earthquakes and volcanoes line up", [
+            {"type": "choice", "id": "a", "options": kinds}, {"type": "choice", "id": "b", "options": kinds},
+            {"type": "text", "id": "c", "body": "The page that says so gives no date."}])
+        self.assertEqual([re.search("cut off|same options|the sources", p).group(0) for p in rs.weak_teaching(folder)],
+                         ["cut off", "same options", "the sources"])
+        self.assertEqual(rs.weak_teaching(folder, ("one.json",)), [])
+        long = "The right one, with all its reasons given at length"
+        write("Lengths", [quiz(i, long, "Wrong %s" % i) for i in "abc"])
+        self.assertIn("3 of 3 questions", rs.weak_teaching(folder)[0])
+        write("Lengths", [quiz("a", long, "Wrong"), quiz("b", "Short"), quiz("c", "Brief")])
+        self.assertEqual(rs.weak_teaching(folder), [])
+
     def test_waiting_for_a_tap(self):
         self.assertEqual(self.api("GET", "/api/state")[1]["settings"], {"autoBuild": True})
         self.assertEqual(self.api("POST", "/api/settings", {"autoBuild": False}), (200, {"autoBuild": False}))

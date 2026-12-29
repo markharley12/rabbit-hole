@@ -37,6 +37,8 @@ export const WIDTH = 320
 /** Room for one character of a label, and for one line of it. */
 export const CHAR = 6.6
 export const LINE = 14
+/** Between a label and the start of the line from it. */
+export const LEADER_GAP = 4
 /** How far a point one unit back is drawn to the right and up. */
 export const SLANT = 0.5
 
@@ -96,5 +98,8 @@ export function placeLabel(label: Label): Placed {
   const { to } = label
   if (!to) return { lines, x, y, w, h }
   const from: Point = [Math.min(Math.max(to[0], x), x + w), Math.min(Math.max(to[1], y), y + h)]
-  return { lines, x, y, w, h, leader: [from, to] }
+  // It starts a little off the words: bold letters run slightly wider than CHAR.
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1])
+  const off = Math.min(LEADER_GAP, length / 2) / (length || 1)
+  return { lines, x, y, w, h, leader: [[from[0] + (to[0] - from[0]) * off, from[1] + (to[1] - from[1]) * off], to] }
 }

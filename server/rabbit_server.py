@@ -1905,6 +1905,54 @@ def few_pictures(folder, by_facts, skip=()):
     return problems
 
 
+TITLE_FITS = 34  # characters of a lesson title that show whole in the lesson's top bar on a phone
+SOURCE_TALK = re.compile(r"\b(?:the|this|its|that) (?:page|source|article)s? (?:that )?(?:say|give|do(?:es)? not|report|rest)|"
+                         r"\bpages? this (?:lesson|course) rests? on\b|\baccording to (?:the|this|its) (?:page|source)s?\b", re.I)
+
+
+def weak_teaching(folder, skip=()):
+    """What a reader notices at once and a schema cannot say: right answers that can be picked by their
+    length, the same options screen after screen, talk about sources, titles that are cut off. Like
+    few_pictures, told to the builder once and never a reason to fail (docs/course-authoring.md section 12)."""
+    problems, longest, quizzes = [], [], 0
+    try:
+        with open(os.path.join(folder, "course.json"), encoding="utf-8") as fh:
+            lessons = [(str(l["id"]), str(l["title"])) for l in json.load(fh)["lessons"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []  # the validator has said so
+    for lesson, title in lessons:
+        name = lesson + ".json"
+        if name in skip:
+            continue
+        if len(title) > TITLE_FITS:
+            problems.append("course.json: the lesson title %r is cut off on a phone. Use at most %d characters." % (title, TITLE_FITS))
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                blocks = json.load(fh)["blocks"]
+            before = None
+            for block in blocks:
+                said = SOURCE_TALK.search(json.dumps(block, ensure_ascii=False))
+                if said:
+                    problems.append("%s, %s: it talks about the sources (%r). Say the thing itself; the page belongs in facts.json."
+                                    % (name, block["id"], said.group(0)))
+                options = {o["text"] for o in block["options"]} if block["type"] == "choice" else None
+                if options and options == before:
+                    problems.append("%s, %s: the same options as the screen before. Ask about something else, or put the cases "
+                                    "together in one question." % (name, block["id"]))
+                before = options
+                if options and not block.get("multiple"):
+                    quizzes += 1
+                    sizes = sorted(((len(o["text"]), o["correct"]) for o in block["options"]), reverse=True)
+                    if sizes[0][1] and sizes[0][0] > sizes[1][0] * 1.15:
+                        longest.append("%s in %s" % (block["id"], name))
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            continue
+    if len(longest) >= 3 and len(longest) * 2 > quizzes:
+        problems.append("The right option is clearly the longest in %d of %d questions, so it can be picked by looking: %s. Make the "
+                        "options of one length, by trimming the right one or filling out the wrong ones." % (len(longest), quizzes, ", ".join(longest)))
+    return problems
+
+
 def build_message(server, record, fence):
     folder = course_dir(server, record)
     reading = reading_file(server, record)
@@ -2345,6 +2393,7 @@ def run_build(server, build_id):
                 # An update is asked only about the lessons it added: the rest is as he wanted it.
                 kept = os.listdir(before_dir(server, record)) if update else ()
                 mine += few_pictures(course_dir(server, record), server.library.rests_on_facts(record.get("field") or DEFAULT_FIELD), kept)
+                mine += weak_teaching(course_dir(server, record), kept)
             if update and not mine:
                 mine = id_problems(server, record, last=round_no == repairs)
             record["problems"] = mine

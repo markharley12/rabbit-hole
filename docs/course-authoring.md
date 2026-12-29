@@ -77,11 +77,11 @@ The main screen is a **step**: one task. In order it gives:
 | `next` | The one next action, as the button will say it. Never a choice. |
 
 A **text** screen is only read. Use it rarely: to set a scene, or for a result too long to
-derive here. Code appears only in a lesson's `sideQuest`, never in a step.
+derive here. In a course that rests on facts, one opens most lessons. Code appears only in a lesson's `sideQuest`, never in a step.
 
 Writing rules: short sentences; he reads on a phone. Maths in `$...$` (KaTeX, strict). No
 raw HTML. Links: `https://…`, `lesson:<lesson-id>`, `node:<node-id>`. Plain, specific titles
-("Dependent columns: many best fits"), no cleverness. Do not praise.
+("Dependent columns: many best fits"), no cleverness; a lesson's title at most 34 characters, or a phone cuts it off. Do not praise.
 
 ## 5. Answers the app can check
 
@@ -131,7 +131,9 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 
 Rules for all of them:
 
-- **It must earn its place**: he can see something in it that the words alone leave hard. No decoration.
+- **It must earn its place**: he can see something in it that the words alone leave hard. No decoration, and no picture
+  made only to have one: a lone arrow with a question on it, or continents as three ovals, shows nothing. Leave the screen without.
+- **Let the question be about the picture** where you can: "which stripe formed at the same time as X?" makes him read it.
 - **It must not give the answer away.** On a question, draw the situation, not the result: the first three
   rows of a pattern, the block before it is cut, a "?" where the answer goes.
 - **It states facts.** Outside maths, what a picture shows (what touches what, what is inside what, which is
@@ -313,6 +315,17 @@ model, and can be marked `"review": true` (section 11).
 - what stays the same and what changes (tick every one);
 - the order of a proof, a derivation or an algorithm.
 
+**Ask for thinking, not for what is still in view.** The best questions put the idea to a new case: what would happen if,
+why does this place have none, which of these cannot be, what is wrong with this. Weak ones, all seen in earlier courses:
+
+- a fact the screen before has just stated or labelled ("which layer is liquid?" after a picture that says so);
+- a prompt that says the answer in other words ("the plates slide past each other: which kind is it?");
+- the same question on the next screen with another example. Put the cases in one question, or change what is asked;
+- who said it, on what date, what share: a detail nobody needs in a month. Keep it, if at all, in a `say`.
+
+And **teach before you ask**: a question he could only answer if he already knew is a guess. The idea comes first, on a text
+screen or in the step's `define` and `why`; the reply to an option adds to it.
+
 **Do not use one** when a number would do (make it a step, which also checks the arithmetic he slips
 on); for a definition to be recalled with no reasoning; to pad a lesson; or for a question whose
 wrong options are silly. A wrong option nobody could believe teaches nothing.
@@ -338,7 +351,8 @@ wrong options are silly. A wrong option nobody could believe teaches nothing.
   (a non-symmetric $A^\mathsf{T}A$, a transposed factor), a near-by true statement that answers a different
   question ($\lambda$ for $\sigma$), or a result that is true of something else. Not a joke, not "none of
   the above", not an option that is wrong only by being longer or vaguer.
-- Options of one length and shape, so the right one cannot be picked by looking. Texts must differ.
+- Options of one length and shape, so the right one cannot be picked by looking. The right one tends to come out longest, as it
+  carries its reasons: move those to its `say`. The app sends a new course back once for this. Texts must differ.
 - The prompt asks one thing, in the positive ("which could be", not "which could not be").
 - `multiple`: the app says how many of his ticks are right, and gives the `say` of each wrong tick. It
   never says which unticked options are right.
@@ -425,9 +439,11 @@ copy is `content/everything-else/courses/how-a-cpu-runs-a-program/`.
   screen with no dated fact; a plain date is better anyway.
 - **Numbers you made up** for a sum ("a program needs 40 minutes") are not facts. Write them so that nobody could
   take them for one, and never give an invented number to a real product.
+- **Sources stay out of the lesson.** Never "the page says" or "no date is given": he sees them under Sources.
 - Every screen is named by at least one fact: the one it states, or the one its question rests on.
 - **The lesson rules are different.** At most 5 screens. Quiz screens may be most of a lesson, and no typed step is
-  needed, but the last screen is something to work out. Use a step where there is an honest sum. There are no
+  needed, but the last screen is something to work out. Use a step where there is an honest sum, and more than one kind of
+  sum in a course: reading a value off a picture, a comparison, two steps in a row, not one multiplication each time. There are no
   typed words: spelling and synonyms would mark right answers wrong. As in section 13, start with a recap.
 - `sources` in `course.json` is still needed; one line that names the main source and points to `facts.json` is enough.
 - The validator checks the list against the lessons, the dates, and that no source is a chat or a private address.
