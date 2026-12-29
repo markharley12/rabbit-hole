@@ -15,6 +15,8 @@ import { Graph } from './Graph.tsx'
 import type { GraphParams } from './Graph.tsx'
 import { LineFitter } from './LineFitter.tsx'
 import type { LineFitterParams } from './LineFitter.tsx'
+import { Network } from './Network.tsx'
+import type { NetworkParams } from './Network.tsx'
 import { PcaScatter } from './PcaScatter.tsx'
 import type { PcaScatterParams } from './PcaScatter.tsx'
 import { SvdGeometry } from './SvdGeometry.tsx'
@@ -33,5 +35,6 @@ export const registry: Record<string, AnyWidget> = {
   'descent-path': DescentPath satisfies (props: { params: DescentPathParams }) => ReactNode,
   drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
   graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
+  network: Network satisfies (props: { params: NetworkParams }) => ReactNode,
   'box-diagram': BoxDiagram satisfies (props: { params: BoxDiagramParams }) => ReactNode,
 }

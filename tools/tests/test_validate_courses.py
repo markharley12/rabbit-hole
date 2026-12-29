@@ -1131,6 +1131,29 @@ class BoxDiagrams(unittest.TestCase):
                     self.assertIn(needle, self.errors(self.cpu))
 
 
+class Networks(unittest.TestCase):
+    def test_the_examples_pass_and_what_would_mislead_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/networks.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "network", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        places, links = fixture["roads"]["places"], fixture["roads"]["links"]
+        moved = lambda at: [*places[:3], {**places[3], "at": at}]  # noqa: E731
+        for changes, says in (({"to": "x"}, "no such place: ['x']"), ({"to": "p"}, "two different places"), ({"links": [*links, {"from": "c", "to": "h", "cost": 2}]}, "same places"),
+                              ({"links": [*links[:4], {"from": "h", "to": "m"}]}, "on every link or on none"), ({"places": moved([310, 85])}, "leaves the picture"),
+                              ({"places": moved([160, 40])}, "closer than 8"), ({"links": [links[0], links[2]]}, "nothing leads to ['c']"),
+                              ({"places": moved([260, 25]), "links": [*links, {"from": "p", "to": "c", "cost": 1}], "height": 170}, "")):
+            with self.subTest(says):
+                self.assertIn(says, errors("roads", **changes))
+        self.assertIn("runs behind 'h'", errors("roads", places=[{**places[0], "at": [40, 25]}, *moved([275, 25])[1:]], links=[*links, {"from": "p", "to": "c", "cost": 1}]))
+
+
 class Graphs(unittest.TestCase):
     """The graph widget: its formulas mean the same here as in the app, and what would not show is refused."""
 

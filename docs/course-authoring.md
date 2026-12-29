@@ -129,6 +129,7 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | Timing, sizes to scale, a count of things | `drawing` |
 | How one quantity depends on another; what happens if it grows; values over time | `graph` |
 | What passes through what, in which order | `box-diagram`, with `steps` |
+| What is joined to what, and what happens if a link goes | `network` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
 Rules for all of them:
@@ -198,6 +199,14 @@ use it. Examples: `tools/tests/fixtures/graphs.json`.
   the numbers are invented, the caption says so.
 - Do not leave the answer readable when the question is a sum: ask for a value outside the sliders' range, or for why.
 - The validator refuses a curve that leaves the picture for some place of a slider, so set the axes for the extremes.
+
+### network
+
+Places joined by links. He taps two places and sees the shortest way and its cost; he taps a link to cut it and the way changes, or there is none.
+Good questions sit on it: "which one link cuts the network in two?", "how many can fail before A cannot reach C?". Place each box by its
+middle on a picture 320 wide, 30 high and 6.6 a character plus 12 wide; keep other links from running behind it. `cost` on every link, with a `unit`, when
+the ways differ in time or distance. If the question can be read straight off by tapping, ask for the reason instead.
+Example: `tools/tests/fixtures/networks.json`.
 
 ### box-diagram
 

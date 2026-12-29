@@ -312,6 +312,58 @@
         }
       }
     },
+    "network": {
+      "summary": "Places joined by links, to play with: he taps two places and sees the shortest way between them and what it costs, and taps a link to cut it and see the way change. For computer networks, routes, food webs, anything where what is joined to what decides what can happen.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "$defs": {
+          "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40},
+          "point": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "items": false, "minItems": 2},
+          "tone": {"description": "One tone per material or role, the same all through the course. plain is the page's own colour (a hole, air); none is an outline.", "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey", "plain", "none"]}
+        },
+        "required": ["alt", "height", "places", "links", "from", "to"],
+        "properties": {
+          "alt": { "description": "What it shows, for someone who cannot see it.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "height": { "description": "Height of the picture; the width is 320.", "type": "number", "minimum": 80, "maximum": 360 },
+          "places": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 14,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "at"],
+              "properties": {
+                "id": { "$ref": "#/$defs/slug" },
+                "name": { "description": "Written in its box, which is 30 high and about 6.6 a character plus 12 wide.", "type": "string", "minLength": 1, "maxLength": 14 },
+                "at": { "description": "The middle of its box.", "$ref": "#/$defs/point" },
+                "tone": { "$ref": "#/$defs/tone" }
+              }
+            }
+          },
+          "links": {
+            "description": "Each can be travelled both ways.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "$ref": "#/$defs/slug" },
+                "to": { "$ref": "#/$defs/slug" },
+                "cost": { "description": "What going along it takes, written on it. Give it on every link or on none; without it each counts 1.", "type": "number", "exclusiveMinimum": 0, "maximum": 9999 }
+              }
+            }
+          },
+          "from": { "description": "The way shown first starts here.", "$ref": "#/$defs/slug" },
+          "to": { "$ref": "#/$defs/slug" },
+          "unit": { "description": "What the cost counts, one and several: [\"minute\", \"minutes\"]. Default link, links.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1, "maxLength": 16 } }
+        }
+      }
+    },
     "graph": {
       "summary": "A graph on round axes: up to four curves, by formula or by points. Sliders change the formulas, a line moved along x reads the curves off, and read-outs work numbers out. For how one quantity depends on another.",
       "params": {

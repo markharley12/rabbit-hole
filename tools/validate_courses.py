@@ -531,6 +531,42 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_drawing(params, at, report)
     if widget["name"] == "graph":
         check_graph(params, at, report)
+    if widget["name"] == "network":
+        check_network(params, at, report)
+
+
+def check_network(params: dict, where: str, report: Report):
+    """Every link joins two real places, and every box can be read and tapped (sizes as in src/widgets/network-math.ts)."""
+    places = {p["id"]: p for p in params["places"]}
+    if len(places) < len(params["places"]):
+        report.add(where, "place ids repeat")
+    ends = [(link["from"], link["to"]) for link in params["links"]]
+    if missing := sorted({e for pair in [*ends, (params["from"], params["to"])] for e in pair} - set(places)):
+        report.add(where, f"no such place: {missing}")
+        return
+    if params["from"] == params["to"] or any(a == b for a, b in ends):
+        report.add(where, "from and to must be two different places")
+    if len({frozenset(pair) for pair in ends}) < len(ends):
+        report.add(where, "two links join the same places")
+    if len({"cost" in link for link in params["links"]}) > 1:
+        report.add(where, "give a cost on every link or on none")
+    half = {i: (max(34, len(p["name"]) * CHAR + 12) / 2, 15) for i, p in places.items()}
+    at = {i: p["at"] for i, p in places.items()}
+    for i in places:
+        if any(at[i][k] - half[i][k] < 0 or at[i][k] + half[i][k] > (DRAW_WIDTH, params["height"])[k] for k in (0, 1)):
+            report.add(where, f"the box of {i!r} leaves the picture: it is {2 * half[i][0]:.0f} by 30 around ({at[i][0]:g}, {at[i][1]:g})")
+        for j in places:
+            if i < j and all(abs(at[i][k] - at[j][k]) < half[i][k] + half[j][k] + 8 for k in (0, 1)):
+                report.add(where, f"the boxes of {i!r} and {j!r} are closer than 8")
+        for a, b in ends:
+            if i not in (a, b) and crosses(at[a], at[b], at[i], half[i]):
+                report.add(where, f"the link from {a!r} to {b!r} runs behind {i!r}, which looks like a stop on the way")
+    reached, more = set(), {params["from"]}
+    while more:
+        reached |= more
+        more = {e for pair in ends if reached & set(pair) for e in pair} - reached
+    if set(places) - reached:
+        report.add(where, f"nothing leads to {sorted(set(places) - reached)}")
 
 
 # The box-diagram's geometry, as in src/widgets/box-diagram-math.ts (a test compares the two).

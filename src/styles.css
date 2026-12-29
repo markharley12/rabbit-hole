@@ -2652,6 +2652,30 @@ a {
 
 /* ---------- Widget: labelled drawing ---------- */
 
+/* The network widget: boxes joined by links; the way between two of them stands out. */
+.w-net-link,
+.w-net-place { cursor: pointer; outline: none; --tone: var(--muted); }
+.w-net-link line { stroke: var(--muted); stroke-width: 1.6; }
+.w-net-link .w-net-touch { stroke: transparent; stroke-width: 16; }
+.w-net-link.on line:not(.w-net-touch) { stroke: var(--b1); stroke-width: 4; }
+.w-net-link.cut line:not(.w-net-touch) { stroke-dasharray: 2 7; opacity: 0.6; }
+.w-net-link:focus-visible .w-net-touch { stroke: color-mix(in srgb, var(--fg) 25%, transparent); }
+.w-net-place rect { fill: color-mix(in srgb, var(--tone) 30%, var(--surface)); stroke: var(--tone); stroke-width: 1.2; }
+.w-net-place.on rect { stroke: var(--b1); stroke-width: 2.5; }
+.w-net-place.end rect { stroke: var(--b1); stroke-width: 4; }
+.w-net-place:focus-visible rect { stroke: var(--fg); stroke-width: 4; }
+.w-net-place.tone-blue { --tone: var(--b0); }
+.w-net-place.tone-red { --tone: var(--b1); }
+.w-net-place.tone-green { --tone: var(--b2); }
+.w-net-place.tone-purple { --tone: var(--b3); }
+.w-net-place.tone-amber { --tone: var(--b4); }
+.w-net-place.tone-teal { --tone: var(--b5); }
+.w-net-place.tone-pink { --tone: var(--b6); }
+.w-net-place.tone-brown { --tone: var(--b7); }
+.network text { fill: var(--fg); font-size: 12px; font-weight: 550; text-anchor: middle; dominant-baseline: central; }
+.w-net-link text { paint-order: stroke; stroke: var(--surface); stroke-width: 5; }
+.w-net-say { margin-top: 8px; font-size: 15px; }
+.w-net-say p { margin: 0 0 4px; }
 .drawing .widget-svg {
   max-height: none;
 }
@@ -2699,7 +2723,8 @@ a {
 .w-draw.off { stroke: var(--b1); stroke-width: 3; }
 .w-draw.right { stroke: var(--b2); stroke-width: 3; }
 /* Bold letters run slightly wider than the room a label is given: one at the very edge is not cut. */
-.drawing svg { overflow: visible; }
+.drawing svg,
+.graph .widget-svg { overflow: visible; }
 .w-draw-label text {
   fill: var(--fg);
   font-size: 12px;
