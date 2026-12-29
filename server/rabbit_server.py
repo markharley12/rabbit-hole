@@ -18,7 +18,8 @@ data/drafts/<draftId>/brief.md); `build-course` (a background job from an
 accepted brief that may write only one new course folder, validated and
 published by this server, never by the session); `plan-note` (writes the brief
 from a note another program on this PC handed over with POST /api/note, with
-nobody to ask; section 11).
+nobody to ask; section 11); `check-facts` (a second session that opens the
+pages behind a built course's facts, and may write only its verdict).
 
     python3 server/rabbit_server.py --port 8791
     python3 server/rabbit_server.py --root /tmp/copy --fake-claude server/tests/fake_claude.py
@@ -76,7 +77,8 @@ DEFAULT_CLAUDE = os.environ.get("RABBIT_CLAUDE") or os.path.join(os.path.expandu
 # out per session from server-made ids (session_grant): "brief" is exactly its
 # draft's data/drafts/<draftId>/brief.md; "course" is the files directly in
 # one new content/<field>/courses/<courseId>/ folder, plus the node's reading
-# file when it did not exist when the build began. `chat` kinds are started
+# file when it did not exist when the build began; "verdict" is exactly its
+# draft's data/drafts/<draftId>/fact-check.json. `chat` kinds are started
 # with POST /api/session and talked to with /api/turn; the others are run by
 # the server itself (build-course by the build job). `append` are files added
 # after the prompt, in order. `timeout` is per turn, in seconds.
@@ -126,13 +128,27 @@ KINDS = {
         "effort": "high",
         "timeout": 1800,
     },
+    "check-facts": {
+        "prompt": "docs/agents/check-facts.md",
+        "append": [],
+        "tools": ["Read", "Grep", "Glob", "WebSearch", "WebFetch", "Write"],
+        "write": [],
+        "grant": "verdict",
+        "chat": False,
+        "model": "opus",
+        "effort": "high",
+        "timeout": 1800,
+    },
 }
 
 # A build: at most this many repair turns after the first, and this long in all.
 BUILD_REPAIRS = 3
+FACT_REPAIRS = 2  # more of them for a course whose facts are checked: those problems come after the validator's
+VERDICT_REPAIRS = 2  # turns for the checker to complete a verdict that leaves something out
+MAX_VERDICT = 256 * 1024
 BUILD_CAP_SECONDS = 2 * 3600
 VALIDATOR_TIMEOUT = 300
-BUILD_ACTIVE = ("queued", "running", "validating", "repairing")
+BUILD_ACTIVE = ("queued", "running", "validating", "checking", "repairing")
 BUILD_STATES = BUILD_ACTIVE + ("done", "failed", "stopped")
 MAX_LOG = 400
 MAX_BRIEF = 32 * 1024
@@ -143,14 +159,14 @@ MAX_NOTE = 16 * 1024
 PLAN_REPAIRS = 2  # turns to fix a brief the server found problems in
 NOTE_TRIES = 3  # plans or builds of one note, counting those cut off by a restart
 NOTE_SCREENS = 5  # screens per lesson in a course from a note: one lesson is about five minutes
-NOT_MATHS = re.compile(r"^\W*NOT MATHS\b", re.M)
+NOT_A_COURSE = re.compile(r"^\W*NOT A COURSE\b[\s:.–—-]*(.*)$", re.M)
 
 # Tools that take a path, and the input field it is in.
 PATH_FIELDS = {"Read": "file_path", "Grep": "path", "Glob": "path", "Edit": "file_path",
                "Write": "file_path", "NotebookEdit": "notebook_path"}
 WRITE_TOOLS = {"Edit", "Write", "NotebookEdit"}
 SEARCH_TOOLS = {"Grep", "Glob"}
-# A file a build may write in its course folder: course.json, cheatsheet.json,
+# A file a build may write in its course folder: course.json, cheatsheet.json, facts.json,
 # <lesson-id>.json. Nothing else, and no subfolders.
 COURSE_FILE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\.json$")
 # Never read or written by a session, whatever the kind: learner data, secrets,
@@ -433,7 +449,7 @@ def write_problem(raw, repo, kind, grant):
             if real != lexical:
                 return "a link"
             if not COURSE_FILE.match(os.path.basename(real)):
-                return "not a course file (course.json, cheatsheet.json or <lesson-id>.json)"
+                return "not a course file (course.json, cheatsheet.json, facts.json or <lesson-id>.json)"
             return None
     if path_problem(raw, repo) is None and any(
             _inside(real, os.path.realpath(os.path.join(repo, w))) for w in kind.get("write", [])):
@@ -814,6 +830,14 @@ class Library:
             log("could not read schema/subjects.json: %r" % error)
             return []
 
+    def rests_on_facts(self, field):
+        """Whether courses in this subject must list their facts and sources (`facts`)."""
+        try:
+            with open(os.path.join(self.repo, "schema", "subjects.json"), encoding="utf-8") as fh:
+                return any(s["id"] == field and s.get("facts") is True for s in json.load(fh)["subjects"])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return False
+
     def map_paths(self):
         """The maps a course may be placed on, relative to the repo."""
         return ["public/content/%s/map.json" % field for field in self.fields()]
@@ -1045,6 +1069,9 @@ class Drafts:
 
     def brief_path(self, did):
         return os.path.join(self.dir(did), "brief.md")
+
+    def verdict_path(self, did):
+        return os.path.join(self.dir(did), "fact-check.json")
 
     def load(self, did):
         try:
@@ -1412,6 +1439,8 @@ def session_grant(server, record):
     ctx = record.get("context") or {}
     if grant == "brief":
         return {"files": [os.path.realpath(server.drafts.brief_path(ctx["draftId"]))], "folders": []}
+    if grant == "verdict":
+        return {"files": [os.path.realpath(server.drafts.verdict_path(ctx["draftId"]))], "folders": []}
     if grant == "course":
         build = server.builds.load(ctx["buildId"]) or {}
         out = {"files": [], "folders": []}
@@ -1450,7 +1479,7 @@ def turn_content(server, record, text, update, first):
             return new_course_context(server, record) + "\n\n" + text
         line = brief_problems_text(server, record)
         return (line + "\n\n" + text) if line else text
-    # build-course: the build job wrote the whole message, fences included.
+    # build-course and check-facts: the build job wrote the whole message, fences included.
     return text
 
 
@@ -1631,7 +1660,8 @@ def run_turn(server, record, text, update, emit, timeout=None, on_tool=None):
 #
 # claude -p writes the course; then the server, never the session, runs the
 # validator. Problems in this course go back as the next turn (--resume), up
-# to BUILD_REPAIRS times. On success the server publishes (validate --publish)
+# to BUILD_REPAIRS times. A course that lists facts then goes to a second
+# session (kind check-facts), whose problems go back the same way. On success the server publishes (validate --publish)
 # and copies public/content into dist/content. On failure or stop, what was
 # written is moved to data/drafts/<draftId>/failed-course/, so content/ never
 # holds a course that would fail the next `npm run build`.
@@ -1745,7 +1775,7 @@ def long_lessons(folder, limit):
     """A problem for each lesson with more screens than this course allows."""
     problems = []
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        if name in ("course.json", "cheatsheet.json") or not name.endswith(".json"):
+        if name in ("course.json", "cheatsheet.json", "facts.json") or not name.endswith(".json"):
             continue
         try:
             with open(os.path.join(folder, name), encoding="utf-8") as fh:
@@ -1761,11 +1791,15 @@ def long_lessons(folder, limit):
 def build_message(server, record, fence):
     folder = course_dir(server, record)
     reading = reading_file(server, record)
+    by_facts = server.library.rests_on_facts(record.get("field") or DEFAULT_FIELD)
     lines = ["[app-brief %s]" % fence, record["brief"].strip(), "[end app-brief %s]" % fence, "",
              "Build the course in this brief. Today is %s." % time.strftime("%Y-%m-%d"),
              "Write it to exactly this folder, which does not exist yet: %s/" % folder,
-             "Its files: course.json (id %r, nodeId %r), one <lesson-id>.json per lesson, and optionally cheatsheet.json. "
-             "Nothing else, and no subfolders." % (record["courseId"], record["nodeId"])]
+             "Its files: course.json (id %r, nodeId %r), one <lesson-id>.json per lesson, %soptionally cheatsheet.json. "
+             "Nothing else, and no subfolders." % (record["courseId"], record["nodeId"], "facts.json, and " if by_facts else "and ")]
+    if by_facts:
+        lines.append("This subject rests on facts: docs/course-authoring.md section 14 applies. facts.json is required, and a "
+                     "second session that has not seen your work will open every page in it and check every fact.")
     if record.get("readingGranted"):
         lines.append("Reading links: you may also write %s (it does not exist yet), with links you opened in this session."
                      % reading)
@@ -1776,22 +1810,168 @@ def build_message(server, record, fence):
                      % record["maxScreens"])
     if record.get("note"):
         lines += ["The brief was written from this note, a summary of a chat the learner had. Recap from it what the chat "
-                  "covered; do not claim it covered anything else.",
+                  "covered; do not claim it covered anything else."
+                  + (" The note is not a source: a fact in it needs a page like any other, and may be wrong." if by_facts else ""),
                   "[app-note %s]" % fence, record["note"].strip(), "[end app-note %s]" % fence]
     lines.append("You cannot run commands. When you end your turn, the server runs the validator; any problems it "
                  "finds in this course come back to you as the next message.")
     return "\n".join(lines)
 
 
-def repair_message(server, record, problems, fence, round_no):
-    return "\n".join(["[app-validator %s]" % fence,
-                      "The validator found %d problem(s) in this course:" % len(problems)]
+def repair_message(server, record, problems, fence, round_no, by="validator"):
+    found = "The validator found %d problem(s) in this course:" if by == "validator" else \
+        "A second session opened the sources and found %d problem(s) with this course's facts:"
+    return "\n".join(["[app-validator %s]" % fence, found % len(problems)]
                      + ["- %s" % p for p in problems[:60]]
                      + ["[end app-validator %s]" % fence,
                         "Fix them in the course files (Read a file before you Edit or Write it). The course is still in "
                         "exactly this folder: %s/" % course_dir(server, record),
                         "Its course.json (id %r, nodeId %r) stays as the brief says." % (record["courseId"], record["nodeId"]),
-                        "This is repair round %d of %d; end your turn when the files are fixed." % (round_no, BUILD_REPAIRS)])
+                        "This is repair round %d of %d; end your turn when the files are fixed." % (round_no, repairs_for(server, record))])
+
+
+def repairs_for(server, record):
+    return BUILD_REPAIRS + (FACT_REPAIRS if server.library.rests_on_facts(record.get("field") or DEFAULT_FIELD) else 0)
+
+
+def same_page(url):
+    """A URL without what does not change the page: the fragment, a last slash, the host's case."""
+    try:
+        parts = urlsplit(url.strip())
+    except (ValueError, AttributeError):
+        return ""
+    return "%s%s%s" % ((parts.netloc or "").lower(), parts.path.rstrip("/"), "?" + parts.query if parts.query else "")
+
+
+def read_verdict(path):
+    """The checker's verdict as an object, or None."""
+    try:
+        if os.path.islink(path) or os.path.getsize(path) > MAX_VERDICT:
+            return None
+        with open(path, encoding="utf-8") as fh:
+            value = json.load(fh)
+        return value if isinstance(value, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def judge_verdict(document, verdict, opened):
+    """(what the checker left out, what it found wrong). `document` is the course's
+    facts.json; `opened` the pages (same_page) the checker was seen to open. A fact
+    passes only with the page's words, on a page of its own that was opened."""
+    if verdict is None or not isinstance(verdict.get("facts"), list) or not isinstance(verdict.get("screens"), list):
+        return ["The verdict file is missing, or is not a JSON object with the lists `facts` and `screens`."], []
+    missing, found = [], []
+    pages = {s["id"]: same_page(s["url"]) for s in document["sources"]}
+    given = {}
+    for item in verdict["facts"]:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            missing.append("An entry in `facts` has no id.")
+        elif item["id"] in given:
+            missing.append("Fact %r is judged twice." % item["id"][:60])
+        else:
+            given[item["id"]] = item
+    for fact in document["facts"]:
+        name, item = fact["id"], given.pop(fact["id"], None)
+        if item is None:
+            missing.append("Fact %r is not judged." % name)
+        elif item.get("backed") is True:
+            quote, page = item.get("quote"), same_page(item.get("url"))
+            if not isinstance(quote, str) or len(quote.strip()) < 10:
+                missing.append("Fact %r is called backed with no quote from its page." % name)
+            elif not page or page not in [pages.get(s) for s in fact["sources"]]:
+                missing.append("Fact %r is called backed by a page that is not one of its sources." % name)
+            elif page not in opened:
+                missing.append("Fact %r is called backed, but you have not opened its page (%s)." % (name, str(item["url"])[:200]))
+        elif item.get("backed") is False and isinstance(item.get("problem"), str) and item["problem"].strip():
+            found.append("facts.json, fact %r is not backed by its source: %s" % (name, " ".join(item["problem"].split())[:400]))
+        else:
+            missing.append("Fact %r needs `backed` true with a quote, or false with a problem." % name)
+    missing += ["%r is not a fact in facts.json." % name[:60] for name in given]
+    for item in verdict["screens"]:
+        if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and item[k].strip() for k in ("lesson", "screen", "problem")):
+            missing.append("An entry in `screens` needs a lesson, a screen and a problem.")
+        else:
+            found.append("%s.json, %s: %s" % (item["lesson"][:60], item["screen"][:60], " ".join(item["problem"].split())[:400]))
+    return missing, found
+
+
+class FactCheckFailed(Exception):
+    """The check itself did not finish, so it says nothing about the course."""
+
+
+class FactCheck:
+    """One build's fact checker: a session of its own, kept for the later rounds
+    of the same build, and the pages it was seen to open."""
+
+    def __init__(self, server, record):
+        self.server, self.record, self.opened = server, record, set()
+        at = now_iso()
+        self.path = server.drafts.verdict_path(record["draftId"])
+        self.session = {"id": secrets.token_urlsafe(16), "kind": "check-facts", "title": "Facts: %s" % record["title"],
+                        "context": {"draftId": record["draftId"], "buildId": record["id"], "courseId": record["courseId"],
+                                    "nodeId": record["nodeId"]},
+                        "fence": secrets.token_hex(6), "claudeSession": None, "started": at, "updated": at, "turns": 0,
+                        "messages": []}
+        server.store.save(self.session)
+
+    def _saw(self, tool, inp, allowed):
+        if not allowed:
+            return build_log(self.server, self.record, wanted(tool, inp, self.server.repo))
+        if tool == "WebFetch":
+            page = same_page(inp.get("url"))
+            if page not in self.opened:
+                self.opened.add(page)
+                build_log(self.server, self.record, "Checking facts: %s" % describe(tool, inp, self.server.repo).lower())
+
+    def _message(self, first):
+        folder = course_dir(self.server, self.record)
+        if not first:
+            return ("The builder has changed the course after your findings. Read facts.json and the lessons in %s/ again, "
+                    "check again whatever changed (open any page that is new), and write the whole verdict again to %s" % (folder, self.path))
+        names = sorted(n for n in os.listdir(folder) if n.endswith(".json") and n not in ("course.json", "facts.json"))
+        return "\n".join(["Check the facts of this course. Today is %s." % time.strftime("%Y-%m-%d"),
+                          "The course's folder: %s/" % folder, "The facts: %s" % os.path.join(folder, "facts.json"),
+                          "The lessons and the cheat sheet: %s" % ", ".join(names),
+                          "Write your verdict to exactly this file and no other: %s" % self.path])
+
+    def run(self, job, time_left):
+        """What is wrong with the course's facts ([] when every one is backed).
+        Raises FactCheckFailed if no complete verdict came."""
+        with open(os.path.join(course_dir(self.server, self.record), "facts.json"), encoding="utf-8") as fh:
+            document = json.load(fh)
+        # The last round's verdict must never be read as this one's.
+        if os.path.lexists(self.path):
+            os.unlink(self.path)
+        text, missing = self._message(not self.session["claudeSession"]), []
+        builder, job["session"] = job["session"], self.session["id"]
+        try:
+            for _ in range(VERDICT_REPAIRS + 1):
+                if time_left() <= 1:
+                    raise FactCheckFailed("The build took longer than %d minutes in all." % (BUILD_CAP_SECONDS // 60))
+                outcome = {}
+
+                def emit(name, data):
+                    if name in ("done", "error"):
+                        outcome[name] = data
+
+                run_turn(self.server, self.session, text, None, emit, timeout=min(KINDS["check-facts"]["timeout"], time_left()),
+                         on_tool=self._saw)
+                if job["stop"] or (outcome.get("done") or {}).get("stopped"):
+                    return []  # the caller looks at job["stop"] first
+                if "error" in outcome:
+                    raise FactCheckFailed("The fact check failed: %s" % (outcome["error"].get("message") or "no reason given"))
+                missing, found = judge_verdict(document, read_verdict(self.path), self.opened)
+                if not missing:
+                    if not found:
+                        build_log(self.server, self.record, "%d facts checked against %d pages"
+                                  % (len(document["facts"]), len(document["sources"])))
+                    return found
+                text = "\n".join(["Your verdict at %s is not complete:" % self.path] + ["- %s" % m for m in missing[:60]]
+                                 + ["Finish the check, then write the whole verdict again."])
+            raise FactCheckFailed("The fact check gave no complete verdict: %s" % " ".join(missing)[:400])
+        finally:
+            job["session"] = builder
 
 
 def copy_to_dist(server):
@@ -1890,6 +2070,8 @@ class BuildProgress:
                 text = "%s course.json" % verb
             elif name == "cheatsheet.json":
                 text = "%s the cheat sheet" % verb
+            elif name == "facts.json":
+                text = "%s the facts and sources" % verb
             else:
                 lesson = name[:-5] if name.endswith(".json") else name
                 if lesson not in self.lessons:
@@ -1994,13 +2176,14 @@ def run_build(server, build_id):
         session = server.store.load(record["sessionId"])
         progress = BuildProgress(server, record)
         text = build_message(server, record, session["fence"])
-        for round_no in range(BUILD_REPAIRS + 1):
+        repairs, checker = repairs_for(server, record), None
+        for round_no in range(repairs + 1):
             record["round"] = round_no
             record["state"] = "running" if round_no == 0 else "repairing"
             progress.repairing = round_no > 0
             build_log(server, record, "Writing the course" if round_no == 0 else
                       "Fixing %d problem%s (round %d of %d)" % (len(record["problems"]), "" if len(record["problems"]) == 1 else "s",
-                                                               round_no, BUILD_REPAIRS))
+                                                               round_no, repairs))
             left = BUILD_CAP_SECONDS - (time.time() - started)
             if left <= 1:
                 return finish("failed", ["The build took longer than %d minutes in all." % (BUILD_CAP_SECONDS // 60)])
@@ -2027,7 +2210,7 @@ def run_build(server, build_id):
             mine, others = course_problems(server, record, err)
             record["problems"] = mine
             if mine:
-                if round_no == BUILD_REPAIRS:
+                if round_no == repairs:
                     return finish("failed", mine)
                 text = repair_message(server, record, mine, session["fence"], round_no + 1)
                 continue
@@ -2035,6 +2218,22 @@ def run_build(server, build_id):
                 # This course passed; something else under content/ did not, so nothing can be published.
                 return finish("failed", ["This course passed, but the validator found problems elsewhere in content/, "
                                          "so nothing was published:"] + others, keep=True)
+            if os.path.isfile(os.path.join(course_dir(server, record), "facts.json")):
+                record["state"] = "checking"
+                build_log(server, record, "Checking the facts against their sources")
+                checker = checker or FactCheck(server, record)
+                try:
+                    wrong = checker.run(job, lambda: BUILD_CAP_SECONDS - (time.time() - started))
+                except FactCheckFailed as error:
+                    return finish("failed", [str(error)])
+                if job["stop"]:
+                    return finish("stopped", ["Stopped while the facts were being checked."])
+                if wrong:
+                    record["problems"] = wrong
+                    if round_no == repairs:
+                        return finish("failed", wrong)
+                    text = repair_message(server, record, wrong, session["fence"], round_no + 1, by="facts")
+                    continue
             build_log(server, record, "Publishing")
             code, _, err = run_validator(server, publish=True)
             if code != 0:
@@ -2234,8 +2433,10 @@ def plan_outcome(server, session, text):
             return failed("Planning the course was stopped.")
         brief = server.drafts.brief_text(did)
         if not brief:
-            if NOT_MATHS.search(reply):
-                return failed("Rabbit Hole only does maths for now, and this note is about something else.", "not-maths")
+            declined = NOT_A_COURSE.search(reply)
+            if declined:
+                # The code is older than the other subjects. Senders read it as final, so it stays.
+                return failed("Rabbit Hole could not find a subject to teach in this note.", "not-maths", declined.group(1))
             return failed("The course could not be planned.", detail="No brief was written. The session said: %s" % reply[-800:])
         _, problems = check_brief(brief, server.library)
         if not problems:

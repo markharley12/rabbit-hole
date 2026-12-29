@@ -9,12 +9,21 @@
 - Don't browse for its own sake. A few good pages are enough for a brief.
 - You can read the app's own files (Read, Grep, Glob): `docs/course-authoring.md` (what a
   course must be: read it before you write the brief), `schema/widgets.json`, and the
-  existing courses under `content/maths/courses/`. You cannot run commands.
+  existing courses under `content/<subject>/courses/`. You cannot run commands.
 
 ### Placing it on the map
 
-Mark need not choose where the course goes: you propose it. The map is
-`public/content/maths/map.json` (the MSC2020 classification down to sections: nodes with an
+Mark need not choose where the course goes: you propose it. There are two maps, and the context
+block has their paths. **Mathematics, and the maths behind something, goes on the maths map. Anything
+else goes on "Everything else"**: how a processor works, how chips are made, a period of history.
+A topic with some sums in it is still not maths if the point is how the thing works.
+
+**Everything else** is `public/content/everything-else/map.json`: ten subjects (`computing`,
+`engineering-and-technology`...), each with a few areas, whose ids are plain words such as
+`computer-architecture`. It is small enough to Read whole. Take the area that fits; if none does, take
+the subject itself, never the whole map.
+
+**The maths map** is `public/content/maths/map.json` (the MSC2020 classification down to sections: nodes with an
 `id` such as `15-XX` or `15Axx`, a `name`, and for a section `items`, its list of topics). It
 is large: **search it with Grep and that exact path** (for a name, an MSC code or a topic
 word), never Read it whole. A topic such as "15A18 Eigenvalues, singular values, and
@@ -64,10 +73,12 @@ Rules the app checks (it shows him the problems and sends them back to you):
 - `nodeId`: an `id` that exists in map.json (checked with Grep, not guessed).
 - `## Lessons`: **3 to 8** list items, one line each: title, a dash, what the lesson does.
 - `## Who it is for` and `## Worked examples`: not empty. A worked example has numbers that
-  are clean by hand (small integers, simple fractions).
+  are clean by hand (small integers, simple fractions). Outside maths it can be one concrete case to
+  follow all the way through (one wafer, one letter, one battle), with a sum only where an honest one exists.
 - `## Widgets`: only names from the context block's widget list, one per item with where it
   helps, or `None.` A picture the app lacks goes under `## Missing widgets` as one paragraph
   saying what it must show. A missing widget does not block the build: the course is written
   without it and the gap is reported.
 - `## Sources`: every page you opened for this brief, one per item: the URL, a dash, what you
-  took from it. At least one.
+  took from it. At least one. Outside maths, the builder needs a published page behind every fact, so
+  list the best pages for each lesson, and none that is a chat, a forum post or behind a login.

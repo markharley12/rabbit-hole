@@ -329,8 +329,9 @@ and an empty node's sheet offers **Make a course here**. That opens a chat (kind
 Sonnet, may search the web) that asks one question at a time and, when the shape is clear, writes a
 brief to `data/drafts/<id>/brief.md`. The app shows the brief with **Build this**. The build (kind
 `build-course`, Opus) runs in the background and writes only the new folder
-`content/maths/courses/<course-id>/`; the server then runs the validator, sends problems back up to
-three times, publishes, and copies the result into `dist/content/`. A course that never passes is
+`content/<subject>/courses/<course-id>/`; the server then runs the validator and sends problems back up to
+three times. Outside maths, a second session (kind `check-facts`) then opens the page behind every fact, and what
+it cannot back goes back to the builder too. Only then does the server publish, and copy the result into `dist/content/`. A course that never passes is
 moved to `data/drafts/<id>/failed-course/`. Built courses stay uncommitted. Prompts:
 [docs/agents/new-course.md](docs/agents/new-course.md), [docs/agents/build-course.md](docs/agents/build-course.md).
 It passed against the real CLI on 16 Nov 2026 (a four-lesson course in 9 minutes). The hand-run check with the real CLI (the build

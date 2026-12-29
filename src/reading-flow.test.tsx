@@ -43,7 +43,6 @@ const goTo = async (hash: string) => {
   })
 }
 
-const LOAD = { timeout: 5000 }
 
 beforeEach(() => {
   window.location.hash = ''
@@ -91,7 +90,7 @@ describe('reading in the app', () => {
     serve()
     render(<App />)
     await goTo(`15Axx/learn/${course.id}/dependent-columns`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Reading' }, LOAD))
+    fireEvent.click(await screen.findByRole('button', { name: 'Reading' }))
     expect(await screen.findByText('Lecture 7: Eckart-Young: The Closest Rank k Matrix to A (18.065)')).toBeTruthy()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.getByRole('button', { name: 'Cheat sheet' })).toBeTruthy()
@@ -101,7 +100,7 @@ describe('reading in the app', () => {
     serve(['./content/maths/resources/index.json'])
     render(<App />)
     await goTo(`15Axx/learn/${course.id}/dependent-columns`)
-    await screen.findByRole('button', { name: 'Calculator' }, LOAD)
+    await screen.findByRole('button', { name: 'Calculator' })
     expect(screen.queryByRole('button', { name: 'Reading' })).toBeNull()
   })
 })

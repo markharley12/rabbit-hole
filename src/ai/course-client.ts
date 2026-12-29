@@ -38,8 +38,8 @@ export interface Draft {
   build: { id: string; state: BuildState } | null
 }
 
-export type BuildState = 'queued' | 'running' | 'validating' | 'repairing' | 'done' | 'failed' | 'stopped'
-export const BUILD_ACTIVE: BuildState[] = ['queued', 'running', 'validating', 'repairing']
+export type BuildState = 'queued' | 'running' | 'validating' | 'checking' | 'repairing' | 'done' | 'failed' | 'stopped'
+export const BUILD_ACTIVE: BuildState[] = ['queued', 'running', 'validating', 'checking', 'repairing']
 
 export interface Build {
   id: string
@@ -234,7 +234,8 @@ export function buildStateText(state: BuildState): string {
     queued: 'Starting',
     running: 'Writing the course',
     validating: 'Checking it with the validator',
-    repairing: 'Fixing what the validator found',
+    checking: 'Checking the facts against their sources',
+    repairing: 'Fixing what the checks found',
     done: 'Ready',
     failed: 'Did not finish',
     stopped: 'Stopped',
