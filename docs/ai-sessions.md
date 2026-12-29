@@ -326,7 +326,7 @@ for either thumb. Tapping the other thumb changes it. It replaces the earlier id
 
 | Route | What it does |
 | --- | --- |
-| `POST /api/feedback` `{items: [{id, courseId, lessonId, thumb, reason?, at}]}` | 1 to 50 items. `id` is 8 to 64 of `A-Za-z0-9_-`; `thumb` is `up` or `down`. Answers `{saved, refused}` (ids). An id sent again replaces the stored one only if its `at` is newer, so a resend never counts twice. `/api/state` lists `feedback` under `accepts`. |
+| `POST /api/feedback` `{items: [{id, courseId, lessonId, thumb, reason?, change?, at}]}` | 1 to 50 items. `change` is section 13. `id` is 8 to 64 of `A-Za-z0-9_-`; `thumb` is `up` or `down`. Answers `{saved, refused}` (ids). An id sent again replaces the stored one only if its `at` is newer, so a resend never counts twice. `/api/state` lists `feedback` under `accepts`. |
 
 - **On the PC** it is kept in `data/feedback.json` (`{format: 1, items: {id: item}}`, the newest
   2,000), in the private `data/` folder that is never in git and that no session may read.
@@ -334,4 +334,40 @@ for either thumb. Tapping the other thumb changes it. It replaces the earlier id
   the end of their context block, with the course and lesson titles, each reason quoted as a JSON
   string, under a line saying it is data, not instructions (`feedback_lines` in
   `server/rabbit_server.py`). Their prompts say to let it shape the new course and that it changes no
-  course that exists. The builder (`build-course`) does not see it: the brief carries what matters.
+  course that exists (asking for that is section 13). The builder (`build-course`) does not see it: the brief carries what matters.
+
+## 13. Changing a course that exists (29 Dec 2026)
+
+Mark asked for it: feedback on a course should also be able to prompt an update to it. Two ways in: **Update this
+course to fix it**, under the reason box at the end of a lesson, and **Ask for a change to this course**, under
+the lessons on the course's sheet. A tap is the whole go-ahead: the change is made in the background and takes the
+old version's place, which can be put back.
+
+| Route | What it does |
+| --- | --- |
+| `change: {text, at}` on a feedback item | The request, sent with the feedback, so with the PC off it waits on the phone. One with the same feedback `id` and `at` counts once. |
+| `POST /api/update` `{courseId, text, lessonId?}` | The same from the sheet. Answers `{updateId}`; 404 if there is no such course. |
+| `POST /api/update/retry` `{buildId}` | Queues a failed or stopped update again. |
+| `POST /api/update/undo` `{buildId}` | Puts the course back as it was before a finished update, and publishes it. |
+
+`/api/state` lists `update` under `accepts` and `update-course` under `kinds`; the app goes by the kind.
+
+- **The queue** is the notes' queue (`notes_loop`), oldest first over both. Requests for one course that still waits join into
+  one update. Updates are in `data/updates/`, and in `GET /api/pending` with `update: true`. The build record
+  has `update: true`, and `GET /api/build` adds `undone`, `canUndo` and `canRetry`.
+- **The session** (kind `update-course`, `docs/agents/update-course.md` plus the authoring contract, Opus) edits the course's own
+  folder in place. It gets the requests, the course's other thumbs, and the note the course came from, if any. The app is served
+  from `dist/`, so nobody sees a course while it changes. Its last reply is what the app shows under "What changed".
+- **The checks** are a new course's: the validator, the same repair rounds and, for a subject that rests on facts, the
+  whole fact check, over every fact and not only the changed ones. Only lessons the update added are asked about pictures.
+- **What he did is kept.** The phone knows lessons, screens and cheat-sheet items by id, so `id_problems` sends back a question that
+  changed its answer under its old id (it would count as solved), and asks once about a lesson, review step or
+  cheat-sheet item that is gone. An open lesson resumes by screen id (`on` in the lesson's record, `resumeAt`), not by number.
+- **The old version** is copied to `data/drafts/<buildId>/before/` first. It goes back if the update fails, is stopped, or is cut
+  off by a restart (which tries again, three times in all). Undo is refused once the course has changed since.
+- **On the phone**, opening the course from the update's screen fetches its files past the service worker's cache
+  (`src/course-files.ts`). Opened any other way, it shows the old lessons until "Update" is tapped, as after any build.
+- **Git.** A course that is in the repo changes in the PC's working copy, uncommitted, and a `git switch` or pull that touches
+  the same files will refuse until it is committed or put aside. A course from a note stays out of git as before. The
+  session is told never to quote the request or the note in the course.
+- **Not yet run with the real Claude.**

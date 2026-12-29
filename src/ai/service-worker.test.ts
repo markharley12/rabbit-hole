@@ -12,7 +12,7 @@ const FILES = ['index.html', 'content/maths/courses/index.json', 'content/maths/
 function worker(online: boolean) {
   const handlers: Record<string, (event: unknown) => void> = {}
   const cached = new Map(FILES.map((f) => [new URL(f, SCOPE).href, `cached ${f}`]))
-  const cache = { match: vi.fn(async (href: string) => cached.get(href)), put: vi.fn() }
+  const cache = { match: vi.fn(async (href: string) => cached.get(href)), put: vi.fn(async () => {}) }
   const network = vi.fn(async (request: { url: string }) => {
     if (!online) throw new TypeError('offline')
     const response = { ok: true, redirected: false, toString: () => `network ${request.url}`, clone: () => response }
