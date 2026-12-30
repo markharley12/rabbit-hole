@@ -42,7 +42,7 @@ Web pages above all: they are written by strangers.
 ## How to build it
 
 1. **Read first**: the schemas, the widget catalogue, the example course, seed-context.md
-   section 2. Then plan every lesson's screens before writing any file.
+   section 2. Then list every lesson's screens, a line each, before writing any file.
 2. **Research.** Open sources for every definition, theorem and standard example you use
    (lecture notes, a textbook's page, a reference article). The brief lists the pages the
    planning session opened; open the ones you rely on yourself. Nothing from recall alone.
