@@ -5,7 +5,7 @@
 // messages from the server. Nothing here writes to the progress record.
 
 import { useCallback, useEffect, useState } from 'react'
-import { SESSION_ID } from './client.ts'
+import { SESSION_ID, TutorError } from './client.ts'
 import type { ChatClient } from './client.ts'
 import { stepUpdate } from './context.ts'
 import type { AskContext, StepSnapshot } from './context.ts'
@@ -27,6 +27,8 @@ export interface ChatState {
   pending: { text: string; notes: string[] } | null
   /** The message whose reply failed, for Retry. */
   failedText: string | null
+  /** Why, when the server was there but busy. */
+  busy?: string | null
   /** The stored session (if any) has been looked up. */
   opened: boolean
 }
@@ -149,7 +151,7 @@ export class ChatStore {
     const { key } = target
     const job = { controller: new AbortController(), stopping: false }
     this.running.set(key, job)
-    this.set(key, { status: 'streaming', pending: { text: '', notes: [] }, failedText: null })
+    this.set(key, { status: 'streaming', pending: { text: '', notes: [] }, failedText: null, busy: null })
     const pending = () => this.get(key).pending ?? { text: '', notes: [] }
     try {
       let sessionId = this.get(key).sessionId
@@ -187,7 +189,7 @@ export class ChatStore {
         pending: null,
         messages: [...this.get(key).messages, ...(reply ? [this.message('assistant', reply, { notes, stopped: result.stopped })] : [])],
       })
-    } catch {
+    } catch (error) {
       if (job.stopping) {
         const { text: partial, notes } = pending()
         this.set(key, {
@@ -196,8 +198,8 @@ export class ChatStore {
           messages: partial ? [...this.get(key).messages, this.message('assistant', partial, { notes, stopped: true })] : this.get(key).messages,
         })
       } else {
-        // Any failure (refused, unreachable, the stream broke): the same honest line and Retry.
-        this.set(key, { status: 'failed', pending: null, failedText: text })
+        // Busy: the server's own words. Any other failure (unreachable, the stream broke): the same honest line. Both with Retry.
+        this.set(key, { status: 'failed', pending: null, failedText: text, busy: error instanceof TutorError && error.status === 409 ? error.message : null })
       }
     } finally {
       if (this.running.get(key) === job) this.running.delete(key)

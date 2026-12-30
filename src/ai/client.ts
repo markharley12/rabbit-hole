@@ -73,7 +73,7 @@ export interface TurnResult {
   stopped?: boolean
 }
 
-/** The server said no, or could not be reached, or the stream broke. */
+/** The server said no, or could not be reached, or the stream broke. A 409 (busy) carries the server's own words. */
 export class TutorError extends Error {
   constructor(
     message: string,
@@ -138,7 +138,10 @@ export function createClient(base = './api/', fetcher: typeof fetch = (...args) 
 
     async turn(sessionId, text, update, handlers, signal) {
       const response = await post('turn', update ? { sessionId, text, update } : { sessionId, text }, signal)
-      if (!response.ok || !response.body) throw new TutorError(`turn refused (${response.status})`, response.status)
+      if (!response.ok || !response.body) {
+        const said = response.status === 409 ? ((await response.json().catch(() => null)) as { error?: unknown } | null)?.error : null
+        throw new TutorError(typeof said === 'string' ? said : `turn refused (${response.status})`, response.status)
+      }
       // Set from inside the parser's callback, so an object (narrowing does not see into callbacks).
       const end: { result?: TurnResult; failure?: string } = {}
       const parser = createSseParser(({ event, data }) => {

@@ -226,8 +226,9 @@ one repair round fixed them, and it published. One bug found: a source URL with 
   shown in the app and put in front of the learner's next message as one fenced `[app-update]`
   line, once per version of the brief. Not sent as a turn of their own: that needs no extra turn
   and no message he did not write.
-- **One claude process at a time**: a build holds the turn lock for its whole run, so a chat turn
-  during a build and a build during a chat reply both get 409 with a plain message.
+- **One claude process at a time**: a build holds the turn lock for its whole run, so a course chat
+  during a build and a build during a course chat both get 409 with a plain message, which the app shows.
+  A question about a lesson (kind `ask`) only reads, so since 30 Dec it runs beside a build, one question at a time.
 - **Publishing**: on success `validate_courses.py --publish`, then `public/content/<field>/courses`
   and `resources` are copied whole into `dist/content/` (swapped by rename). The service worker now
   fetches the two content indexes network-first (cache when offline); the new course's files are

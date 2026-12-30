@@ -1386,9 +1386,13 @@ class Server(ThreadingHTTPServer):
         self.allow_hosts = set(allow_hosts)
         # The validator's interpreter: python3 from PATH, as `npm run validate` uses.
         self.python = python or shutil.which("python3") or sys.executable
-        # One claude process at a time, chat turn or build (409 otherwise).
+        # One claude process that may write at a time, course chat or build (409 otherwise).
         self.turn_lock = threading.Lock()
         self.current = {"proc": None, "session": None, "stopped": False}
+        # A question about a lesson (kind ask) only reads, so it has a place of its own:
+        # a course takes half an hour or more, and he is learning meanwhile.
+        self.ask_lock = threading.Lock()
+        self.asking = {"proc": None, "session": None, "stopped": False}
         # The build that holds turn_lock, if any: {"id", "stop", "validator"}.
         self.build = None
         recover_builds(self)
@@ -1607,7 +1611,8 @@ def run_turn(server, record, text, update, emit, timeout=None, on_tool=None):
         server.store.save(record)
         emit("error", {"message": "Could not start Claude Code (%s)." % error.strerror})
         return
-    server.current.update(proc=proc, session=record["id"], stopped=False)
+    slot = server.asking if kind_name == "ask" else server.current
+    slot.update(proc=proc, session=record["id"], stopped=False)
 
     def send(obj):
         try:
@@ -1696,8 +1701,8 @@ def run_turn(server, record, text, update, emit, timeout=None, on_tool=None):
             _kill(proc)
             proc.wait()
     finally:
-        stopped = server.current["stopped"]
-        server.current.update(proc=None, session=None, stopped=False)
+        stopped = slot["stopped"]
+        slot.update(proc=None, session=None, stopped=False)
         for pipe in (proc.stdin, proc.stdout):
             try:
                 pipe.close()
@@ -3265,7 +3270,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/state":
                 return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS), "accepts": ["note", "feedback", "update"],
                                         "settings": settings(self.server),
-                                        "busy": self.server.current["proc"] is not None})
+                                        "busy": any(slot["proc"] is not None for slot in (self.server.current, self.server.asking))})
             if url.path == "/api/sessions":
                 records = sorted(self.server.store.all(), key=lambda r: r.get("updated") or "", reverse=True)
                 return self._json(200, {"sessions": [summary(r) for r in records]})
@@ -3553,10 +3558,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(404, {"error": "no such session"})
         if not KINDS[record["kind"]]["chat"]:
             raise Invalid("this session is run by the server, not talked to")
-        if self.server.build is not None:
+        ask = record["kind"] == "ask"
+        if self.server.build is not None and not ask:
             return self._json(409, {"error": "A course is being built. The chat waits until it has finished."})
-        if not self.server.turn_lock.acquire(blocking=False):
-            return self._json(409, {"error": "another turn is running"})
+        lock = self.server.ask_lock if ask else self.server.turn_lock
+        if not lock.acquire(blocking=False):
+            return self._json(409, {"error": "Another question is being answered. Try again in a moment." if ask
+                                    else "A course is being planned or changed. Try again when it has finished."})
         try:
             if record["kind"] == "new-course":
                 draft = self.server.drafts.load(record["context"]["draftId"])
@@ -3589,14 +3597,14 @@ class Handler(BaseHTTPRequestHandler):
 
             run_turn(self.server, record, text.strip(), update, emit)
         finally:
-            self.server.turn_lock.release()
+            lock.release()
 
     def _stop(self, body):
         sid = body.get("sessionId")
         if not isinstance(sid, str) or not SESSION_ID.match(sid):
             raise Invalid("bad session id")
-        current = self.server.current
-        if current["session"] != sid or current["proc"] is None:
+        current = next((slot for slot in (self.server.current, self.server.asking) if slot["session"] == sid), None)
+        if current is None or current["proc"] is None:
             return self._json(200, {"stopped": False})
         current["stopped"] = True
         _kill(current["proc"])
@@ -3648,6 +3656,7 @@ def main(argv=None):
         pass
     finally:
         _kill(server.current["proc"])
+        _kill(server.asking["proc"])
         server.server_close()
         # A build cut off here is marked failed and set aside at the next start (recover_builds).
 

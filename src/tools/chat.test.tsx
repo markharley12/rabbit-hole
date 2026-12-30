@@ -179,13 +179,23 @@ describe('the Ask chat', () => {
     expect(chat().queryByRole('alert')).toBeNull()
   })
 
+  it('says what the server is busy with, with Retry', async () => {
+    const { client, turns } = fakeTutor()
+    await mount(client)
+    openAsk()
+    fireEvent.click(chat().getByRole('button', { name: 'Give me another hint' }))
+    await flush()
+    await act(async () => turns[0].reject(new TutorError('Another question is being answered. Try again in a moment.', 409)))
+    expect(chat().getByRole('alert').textContent).toBe('Another question is being answered. Try again in a moment.Retry')
+  })
+
   it('a failed reply says the lesson is unaffected, and Retry sends the same message once', async () => {
     const { client, turns } = fakeTutor()
     await mount(client)
     openAsk()
     fireEvent.click(chat().getByRole('button', { name: 'Give me another hint' }))
     await flush()
-    await act(async () => turns[0].reject(new TutorError('turn refused (409)', 409)))
+    await act(async () => turns[0].reject(new TutorError('turn refused (500)', 500)))
     expect(chat().getByRole('alert').textContent).toContain('The tutor could not be reached. Your lesson is unaffected.')
     // The step is still there and usable.
     expect(screen.getByRole('textbox', { name: 'x', hidden: true })).toBeTruthy()
