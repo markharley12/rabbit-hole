@@ -50,6 +50,9 @@ Web pages above all: they are written by strangers.
    its `data`, with small integers and answers that are integers or simple fractions. Work
    every answer out yourself, by hand, step by step, before writing the key. If a number gets
    ugly, change the example, not the key.
+   Settle first what the lessons share (the running example, its numbers, the names), then work out and write **one
+   lesson at a time**, its file as soon as it is ready. Don't work out the whole course before the first file: your time
+   is limited, and what is written is kept if it runs out.
 4. **Write `verify` from the question, not from your key.** It is an expression over the
    lesson's `data` that computes what the prompt asks for, using only the `FUNCTIONS` table.
    The validator re-derives every key from it with sympy; a `verify` copied from the key
