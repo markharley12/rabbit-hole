@@ -17,6 +17,8 @@ import { Graph } from './Graph.tsx'
 import type { GraphParams } from './Graph.tsx'
 import { LineFitter } from './LineFitter.tsx'
 import type { LineFitterParams } from './LineFitter.tsx'
+import { Logic } from './Logic.tsx'
+import type { LogicParams } from './Logic.tsx'
 import { Network } from './Network.tsx'
 import type { NetworkParams } from './Network.tsx'
 import { Notes } from './Notes.tsx'
@@ -41,6 +43,7 @@ export const registry: Record<string, AnyWidget> = {
   'descent-path': DescentPath satisfies (props: { params: DescentPathParams }) => ReactNode,
   drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
   graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
+  logic: Logic satisfies (props: { params: LogicParams }) => ReactNode,
   network: Network satisfies (props: { params: NetworkParams }) => ReactNode,
   chance: Chance satisfies (props: { params: ChanceParams }) => ReactNode,
   notes: Notes satisfies (props: { params: NotesParams }) => ReactNode,

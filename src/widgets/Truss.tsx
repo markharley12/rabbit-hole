@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { KeyboardEvent } from 'react'
 import { show } from './graph-math.ts'
+import { press } from './press.ts'
 import { forces } from './truss-math.ts'
 import type { Joint } from './truss-math.ts'
 
@@ -13,19 +13,6 @@ export interface TrussParams {
   roller: string
   load: { size: number; unit: string; at: string; joints: string[] }
 }
-
-const press = (label: string, on: boolean, act: () => void) => ({
-  role: 'button',
-  tabIndex: 0,
-  'aria-label': label,
-  'aria-pressed': on,
-  onClick: act,
-  onKeyDown: (event: KeyboardEvent) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    act()
-  },
-})
 
 /** A truss that works out its own forces: tap a joint to move the load there, tap a bar to read what it carries. */
 export function Truss({ params }: { params: TrussParams }) {

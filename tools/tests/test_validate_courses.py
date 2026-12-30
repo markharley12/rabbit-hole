@@ -1186,6 +1186,33 @@ class NotesToHear(unittest.TestCase):
         self.assertIn("leave `sound` out", under({"name": "notes", "params": beats}, beats))
 
 
+class LogicCircuits(unittest.TestCase):
+    def test_the_examples_pass_and_a_circuit_that_misleads_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/logic.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "logic", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        half, latch = fixture["half-adder"], fixture["latch"]
+        s, c = half["gates"]
+        for name, changes, says in (
+                ("half-adder", {"gates": [s, {**c, "in": ["a", "z"]}]}, "no such input or gate: ['z']"),
+                ("half-adder", {"gates": [s, {**c, "in": ["a"]}]}, "a and takes 2 or 3 inputs, not 1"),
+                ("half-adder", {"gates": [s, {**c, "row": 1.5}]}, "s and c overlap"), ("half-adder", {"rows": 2}, "off the grid"),
+                ("half-adder", {"lamps": half["lamps"][:1]}, "nothing uses ['c']"),
+                ("half-adder", {"gates": [s, {**c, "in": ["a", "a"], "kind": "xor"}]}, "lamp Carry never changes"),
+                ("latch", {"table": True}, "a circuit that remembers"),
+                ("half-adder", {"gates": [{**s, "kind": "nand", "in": ["a", "s"]}, c]}, "never settles"),
+                ("xor-from-nands", {"lamps": [{"name": "Out", "col": 5, "row": 2, "from": "o"}, {"name": "T", "col": 5, "row": 1, "from": "m"}]}, "runs over")):
+            self.assertIn(says, errors(name, **changes), (name, changes))
+        self.assertEqual(vc.logic_settle(latch["gates"], {"s": True, "r": True}, {"q": True, "n": False}), {"s": True, "r": True, "q": True, "n": False})
+
+
 class Trusses(unittest.TestCase):
     def test_the_examples_stand_and_what_would_fold_is_refused(self):
         fixture = json.loads((ROOT / "tools/tests/fixtures/trusses.json").read_text())

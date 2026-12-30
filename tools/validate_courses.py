@@ -540,6 +540,8 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_chance(params, at, report)
     if widget["name"] == "notes":
         check_notes(params, at, report)
+    if widget["name"] == "logic":
+        check_logic(params, at, report)
     if widget["name"] == "truss":
         check_truss(params, at, report)
     if widget["name"] == "network":
@@ -596,6 +598,117 @@ def check_notes(params: dict, where: str, report: Report):
         report.add(where, "pureSwitch does nothing when the notes are pure already (overtones 1)")
     if "wave" in params and params["wave"] * min(pitches) < 2000:
         report.add(where, f"wave: {params['wave']} ms shows less than two swings of the lowest note; draw at least {-(-2000 // min(pitches)):.0f}")
+
+
+def check_logic(params: dict, where: str, report: Report):
+    """A circuit that settles, with every part on the grid and no wire lying on a part or on another wire (the sums are those of src/widgets/logic-math.ts)."""
+    inputs, gates, lamps, cols = params["inputs"], params["gates"], params["lamps"], params["cols"]
+    parts = inputs + gates
+    ids = [p["id"] for p in parts]
+    if len(set(ids)) < len(ids) or len({l["name"] for l in lamps}) < len(lamps):
+        return report.add(where, "two parts have the same id, or two lamps the same name")
+    known = {*ids, *(g["id"] + ".carry" for g in gates if g["kind"] == "adder")}
+    named = {r for g in gates for r in g["in"]} | {l["from"] for l in lamps} | {b for r in params.get("read", []) for b in r["bits"]}
+    if missing := sorted(named - known):
+        return report.add(where, f"no such input or gate: {missing}")
+    for g in gates:
+        few, many = {"not": (1, 1), "adder": (2, 3)}.get(g["kind"], (2, 3))
+        if not few <= len(g["in"]) <= many:
+            report.add(where, f"gate {g['id']}: a {g['kind']} takes {few if few == many else f'{few} or {many}'} inputs, not {len(g['in'])}")
+    if unused := sorted(i for i in ids if i not in named and i + ".carry" not in named):
+        report.add(where, f"nothing uses {unused}")
+    spots = [(p.get("id") or p["name"], p["col"], p["row"]) for p in parts + lamps]
+    for i, (a, col, row) in enumerate(spots):
+        if col > cols or row > params["rows"] or row * 2 != int(row * 2):
+            return report.add(where, f"{a} is off the grid of {cols} columns and {params['rows']} rows (half rows are allowed)")
+        for b, col2, row2 in spots[i + 1:]:
+            if col == col2 and abs(row - row2) < 1:
+                report.add(where, f"{a} and {b} overlap: keep parts in one column a whole row apart")
+    wires = logic_wires(params)
+    boxes = [(p["id"], *logic_place(p["col"], p["row"], cols)) for p in parts] + [(l["name"], *logic_place(l["col"], l["row"], cols)) for l in lamps]
+    pieces = [(w[0], w[1], a, b) for w in wires for a, b in zip(w[2], w[2][1:]) if a != b]
+    for source, to, a, b in pieces:
+        for name, x, y in boxes:
+            if name not in (source.split(".")[0], to) and min(a[0], b[0]) < x + 22 and max(a[0], b[0]) > x - 22 and min(a[1], b[1]) < y + 15 and max(a[1], b[1]) > y - 15:
+                report.add(where, f"the wire from {source} to {to} runs over {name}: move one of them, half a row can be enough")
+        if min(a[1], b[1]) < 1:
+            report.add(where, f"the wire from {source} to {to} leaves the picture at the top: move the circuit down a row")
+    for i, (s1, t1, a, b) in enumerate(pieces):
+        for s2, t2, c, d in pieces[i + 1:]:
+            for flat in (0, 1):  # both upright, or both level, on nearly the same line, over a shared stretch
+                if s1 != s2 and a[flat] == b[flat] and c[flat] == d[flat] and abs(a[flat] - c[flat]) < 2.5 and min(max(a[1 - flat], b[1 - flat]), max(c[1 - flat], d[1 - flat])) - max(min(a[1 - flat], b[1 - flat]), min(c[1 - flat], d[1 - flat])) > 1:
+                    report.add(where, f"the wires {s1} to {t1} and {s2} to {t2} lie on each other: move a part by half a row or swap two inputs")
+    # Every setting he can reach by flipping one input at a time, from the start.
+    start = logic_settle(gates, {i["id"]: i.get("on", False) for i in inputs}, {})
+    reached, queue, shows, remembers = set(), [start], {}, False
+    while queue:
+        now = queue.pop()
+        if now is None:
+            return report.add(where, "some setting never settles: a gate feeds itself round a ring that keeps changing")
+        key = tuple(sorted(now.items()))
+        if key in reached or len(reached) > 2000:
+            continue
+        reached.add(key)
+        setting, out = tuple(now[i["id"]] for i in inputs), tuple(now[l["from"]] for l in lamps)
+        remembers |= shows.setdefault(setting, out) != out
+        for i in inputs:
+            queue.append(logic_settle(gates, {**{j["id"]: now[j["id"]] for j in inputs}, i["id"]: not now[i["id"]]}, now))
+    for n, lamp in enumerate(lamps):
+        if len({out[n] for out in shows.values()}) == 1 and not remembers:
+            report.add(where, f"lamp {lamp['name']} never changes, whatever he taps")
+    if params.get("table") and (len(inputs) > 3 or remembers):
+        report.add(where, "table: only for at most 3 inputs, and not for a circuit that remembers (the same row would have two answers)")
+
+
+def logic_settle(gates: list, inputs: dict, before: dict):
+    now = {**before, **inputs}
+    for _ in range(2 * len(gates) + 3):
+        was = dict(now)
+        for g in gates:
+            v = [now.get(i, False) for i in g["in"]]
+            now[g["id"]] = {"not": not v[0], "and": all(v), "or": any(v), "nand": not all(v), "nor": not any(v)}.get(g["kind"], sum(v) % 2 == 1)
+            if g["kind"] == "adder":
+                now[g["id"] + ".carry"] = sum(v) >= 2
+        if now == was:
+            return now
+    return None
+
+
+def logic_place(col: float, row: float, cols: int) -> tuple:
+    return 26 + (col - 1) * 268 / (cols - 1), (row - 0.5) * 40 + 4
+
+
+def logic_wires(params: dict) -> list:
+    """(source, target, corners) of every wire."""
+    cols, parts = params["cols"], params["inputs"] + params["gates"]
+    source = {}
+    for p in parts:
+        x, y = logic_place(p["col"], p["row"], cols)
+        adder = p.get("kind") == "adder"
+        source[p["id"]] = (p["col"], p["row"], x + (22 if "kind" in p else 16), y - 7 * adder)
+        if adder:
+            source[p["id"] + ".carry"] = (p["col"], p["row"], x + 22, y + 7)
+    room = 268 / (cols - 1) - 44
+
+    def lane(i, col):
+        near = [j for j in source if source[j][0] == source[i][0]]
+        return logic_place(col, 1, cols)[0] + 22 + room / 2 + (near.index(i) / (len(near) - 1) - 0.5 if len(near) > 1 else 0) * room * 0.6
+
+    def run(i, to, col, row, pin, wide):
+        scol, srow, sx, sy = source[i]
+        tx, ty = logic_place(col, row, cols)
+        end = (tx - wide, ty + pin)
+        if col > scol:
+            clear = not any(scol < p["col"] < col and abs(logic_place(1, p["row"], cols)[1] - sy) < 17 for p in parts)
+            x = lane(i, col - 1 if clear else scol)
+            return i, to, [(sx, sy), (x, sy), (x, end[1]), end]
+        up = row <= srow
+        y = logic_place(1, srow, cols)[1] + (-17 if up else 17)
+        left = end[0] - (7 if up else 12)
+        return i, to, [(sx, sy), (lane(i, scol), sy), (lane(i, scol), y), (left, y), (left, end[1]), end]
+
+    pins = {1: [0], 2: [-8, 8], 3: [-10, 0, 10]}
+    return [run(i, g["id"], g["col"], g["row"], pins[len(g["in"])][n], 22) for g in params["gates"] for n, i in enumerate(g["in"])] + [run(l["from"], l["name"], l["col"], l["row"], 0, 13) for l in params["lamps"]]
 
 
 def check_truss(params: dict, where: str, report: Report):

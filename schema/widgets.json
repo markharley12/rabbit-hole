@@ -381,6 +381,41 @@
         }
       }
     },
+    "logic": {
+      "summary": "A circuit of logic gates that works: he taps an input to flip it and every wire follows, live ones coloured. Gates may feed each other in a ring, so a latch remembers. Can fill in a truth table as he tries, and read wires as a binary number. For gates, adders, memory bits, control.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alt", "cols", "rows", "inputs", "gates", "lamps"],
+        "properties": {
+          "alt": { "description": "What the circuit is, in words, for a screen reader.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "cols": { "description": "Columns of the grid, left to right the way the signal goes.", "type": "integer", "minimum": 3, "maximum": 5 },
+          "rows": { "description": "Rows of the grid, each 40 high. A half row such as 1.5 is allowed as a place.", "type": "integer", "minimum": 1, "maximum": 8 },
+          "inputs": {
+            "description": "What he can flip.", "type": "array", "minItems": 1, "maxItems": 8,
+            "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "col", "row"],
+              "properties": { "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 20 }, "name": { "type": "string", "minLength": 1, "maxLength": 2 }, "col": { "type": "integer", "minimum": 1, "maximum": 5 }, "row": { "type": "number", "minimum": 1, "maximum": 8 }, "on": { "description": "It starts at 1.", "type": "boolean" } } }
+          },
+          "gates": {
+            "type": "array", "minItems": 1, "maxItems": 12,
+            "items": { "type": "object", "additionalProperties": false, "required": ["id", "kind", "col", "row", "in"],
+              "properties": { "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 20 }, "kind": { "description": "`adder` adds the 1s coming in: its output is the sum, and `id.carry` the carry.", "enum": ["not", "and", "or", "nand", "nor", "xor", "adder"] }, "col": { "type": "integer", "minimum": 1, "maximum": 5 }, "row": { "type": "number", "minimum": 1, "maximum": 8 },
+                "in": { "description": "Ids of what feeds it, top to bottom.", "type": "array", "minItems": 1, "maxItems": 3, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.carry)?$" } } } }
+          },
+          "lamps": {
+            "description": "Outputs, drawn as a lamp with its 0 or 1.", "type": "array", "minItems": 1, "maxItems": 6,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "col", "row", "from"],
+              "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 6 }, "col": { "type": "integer", "minimum": 1, "maximum": 5 }, "row": { "type": "number", "minimum": 1, "maximum": 8 }, "from": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.carry)?$" } } }
+          },
+          "read": {
+            "description": "Wires read together as a binary number, the largest place first; `signed` for two's complement.", "type": "array", "minItems": 1, "maxItems": 3,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "bits"],
+              "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 8 }, "bits": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.carry)?$" } }, "signed": { "type": "boolean" } } }
+          },
+          "table": { "description": "Show the truth table; a row fills in once he has tried it. At most 3 inputs, and not for a circuit that remembers.", "type": "boolean" }
+        }
+      }
+    },
     "notes": {
       "summary": "Notes to tap and hear, alone and together: he starts and stops each one, hears two blend, beat or grate, and sees the wave they add up to. One note's pitch can be on a slider, and buttons can play chords or a tune. For music, hearing, waves, beats.",
       "params": {

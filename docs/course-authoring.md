@@ -133,6 +133,7 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | What is joined to what, and what happens if a link goes | `network` |
 | What chance looks like: one draw against a thousand | `chance` |
 | What something sounds like: two notes that blend, beat or grate | `notes` |
+| What a circuit of gates does as he flips its inputs: gates, adders, a bit of memory | `logic` |
 | Which bars of a frame are pulled and which pushed, as the load moves | `truss` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
@@ -233,6 +234,15 @@ A lesson about sound without one leaves out the thing itself. Ask first, then le
 Phones: a pure tone below 200 Hz is hardly there, so give low notes overtones. He may be somewhere he cannot listen, so **a typed answer must
 follow from the numbers in the question**, never from hearing alone, and the screen must still make sense in silence. How rough or pleasant something
 sounds differs between people: say "most listeners", with a page for it. Examples: `tools/tests/fixtures/notes.json`.
+
+### logic
+
+A circuit of gates that works: he taps an input and every wire follows, the live ones coloured. Place the parts on a grid (`cols` 3 to 5, `rows` 40 high,
+half rows allowed); the wires find their own way, and the validator says which part to move when one would lie on another. Leave an empty column or row
+rather than crowd. `table` gives a truth table whose rows fill in as he tries them: ask him to predict a row first. `read` shows wires as a binary number,
+with `signed` for two's complement. `adder` is a full adder as one box, for chains; build it from gates on an earlier screen. Gates that feed each other
+remember: start such a latch in a setting where it holds. It gives every output away, so ask what no single tap shows: which setting makes both
+lamps 1, which gate could go, why the last carry comes last. It has no delay: work that out in the question. Examples: `tools/tests/fixtures/logic.json`.
 
 ### truss
 

@@ -2851,6 +2851,29 @@ a {
 .w-truss-key li::before { content: ''; display: inline-block; width: 18px; height: 5px; margin-right: 6px; vertical-align: middle; background: var(--muted); }
 .w-truss-key .pulled::before { background: var(--b0); }
 .w-truss-key .pushed::before { background: var(--b1); }
+.w-logic-wire { fill: none; stroke: color-mix(in srgb, var(--muted) 70%, var(--surface)); stroke-width: 1.8; }
+.w-logic-wire.on { stroke: var(--b1); stroke-width: 3; }
+.w-logic-dot { fill: var(--muted); }
+.w-logic-dot.on { fill: var(--b1); r: 3.6px; }
+.w-logic-gate,
+.w-logic-in { cursor: pointer; outline: none; }
+.w-logic-gate rect { fill: color-mix(in srgb, var(--b0) 14%, var(--surface)); stroke: var(--b0); stroke-width: 1.5; }
+.w-logic-gate.on rect,
+.w-logic-gate:focus-visible rect { stroke-width: 3; }
+.w-logic-in rect { fill: var(--surface); stroke: var(--fg); stroke-width: 1.5; }
+.w-logic-in .w-logic-touch { fill: transparent; stroke: none; }
+.w-logic-in.on rect:not(.w-logic-touch),
+.w-logic-lamp.on circle { fill: color-mix(in srgb, var(--b1) 28%, var(--surface)); stroke: var(--b1); stroke-width: 2.5; }
+.w-logic-in:focus-visible rect:not(.w-logic-touch) { stroke-width: 3; }
+.w-logic-lamp circle { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.logic svg text { font-size: 12px; font-weight: 600; text-anchor: middle; fill: var(--fg); pointer-events: none; }
+.logic svg .w-logic-in text { font-size: 14px; }
+.logic svg .w-logic-pin { font-size: 9px; }
+.w-logic-read { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.w-logic-table { margin: 8px 0; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.w-logic-table :is(th, td) { min-width: 44px; padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: center; }
+.w-logic-table .out { background: color-mix(in srgb, var(--b1) 8%, var(--surface)); }
+.w-logic-table .now td { font-weight: 700; box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--b3) 14%, transparent); }
 .w-chance-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
 .w-chance-rows li { display: grid; grid-template-columns: minmax(48px, 24%) 1fr 104px; gap: 8px; align-items: center; --tone: var(--b0); }
 .w-chance-track { position: relative; height: 18px; border-radius: 4px; background: var(--bg); }

@@ -44,7 +44,7 @@ marking, no Capacitor yet. What is where:
   plain shapes, with tappable parts and `frames`. The writer cannot see it, so the validator (`check_drawing`) looks for hidden shapes, unreadable
   labels and labels on the wrong part. A new course short of pictures is sent back once (`few_pictures` in the server). Rules: course-authoring.md section 6.
 - **Widgets:** `src/widgets/` (line fitter, dependent columns, SVD geometry, PCA scatter, descent path, and `box-diagram`: boxes and arrows to tap
-  or step through, and `notes`: notes to tap and hear, the only sound in the app, made by `sound.ts` with no files), pure maths in
+  or step through, `logic`: gates that work, and `notes`: notes to tap and hear, the only sound in the app, made by `sound.ts` with no files), pure maths in
   `*-math.ts`, registry kept equal to `schema/widgets.json` by a test.
 - **Finding courses:** every node counts the courses under it (`src/courses.ts`), the sheet
   says "1 course inside" instead of "No course yet" on any ancestor, the map rings each node
