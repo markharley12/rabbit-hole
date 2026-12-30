@@ -20,6 +20,22 @@ export const boxWidth = (name: string) => Math.max(34, name.length * 6.6 + 12)
 /** What a link is called when it is cut; the two ends say which. */
 export const linkId = (link: Link) => `${link.from}-${link.to}`
 
+/** Where a link's cost is written: the middle of what shows between the two boxes, or beside the line when too little shows. */
+export function costAt(a: Place, b: Place, text: string): [number, number] {
+  const [dx, dy] = [b.at[0] - a.at[0], b.at[1] - a.at[1]]
+  const long = Math.hypot(dx, dy) || 1
+  // How far along the line the box of `p` reaches, as a share of the whole.
+  const covered = (p: Place) => Math.min(boxWidth(p.name) / 2 / (Math.abs(dx) || 1e-9), BOX_H / 2 / (Math.abs(dy) || 1e-9), 0.5)
+  const [start, end] = [covered(a), 1 - covered(b)]
+  const t = (start + end) / 2
+  const across = Math.abs(dx) >= Math.abs(dy)
+  const room = (end - start) * long - (across ? text.length * 7 : 12)
+  const beside = room >= 16 ? 0 : across ? 13 : 8 + text.length * 3.5
+  // Above a line that runs across, to the right of one that runs down.
+  const side = across ? (dx > 0 ? 1 : -1) : dy > 0 ? 1 : -1
+  return [a.at[0] + dx * t + (side * beside * dy) / long, a.at[1] + dy * t - (side * beside * dx) / long]
+}
+
 export interface Way {
   places: string[]
   links: Set<string>

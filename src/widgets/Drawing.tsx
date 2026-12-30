@@ -4,6 +4,8 @@ import { LINE, WIDTH, blockFaces, copies, isIn, moved, pathThrough, placeLabel }
 import type { Label, Shape } from './drawing-math.ts'
 import { show } from './graph-math.ts'
 import { PickContext } from './pick.ts'
+import { Traces } from './Traces.tsx'
+import type { Strip } from './Traces.tsx'
 
 export interface DrawingParams {
   alt: string
@@ -11,6 +13,8 @@ export interface DrawingParams {
   parts?: { id: string; name: string; say: string }[]
   frames?: { name: string; say: string }[]
   slide?: { label: string; from: number; to: number; places?: number; unit?: string }
+  /** With a slide: what is measured as it moves. */
+  traces?: Strip[]
   shapes: Shape[]
   labels?: Label[]
 }
@@ -45,7 +49,7 @@ function Outline({ shape, marker }: { shape: Shape; marker: string }) {
 const PLAY_MS = 5000
 
 export function Drawing({ params }: { params: DrawingParams }) {
-  const { alt, height, parts = [], frames = [], slide, shapes, labels = [] } = params
+  const { alt, height, parts = [], frames = [], slide, traces, shapes, labels = [] } = params
   const [frame, setFrame] = useState(1)
   const [tapped, setTapped] = useState<string | null>(null)
   const pick = useContext(PickContext)
@@ -161,6 +165,7 @@ export function Drawing({ params }: { params: DrawingParams }) {
           )
         })}
       </svg>
+      {slide && traces && <Traces strips={traces} from={slide.from} to={slide.to} place={place} />}
       {slide && (
         <div className="w-sliders w-draw-slide">
           <label>

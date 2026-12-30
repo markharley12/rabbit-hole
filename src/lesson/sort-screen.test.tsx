@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { ChoiceScreen } from './ChoiceScreen.tsx'
 import { SortScreen } from './SortScreen.tsx'
 import type { Attempt, StepRecord } from './progress.ts'
-import { parseSorted, sortValues } from './sort.ts'
+import { besideWidth, parseSorted, sortValues } from './sort.ts'
 import type { ChoiceBlock, SortBlock } from './types.ts'
 
 afterEach(cleanup)
@@ -128,4 +128,15 @@ describe('a choice answered on the picture', () => {
     fireEvent.click(button('The left box'))
     expect(button('The right box').getAttribute('aria-pressed')).toBe('true')
   })
+})
+
+it('puts short things on one line with their buttons, all of them or none', () => {
+  const button = besideWidth(sort)!
+  expect(button).toBeGreaterThanOrEqual(48)
+  const long = { ...sort, items: [...sort.items, { id: 'x', text: 'A dwarf planet far beyond Neptune', group: 'ice', say: 'Ice.' }] }
+  expect(besideWidth(long)).toBeNull()
+  const { container, rerender } = render(<SortScreen block={sort} record={undefined} onDraft={vi.fn()} onAttempt={vi.fn()} onHint={vi.fn()} onReveal={vi.fn()} onNext={vi.fn()} />)
+  expect(container.querySelector('.sort-list.beside')).toBeTruthy()
+  rerender(<SortScreen block={long} record={undefined} onDraft={vi.fn()} onAttempt={vi.fn()} onHint={vi.fn()} onReveal={vi.fn()} onNext={vi.fn()} />)
+  expect(container.querySelector('.sort-list.beside')).toBeNull()
 })

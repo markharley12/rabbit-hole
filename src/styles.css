@@ -845,6 +845,7 @@ a {
 .katex {
   font-size: 1.1em;
 }
+.md .glue { white-space: nowrap; }
 .katex-display {
   margin: 0.6em 0;
   overflow-x: auto;
@@ -2393,6 +2394,28 @@ a {
   border-color: var(--b2);
   background: var(--b2);
 }
+/* Short things sit on one line with their buttons. */
+.sort-list.beside .sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  padding: 6px 8px 6px 12px;
+}
+.sort-list.beside .sort-row > :first-child {
+  flex: 1 1 0;
+}
+.sort-list.beside .sort-groups {
+  margin-top: 0;
+}
+.sort-list.beside .sort-group {
+  flex: 0 0 var(--group);
+  padding: 4px 1px;
+  font-size: 13.5px;
+}
+.sort-list.beside .sort-say {
+  flex: 1 0 100%;
+}
 .sort-say {
   margin-top: 8px;
   font-size: 15px;
@@ -2805,6 +2828,50 @@ a {
   vertical-align: middle;
 }
 .w-graph-key output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.w-truss-bar,
+.w-truss-joint.can { cursor: pointer; outline: none; }
+.w-truss-bar { --tone: var(--muted); }
+.w-truss-bar.pulled { --tone: var(--b0); }
+.w-truss-bar.pushed { --tone: var(--b1); }
+.w-truss-bar line { stroke: var(--tone); }
+.w-truss-bar.idle line:not(.w-net-touch) { stroke-dasharray: 5 4; }
+.w-truss-bar .w-net-touch { stroke: transparent; stroke-width: 18; }
+.w-truss-bar .w-truss-halo { stroke: color-mix(in srgb, var(--tone) 30%, var(--surface)); stroke-width: 15; stroke-linecap: round; }
+.w-truss-bar:focus-visible .w-net-touch,
+.w-truss-joint.can:focus-visible .w-truss-touch { stroke-width: 3; stroke: color-mix(in srgb, var(--fg) 25%, transparent); }
+.w-truss-joint circle { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+.w-truss-joint.can circle { stroke: var(--b3); stroke-width: 2.5; }
+.w-truss-joint .w-truss-touch,
+.w-truss-joint.can .w-truss-touch { fill: transparent; stroke: none; }
+.truss svg text { font-size: 12px; }
+.truss svg .w-truss-joint text { font-size: 11px; }
+.w-truss-support path { fill: color-mix(in srgb, var(--muted) 30%, var(--surface)); stroke: var(--muted); }
+.w-truss-load path { fill: none; stroke: var(--b3); stroke-width: 3; }
+.truss svg text { font-weight: 600; text-anchor: middle; fill: var(--fg); }
+.w-truss-key li::before { content: ''; display: inline-block; width: 18px; height: 5px; margin-right: 6px; vertical-align: middle; background: var(--muted); }
+.w-truss-key .pulled::before { background: var(--b0); }
+.w-truss-key .pushed::before { background: var(--b1); }
+.w-chance-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.w-chance-rows li { display: grid; grid-template-columns: minmax(48px, 24%) 1fr 104px; gap: 8px; align-items: center; --tone: var(--b0); }
+.w-chance-track { position: relative; height: 18px; border-radius: 4px; background: var(--bg); }
+.w-chance-got { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--tone); transition: width 0.2s; }
+.w-chance-true { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--fg); }
+.w-chance-say { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.w-chance-say small { color: var(--muted); font-size: 12px; }
+.w-chance-rows .tone-red { --tone: var(--b1); }
+.w-chance-rows .tone-green { --tone: var(--b2); }
+.w-chance-rows .tone-purple { --tone: var(--b3); }
+.w-chance-rows .tone-amber { --tone: var(--b4); }
+.w-chance-rows .tone-teal { --tone: var(--b5); }
+.w-chance-rows .tone-pink { --tone: var(--b6); }
+.w-chance-rows .tone-brown { --tone: var(--b7); }
+.w-chance-rows .tone-grey { --tone: var(--muted); }
+.w-traces figure { margin: 8px 0 0; }
+.w-traces figcaption { font-size: 13px; font-weight: 600; }
+.w-traces .w-graph-key { margin-top: 2px; }
+.w-trace-strip { fill: none; stroke: var(--line); }
+.w-trace-zero { stroke: var(--line); stroke-dasharray: 3 3; }
+.w-trace-now { stroke: var(--fg); stroke-width: 1; }
 .graph .w-readout > div { display: contents; }
 .w-draw-slide {
   grid-template-columns: 1fr auto;

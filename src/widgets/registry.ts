@@ -5,6 +5,8 @@
 import type { ReactNode } from 'react'
 import { BoxDiagram } from './BoxDiagram.tsx'
 import type { BoxDiagramParams } from './BoxDiagram.tsx'
+import { Chance } from './Chance.tsx'
+import type { ChanceParams } from './Chance.tsx'
 import { DescentPath } from './DescentPath.tsx'
 import type { DescentPathParams } from './DescentPath.tsx'
 import { DependentColumns } from './DependentColumns.tsx'
@@ -21,6 +23,8 @@ import { PcaScatter } from './PcaScatter.tsx'
 import type { PcaScatterParams } from './PcaScatter.tsx'
 import { SvdGeometry } from './SvdGeometry.tsx'
 import type { SvdGeometryParams } from './SvdGeometry.tsx'
+import { Truss } from './Truss.tsx'
+import type { TrussParams } from './Truss.tsx'
 
 // Params are checked against schema/widgets.json before content is published,
 // so each widget takes its own params type on trust. (A function taking
@@ -36,5 +40,7 @@ export const registry: Record<string, AnyWidget> = {
   drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
   graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
   network: Network satisfies (props: { params: NetworkParams }) => ReactNode,
+  chance: Chance satisfies (props: { params: ChanceParams }) => ReactNode,
+  truss: Truss satisfies (props: { params: TrussParams }) => ReactNode,
   'box-diagram': BoxDiagram satisfies (props: { params: BoxDiagramParams }) => ReactNode,
 }

@@ -232,5 +232,6 @@
     "labels": [
       {"text": "Earth", "at": [160, 100]}
     ]
-  }
+  },
+  "throw": {"alt": "A ball thrown straight up from the ground, rising, stopping and falling back.", "height": 170, "slide": {"label": "time", "from": 0, "to": 4, "places": 1, "unit": "s"}, "traces": [{"name": "height above the ground", "min": 0, "max": 22, "unit": "m", "curves": [{"name": "height", "tone": "blue", "points": [[0.0, 0.0], [0.25, 4.69], [0.5, 8.75], [0.75, 12.19], [1.0, 15.0], [1.25, 17.19], [1.5, 18.75], [1.75, 19.69], [2.0, 20.0], [2.25, 19.69], [2.5, 18.75], [2.75, 17.19], [3.0, 15.0], [3.25, 12.19], [3.5, 8.75], [3.75, 4.69], [4.0, 0.0]]}]}, {"name": "velocity, upwards positive", "min": -22, "max": 22, "unit": "m/s", "curves": [{"name": "velocity", "tone": "red", "points": [[0, 20], [4, -20]]}]}], "shapes": [{"kind": "rect", "x": 20, "y": 145, "w": 280, "h": 18, "tone": "green"}, {"kind": "line", "points": [[130, 145], [130, 25]], "dash": true, "arrow": "end"}, {"kind": "ellipse", "cx": 160, "cy": 138, "rx": 7, "ry": 7, "tone": "red", "strong": true, "stops": [{"cy": 112.2}, {"cy": 89.9}, {"cy": 71.0}, {"cy": 55.5}, {"cy": 43.5}, {"cy": 34.9}, {"cy": 29.7}, {"cy": 28.0}, {"cy": 29.7}, {"cy": 34.9}, {"cy": 43.5}, {"cy": 55.5}, {"cy": 71.0}, {"cy": 89.9}, {"cy": 112.2}, {"cy": 138.0}]}], "labels": [{"text": "Ground", "at": [60, 154]}, {"text": "up", "at": [112, 30]}]}
 }

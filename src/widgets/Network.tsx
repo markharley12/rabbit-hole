@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { BOX_H, boxWidth, linkId, shortest } from './network-math.ts'
+import { BOX_H, boxWidth, costAt, linkId, shortest } from './network-math.ts'
 import type { Link, Place } from './network-math.ts'
 
 export interface NetworkParams {
@@ -52,13 +52,14 @@ export function Network({ params }: { params: NetworkParams }) {
           const id = linkId(link)
           const [[x1, y1], [x2, y2]] = [place.get(link.from)!.at, place.get(link.to)!.at]
           const line = { x1, y1, x2, y2 }
+          const [cx, cy] = costAt(place.get(link.from)!, place.get(link.to)!, String(link.cost))
           const state = cut.has(id) ? 'cut' : way?.links.has(id) ? 'on' : ''
           return (
             <g key={id} className={`w-net-link ${state}`} aria-label={`Link ${name(link.from)} to ${name(link.to)}`} aria-pressed={cut.has(id)} {...press(() => toggle(id))}>
               <line {...line} className="w-net-touch" />
               <line {...line} />
               {link.cost !== undefined && (
-                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2}>
+                <text x={cx} y={cy}>
                   {link.cost}
                 </text>
               )}

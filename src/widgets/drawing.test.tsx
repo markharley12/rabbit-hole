@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Drawing } from './Drawing.tsx'
 import type { DrawingParams } from './Drawing.tsx'
+import { valueAt } from './graph-math.ts'
 import type { Stop } from './drawing-math.ts'
 import { blockFaces, copies, moved, pathThrough, placeLabel } from './drawing-math.ts'
 
@@ -77,5 +78,19 @@ describe('Drawing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play' }))
     expect(rock()).toBe(140)
     vi.unstubAllGlobals()
+  })
+
+  it('moves one marker along every strip with the slider', () => {
+    const { container } = render(<Drawing params={drawings.throw} />)
+    fireEvent.change(screen.getByRole('slider', { name: 'time' }), { target: { value: '0.5' } })
+    expect([...container.querySelectorAll('.w-traces output')].map((o) => o.textContent)).toEqual(['20 m', '0 m/s'])
+    fireEvent.change(screen.getByRole('slider', { name: 'time' }), { target: { value: '1' } })
+    expect([...container.querySelectorAll('.w-traces output')].map((o) => o.textContent)).toEqual(['0 m', '−20 m/s'])
+    expect(new Set([...container.querySelectorAll('.w-traces circle')].map((c) => c.getAttribute('cx')))).toEqual(new Set(['312']))
+  })
+
+  it('reads a strip whose slider counts down, and past its ends', () => {
+    expect(valueAt([[10, 0], [0, 100]], 2.5)).toBe(75)
+    expect(valueAt([[0, 5], [1, 7]], 1.0000001)).toBe(7)
   })
 })

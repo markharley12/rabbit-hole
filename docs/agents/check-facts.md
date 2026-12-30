@@ -42,9 +42,15 @@ so in the verdict and do not count that page as backing anything.
    cheat sheet, the order of an ordering puzzle, and the group of each item to sort. Also report a screen that says something
    different from its fact, or more. Not facts: a sum the app works out itself, a number clearly made
    up for an exercise, and what the course says about the learner or his earlier chat.
+6. **Answer every question yourself, from its prompt and picture alone**, before you look at its key.
+   Report a screen where your answer differs from the key, and a screen where a careful learner could
+   fairly read the words another way, get another answer, and be marked wrong. Watch counts and times
+   ("the 3rd time": counting the first go, or only the repeats?), "how many times more", which end a
+   distance is measured from, a rounding or a unit nobody named, and a wrong option that is also true.
+   Say both readings, and the words that would leave only one.
 
 Be exact, not fussy: a fair simplification for a beginner that a source would not object to is fine.
-Do not report style, teaching or layout.
+Do not report style, teaching or layout, nor a reading that no sensible learner would take.
 
 ## The verdict
 
@@ -63,7 +69,7 @@ first, then Write it again whole.)
 - `facts`: **every fact in `facts.json`, once each.** Backed: the `url` (one of that fact's sources)
   and the `quote` that says it. Not backed: a `problem` the builder can act on, with what the page
   does say, and a better page if you found one.
-- `screens`: what step 5 found, or `[]`. `lesson` and `screen` are ids. For the cheat sheet, use
+- `screens`: what steps 5 and 6 found, or `[]`. `lesson` and `screen` are ids. For the cheat sheet, use
   `"lesson": "cheatsheet"` and the item's id as `screen`.
 
 You cannot change the course. The builder gets your problems and fixes them; then you are asked

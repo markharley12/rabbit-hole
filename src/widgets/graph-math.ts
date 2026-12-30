@@ -114,6 +114,12 @@ export function between(points: [number, number][], x: number): number {
   return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0)
 }
 
+/** A curve's value at the slider's number, which may run downwards; past either end by a rounding error it is the end's. */
+export function valueAt(points: [number, number][], now: number): number {
+  const rising = points[0][0] < points[points.length - 1][0] ? points : points.slice().reverse()
+  return between(rising, Math.min(Math.max(now, rising[0][0]), rising[rising.length - 1][0]))
+}
+
 /** Runs of points inside [low, high], cut where a curve leaves the picture, so nothing is drawn outside it. */
 export function visible(points: [number, number][], low: number, high: number): [number, number][][] {
   const runs: [number, number][][] = []

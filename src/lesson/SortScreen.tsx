@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { Md } from './Md.tsx'
 import type { Attempt, StepRecord } from './progress.ts'
 import { canShowAnswerAfterTries } from './reveal.ts'
 import { newSeed } from './seed.ts'
-import { SORT_REVEAL_AFTER, allPlaced, gradeSort, parseSorted, rightPlaces, shownItems, sortValues } from './sort.ts'
+import { SORT_REVEAL_AFTER, allPlaced, besideWidth, gradeSort, parseSorted, rightPlaces, shownItems, sortValues } from './sort.ts'
 import type { Placement, SortVerdict } from './sort.ts'
 import type { SortBlock } from './types.ts'
 import { Widget } from '../widgets/Widget.tsx'
@@ -66,6 +67,8 @@ export function SortScreen({ block, record, onDraft, onAttempt, onHint, onReveal
   const canReveal = canShowAnswerAfterTries(record, SORT_REVEAL_AFTER)
   const marked = verdict?.status === 'wrong' ? verdict.firstOut.id : undefined
 
+  const beside = besideWidth(block)
+
   return (
     <>
       <div className="lesson-body">
@@ -74,7 +77,7 @@ export function SortScreen({ block, record, onDraft, onAttempt, onHint, onReveal
         <Md className="prompt" text={block.prompt} />
         {block.widget && <Widget widget={block.widget} />}
 
-        <ul className="sort-list" aria-label="Things to sort">
+        <ul className={beside ? 'sort-list beside' : 'sort-list'} style={beside ? { '--group': `${beside}px` } as CSSProperties : undefined} aria-label="Things to sort">
           {items.map((item) => {
             const name = `sort-${block.id}-${item.id}`
             return (

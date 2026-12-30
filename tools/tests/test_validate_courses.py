@@ -1131,6 +1131,48 @@ class BoxDiagrams(unittest.TestCase):
                     self.assertIn(needle, self.errors(self.cpu))
 
 
+class Chances(unittest.TestCase):
+    def test_the_examples_pass_and_what_is_no_chance_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/chances.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "chance", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        self.assertIn("same name", errors("two-carriers", outcomes=[{"name": "a", "weight": 1}, {"name": "a", "weight": 2}]))
+        self.assertIn("none below 0", errors("two-carriers", outcomes=[{"name": "a", "weight": -1}, {"name": "b", "weight": 2}]))
+        self.assertEqual(errors("next-token", outcomes=[{"name": "a", "weight": -1}, {"name": "b", "weight": 2}]), "")
+        self.assertIn("start must lie", errors("next-token", temperature={"min": 1, "max": 2, "start": 3}))
+
+
+class Trusses(unittest.TestCase):
+    def test_the_examples_stand_and_what_would_fold_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/trusses.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "truss", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        tri, war = fixture["triangle"], fixture["warren"]
+        # The right number of bars, but one panel has two and another none.
+        square = {"joints": [{"id": i, "at": at} for i, at in (("A", [40, 120]), ("B", [100, 120]), ("C", [160, 120]), ("D", [40, 60]), ("E", [100, 60]), ("F", [160, 60]))],
+                  "bars": [["A", "B"], ["B", "C"], ["D", "E"], ["E", "F"], ["A", "D"], ["B", "E"], ["C", "F"], ["A", "E"], ["D", "B"]], "pin": "A", "roller": "C",
+                  "load": {"size": 1, "unit": "kN", "at": "B", "joints": ["B"]}}
+        for name, changes, says in (("triangle", {"bars": [*tri["bars"][:2], ["C", "X"]]}, "no such joint: ['X']"), ("warren", {"bars": war["bars"][:-1]}, "it would fold"),
+                                    ("warren", {"bars": [*war["bars"], ["A", "G"]]}, "by balance alone"), ("warren", square, "would fold or slide"),
+                                    ("triangle", {"load": {**tri["load"], "joints": ["C", "A"]}}, "straight into its support"), ("triangle", {"height": 170}, "too near the edge"),
+                                    ("triangle", {"roller": "A"}, "two different joints"), ("triangle", {"load": {**tri["load"], "joints": ["A"]}}, "must be one of")):
+            self.assertIn(says, errors(name, **changes))
+
+
 class Networks(unittest.TestCase):
     def test_the_examples_pass_and_what_would_mislead_is_refused(self):
         fixture = json.loads((ROOT / "tools/tests/fixtures/networks.json").read_text())
@@ -1237,6 +1279,20 @@ class Drawings(unittest.TestCase):
         self.assertIn("moves nothing", self.errors({**sea, "shapes": sea["shapes"][:4], "labels": []}))
         line = {"kind": "line", "points": [[10, 60], [20, 60]], "stops": [{"points": [[1, 2], [3, 4], [5, 6]]}]}
         self.assertIn("every stop must give 2 points", self.errors({**sea, "shapes": [*sea["shapes"], line]}))
+
+    def test_traces_run_the_slider_s_whole_way_inside_their_strip(self):
+        throw = self.drawings["throw"]
+        strip = throw["traces"][1]
+        def changed(points, **more):
+            return self.errors({**throw, "traces": [{**strip, **more, "curves": [{**strip["curves"][0], "points": points}]}]})
+        self.assertEqual(changed([[0, 20], [4, -20]]), "")
+        self.assertIn("must run from 0 to 4", changed([[0, 20], [3, -10]]))
+        self.assertIn("one way along the slider", changed([[0, 20], [3, 1], [2, 0], [4, -20]]))
+        self.assertIn("leaves its strip at 4", changed([[0, 20], [4, -30]]))
+        self.assertIn("min must be below max", changed([[0, 20], [4, -20]], min=30))
+        self.assertIn("two curves have this name", self.errors({**throw, "traces": [strip, {**strip, "name": "again"}]}))
+        still = {k: v for k, v in throw.items() if k != "slide"}
+        self.assertIn("give the drawing a `slide`", self.errors({**still, "shapes": still["shapes"][:2]}))
 
     def test_a_block_and_a_curve_are_where_the_app_draws_them(self):
         front, top, side = vc.shape_outlines({"kind": "block", "x": 10, "y": 50, "w": 20, "h": 30, "d": 10, "z": 4, "tone": "red"})

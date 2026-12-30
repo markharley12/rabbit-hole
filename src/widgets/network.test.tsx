@@ -3,7 +3,7 @@ import { afterEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Network } from './Network.tsx'
 import type { NetworkParams } from './Network.tsx'
-import { shortest } from './network-math.ts'
+import { costAt, shortest } from './network-math.ts'
 
 const nets = JSON.parse(readFileSync('tools/tests/fixtures/networks.json', 'utf8')) as Record<string, NetworkParams>
 afterEach(cleanup)
@@ -30,4 +30,15 @@ it('goes round a cut link, says when nothing is left, and mends', () => {
   expect(said()).toContain('From Spine 1 to where?')
   tap('Leaf 2')
   expect(said()).toContain('1 link: Spine 1 → Leaf 2')
+})
+
+it("writes a link's cost between the boxes, or beside a link too short to hold it", () => {
+  const at = (x: number, y: number, name = 'R1') => ({ id: name, name, at: [x, y] as [number, number] })
+  expect(costAt(at(50, 60), at(150, 60), '10')).toEqual([100, 60])
+  // The gap is what counts, not the centres: a wide box pushes the number away from itself.
+  expect(costAt(at(50, 60, 'A long name'), at(200, 60), '10')[0]).toBeGreaterThan(125)
+  expect(costAt(at(50, 60), at(100, 60), '10')).toEqual([75, 47])
+  expect(costAt(at(100, 60), at(50, 60), '10')).toEqual([75, 47])
+  expect(costAt(at(60, 50), at(60, 90), '10')).toEqual([75, 70])
+  expect(costAt(at(60, 90), at(60, 50), '10')).toEqual([75, 70])
 })

@@ -126,10 +126,13 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | What something looks like: a cross-section, a cutaway, a layout, a map of parts | `drawing` |
 | Kinds side by side, before and after, a thing being built up layer by layer | `drawing` with `frames` |
 | Something that moves, grows or happens over time: a plate, a valve, an orbit | `drawing` with a `slide` |
+| The same, with something measured as it goes: pressure in a beating heart, height and speed of a ball | `drawing` with a `slide` and `traces` |
 | Timing, sizes to scale, a count of things | `drawing` |
 | How one quantity depends on another; what happens if it grows; values over time | `graph` |
 | What passes through what, in which order | `box-diagram`, with `steps` |
 | What is joined to what, and what happens if a link goes | `network` |
+| What chance looks like: one draw against a thousand | `chance` |
+| Which bars of a frame are pulled and which pushed, as the load moves | `truss` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
 Rules for all of them:
@@ -175,6 +178,11 @@ layer being etched, a volcano. The CPU course (section 14) has seventeen more: t
   label that moves `"stops": [ { "x": 288 } ]`, the numbers that differ when the slider reaches its end (more stops for a path that bends;
   sizes and points can change too, so a chamber can fill and a valve can open). He drags it or presses Play. Look for the one thing in a course that is
   best seen moving, and give it this. The examples `seafloor` and `orbit` are in the same file. Not together with `frames`.
+- `traces`, with a `slide`, when something is measured while the thing moves: strips under the picture, each with up to three curves
+  over the slider's range, and one marker that goes along all of them. A chamber squeezes while its pressure rises and its volume falls.
+  Each curve is `points`, `[slider's number, value]`, from one end of the slider to the other. Put curves he should compare in one strip.
+  The picture and the curves must agree at every place. `bare` for a sketch without values. The values are facts, or say they are made
+  up. The example is `throw`.
 - Four to twelve shapes is usually plenty. Simplify as a textbook does; two simple drawings beat one crowded one.
 - The validator refuses a drawing with something outside the picture, a shape wholly covered, labels that
   overlap, cross an edge or have a line through them, and a label that points at nothing or at the wrong part.
@@ -207,6 +215,20 @@ Good questions sit on it: "which one link cuts the network in two?", "how many c
 middle on a picture 320 wide, 30 high and 6.6 a character plus 12 wide; keep other links from running behind it. `cost` on every link, with a `unit`, when
 the ways differ in time or distance. If the question can be read straight off by tapping, ask for the reason instead.
 Example: `tools/tests/fixtures/networks.json`.
+
+### chance
+
+He draws at random, once or many times, and sees the tally beside the true chances. For dice, genes, samples, the next word of a language model. It is there to
+be felt: ask first what ten draws will look like, or how far off a hundred can be, then let him try. A key must never depend on what he happens to draw.
+`hidden` when he is to judge the chances from the draws. `temperature` makes the weights scores. Example: `tools/tests/fixtures/chances.json`.
+
+### truss
+
+A frame of straight bars and pins that works out its own forces. He taps a joint to move the load and every bar turns blue (pulled) or red (pushed), thicker
+for more, and a tapped bar says its force. Draw it to scale, since the forces follow from the angles. Joints are single letters, bars are pairs, and
+there are twice as many bars as joints less three, all in triangles; the validator refuses one that would fold. The weight of the bars is left out: say so.
+It gives the answers away, so ask what they show: which bar changes from pulled to pushed as the load crosses, which carries nothing, why the middle
+of the lower edge works hardest. Example: `tools/tests/fixtures/trusses.json`.
 
 ### box-diagram
 
