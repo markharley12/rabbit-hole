@@ -2055,6 +2055,7 @@ a {
 .review-button {
   position: relative;
 }
+.review-badge.making-badge { background: var(--b0); }
 .review-badge {
   position: absolute;
   top: 4px;

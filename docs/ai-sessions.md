@@ -282,7 +282,7 @@ a chat in the app. Each has `state`, `title`, `place` (1 is next in line; `waiti
 failed), the ids of its draft, build and course, `estimate` and `elapsed` in minutes. The states: `writing` (any
 active build), `planning`, `waiting` (not planned yet, or planned and about to be built), `ready` (planned, waits for "Build
 this"), `failed`, `done`; the last two stay listed for `PENDING_DAYS` (3). The app shows the list on the New
-course screen (`src/ai/Pending.tsx`) and one line, "In the works: ...", in the Courses menu. A talk with no build yet is
+course screen (`src/ai/Pending.tsx`) and, for those not finished, at the top of the Courses menu, whose button on the map carries their number. A talk with no build yet is
 not in it; it stays under "Continue".
 
 **The estimate** is the planner's: a `buildMinutes:` line in the brief, for the build alone (not the planning or

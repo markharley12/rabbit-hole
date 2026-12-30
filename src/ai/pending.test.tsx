@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createCourseClient, parsePending } from './course-client.ts'
 import type { PendingCourse } from './course-client.ts'
-import { PendingLine } from './Pending.tsx'
+import { PendingNow } from './Pending.tsx'
 import { pendingSummary, pendingText, timeLeft, timeTaken } from './pending.ts'
 
 const course = (value: object) => parsePending({ id: 'n', state: 'waiting', title: 'T', ...value }) as PendingCourse
@@ -43,13 +43,14 @@ describe('the list from the server', () => {
     expect(await createCourseClient('./api/', async () => json(404, {})).pending()).toBeNull()
   })
 
-  it('is one line in the Courses menu, and nothing when it is empty', async () => {
+  it('shows what is being made in the Courses menu, with the rest behind one line, and nothing when it is empty', async () => {
     const onOpen = vi.fn()
-    const { rerender } = render(<PendingLine onOpen={onOpen} client={{ pending: async () => [course({}), course({ id: 'm' })] }} />)
+    const { rerender } = render(<PendingNow onOpen={onOpen} client={{ pending: async () => [course({ state: 'writing', title: 'Now', buildId: 'b'.repeat(16), estimate: 30, elapsed: 5 }), course({ id: 'm', state: 'done' })] }} />)
     await act(async () => {})
-    fireEvent.click(screen.getByRole('button', { name: 'In the works: 2 waiting' }))
-    expect(onOpen).toHaveBeenCalled()
-    rerender(<PendingLine onOpen={onOpen} client={{ pending: async () => [] }} />)
+    fireEvent.click(screen.getByRole('button', { name: /^Now.*About 25 min left/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Made or changed for you: 1 done' }))
+    expect(onOpen).toHaveBeenCalledTimes(2)
+    rerender(<PendingNow onOpen={onOpen} client={{ pending: async () => [] }} />)
     await act(async () => {})
     expect(screen.queryByRole('button')).toBeNull()
   })

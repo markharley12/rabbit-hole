@@ -1,9 +1,9 @@
-// The courses in the works: the list on the New course screen, and the one
-// line in the Courses menu that leads to it. Nothing shows when there are
+// The courses in the works: the list on the New course screen, and the ones
+// not finished yet at the top of the Courses menu. Nothing shows when there are
 // none, or when the server cannot be reached or is too old to have the list.
 
 import type { NewCourseClient, PendingCourse } from './course-client.ts'
-import { pendingSummary, pendingText } from './pending.ts'
+import { pendingSummary, pendingText, unfinished } from './pending.ts'
 import { usePending } from './use-pending.ts'
 
 /** Whether a tap leads anywhere: to the build, the plan, or the finished course. */
@@ -39,13 +39,19 @@ export function PendingList({ courses, onOpen }: { courses: PendingCourse[]; onO
   )
 }
 
-/** "In the works: 1 being written, 2 waiting", for the Courses menu. */
-export function PendingLine({ onOpen, client }: { onOpen: () => void; client?: Pick<NewCourseClient, 'pending'> }) {
+/** At the top of the Courses menu: what is being made and how long it has left, then a line to all that were. */
+export function PendingNow({ onOpen, client }: { onOpen: () => void; client?: Pick<NewCourseClient, 'pending'> }) {
   const courses = usePending(client)
   if (!courses || courses.length === 0) return null
+  const over = courses.filter((course) => !unfinished(course))
   return (
-    <button className="text-button review-line" onClick={onOpen}>
-      In the works: {pendingSummary(courses)}
-    </button>
+    <>
+      <PendingList courses={courses.filter(unfinished)} onOpen={onOpen} />
+      {over.length > 0 && (
+        <button className="text-button review-line" onClick={onOpen}>
+          Made or changed for you: {pendingSummary(over)}
+        </button>
+      )}
+    </>
   )
 }
