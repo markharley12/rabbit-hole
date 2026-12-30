@@ -521,6 +521,11 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
     if validator is None:
         report.add(where, f"no widget called {widget['name']!r} in schema/widgets.json")
         return
+    if "sound" in widget:
+        if widget["name"] == "notes":
+            report.add(where, "the widget `notes` is the sound already: leave `sound` out")
+        else:
+            check_widget({"name": "notes", "params": widget["sound"]}, f"{where} sound", widget_validators, report)
     at = f"{where} ({widget['name']} params)"
     params = widget.get("params", {})
     if schema_errors(validator, params, at, report):
@@ -533,6 +538,8 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_graph(params, at, report)
     if widget["name"] == "chance":
         check_chance(params, at, report)
+    if widget["name"] == "notes":
+        check_notes(params, at, report)
     if widget["name"] == "truss":
         check_truss(params, at, report)
     if widget["name"] == "network":
@@ -549,6 +556,46 @@ def check_chance(params: dict, where: str, report: Report):
         report.add(where, "temperature: start must lie from min to max")
     if not heat and (min(weights) < 0 or sum(weights) <= 0):
         report.add(where, "a weight is a share: none below 0, and not all 0 (scores need a `temperature`)")
+
+
+PURE_FROM = 200  # Hz: a phone's small speaker hardly gives a lower pure tone; with overtones the ear fills it in
+
+
+def check_notes(params: dict, where: str, report: Report):
+    """Notes that can be told apart and heard on a phone, and buttons and a slider that name real ones."""
+    notes, slider, play = params["notes"], params.get("slider"), params.get("play", [])
+    ids = [n["id"] for n in notes]
+    for what, names in (("notes have the same id", ids), ("notes have the same name", [n["name"] for n in notes]), ("play buttons have the same name", [p["name"] for p in play])):
+        if len(set(names)) < len(names):
+            report.add(where, f"two {what}")
+    for button in play:
+        if unknown := sorted(set(button["notes"]) - set(ids)):
+            report.add(where, f"play {button['name']!r}: no such note: {unknown}")
+        if not button.get("inTurn") and len(set(button["notes"])) < len(button["notes"]):
+            report.add(where, f"play {button['name']!r}: the same note twice at once sounds like once")
+        if "seconds" in button and not button.get("inTurn"):
+            report.add(where, f"play {button['name']!r}: `seconds` is for notes `inTurn`; notes together last until he stops them")
+    keyless = {n["id"] for n in notes if n.get("noKey")}
+    if lost := sorted(keyless - {i for button in play for i in button["notes"]} | keyless & {slider["note"] if slider else None}):
+        report.add(where, f"noKey: only for a note that a play button uses and the slider does not move: {lost}")
+    if len(keyless) == len(notes):
+        report.add(where, "every note has noKey: leave at least one key to tap")
+    pitches = [n["hz"] for n in notes]
+    if slider:
+        moved = next((n["hz"] for n in notes if n["id"] == slider["note"]), None)
+        if moved is None:
+            report.add(where, f"slider: no such note: {slider['note']!r}")
+        elif not slider["min"] <= moved <= slider["max"] or slider["min"] == slider["max"]:
+            report.add(where, f"slider: its note starts at {moved} Hz, which must lie from min to max")
+        elif abs((steps := (moved - slider["min"]) / slider["step"]) - round(steps)) > 1e-6:
+            report.add(where, f"slider: {moved} Hz is not a whole number of steps from min, so the slider cannot stand on it")
+        pitches.append(slider["min"])
+    if (params.get("overtones") == 1 or params.get("pureSwitch")) and min(pitches) < PURE_FROM:
+        report.add(where, f"a phone hardly gives a pure tone below {PURE_FROM} Hz: go higher, or give the notes overtones and no pureSwitch")
+    if params.get("overtones") == 1 and params.get("pureSwitch"):
+        report.add(where, "pureSwitch does nothing when the notes are pure already (overtones 1)")
+    if "wave" in params and params["wave"] * min(pitches) < 2000:
+        report.add(where, f"wave: {params['wave']} ms shows less than two swings of the lowest note; draw at least {-(-2000 // min(pitches)):.0f}")
 
 
 def check_truss(params: dict, where: str, report: Report):

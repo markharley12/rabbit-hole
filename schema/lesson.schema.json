@@ -64,6 +64,7 @@
       "additionalProperties": false,
       "required": ["name"],
       "properties": {
+        "sound": { "description": "Notes to hear under the picture: the params of the widget `notes` (schema/widgets.json), checked the same way. For a screen with no picture, use that widget itself.", "type": "object" },
         "name": { "$ref": "#/$defs/slug" },
         "params": { "type": "object" },
         "caption": { "$ref": "#/$defs/markdown" }

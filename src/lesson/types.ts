@@ -62,6 +62,8 @@ export interface WidgetRef {
   name: string
   params?: Record<string, unknown>
   caption?: string
+  /** Notes to hear under the picture: the params of the `notes` widget. */
+  sound?: Record<string, unknown>
 }
 
 export interface Define {

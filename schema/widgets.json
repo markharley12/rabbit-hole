@@ -381,6 +381,58 @@
         }
       }
     },
+    "notes": {
+      "summary": "Notes to tap and hear, alone and together: he starts and stops each one, hears two blend, beat or grate, and sees the wave they add up to. One note's pitch can be on a slider, and buttons can play chords or a tune. For music, hearing, waves, beats.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alt", "notes"],
+        "properties": {
+          "alt": { "description": "What there is to hear, for someone who cannot hear it.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "notes": {
+            "type": "array", "minItems": 1, "maxItems": 9,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "name", "hz"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+                "name": { "type": "string", "minLength": 1, "maxLength": 12 },
+                "hz": { "description": "Its frequency.", "type": "number", "minimum": 80, "maximum": 3000 },
+                "noKey": { "description": "Give it no key of its own: it is only heard through a `play` button.", "type": "boolean" },
+                "tone": { "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey"] }
+              }
+            }
+          },
+          "overtones": { "description": "How many sines make up each note: at 1, 2, 3… times its frequency, the nth 1/n as strong. 1 is a pure tone. Default 6, a plain, string-like sound.", "type": "integer", "minimum": 1, "maximum": 16 },
+          "pureSwitch": { "description": "Offer a switch that takes the overtones away.", "type": "boolean" },
+          "slider": {
+            "description": "One note whose pitch he can move.",
+            "type": "object", "additionalProperties": false, "required": ["note", "min", "max", "step"],
+            "properties": {
+              "note": { "type": "string" },
+              "min": { "type": "number", "minimum": 80 },
+              "max": { "type": "number", "maximum": 3000 },
+              "step": { "type": "number", "minimum": 0.1, "maximum": 50 },
+              "readout": { "description": "Show this note's frequency even with `hidden`.", "type": "boolean" }
+            }
+          },
+          "play": {
+            "description": "Buttons that play several notes: together, or one after another with inTurn.",
+            "type": "array", "minItems": 1, "maxItems": 5,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["name", "notes"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+                "notes": { "description": "Ids of notes.", "type": "array", "minItems": 2, "maxItems": 16, "items": { "type": "string" } },
+                "inTurn": { "type": "boolean" },
+                "seconds": { "description": "With inTurn: how long each note lasts (default 0.7). About 1.5 to compare two close ones.", "type": "number", "minimum": 0.2, "maximum": 5 }
+              }
+            }
+          },
+          "wave": { "description": "Draw the sum of what sounds over this many milliseconds: about 20 to 40 for the shape of a chord, 300 to 1000 for beats.", "type": "integer", "minimum": 2, "maximum": 1000 },
+          "hidden": { "description": "Show no frequencies, ratio or beats, when he is to judge by ear.", "type": "boolean" }
+        }
+      }
+    },
     "truss": {
       "summary": "A frame of straight bars joined by pins that works out its own forces: he taps a joint to put the load there and sees every bar turn blue (pulled) or red (pushed), thicker for a larger force, and taps a bar to read its force. For bridges, roofs, cranes, towers.",
       "params": {

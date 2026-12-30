@@ -1,0 +1,12 @@
+{
+  "beats": { "alt": "Two pure tones near 440 Hz. One can be moved; the closer they are, the slower the sound swells and fades.",
+    "notes": [ { "id": "fixed", "name": "Fixed", "hz": 440 }, { "id": "moving", "name": "Moving", "hz": 444 } ],
+    "overtones": 1, "slider": { "note": "moving", "min": 430, "max": 470, "step": 0.5 }, "play": [ { "name": "Both", "notes": ["fixed", "moving"] } ], "wave": 500 },
+  "fifth-or-semitone": { "alt": "A low A with the E above it, which blends, and with the B flat next to it, which grates.",
+    "notes": [ { "id": "a", "name": "A", "hz": 220 }, { "id": "b-flat", "name": "B flat", "hz": 233.08 }, { "id": "e", "name": "E", "hz": 330 } ],
+    "overtones": 8, "pureSwitch": true, "wave": 40,
+    "play": [ { "name": "A and E", "notes": ["a", "e"] }, { "name": "A and B flat", "notes": ["a", "b-flat"] }, { "name": "One by one", "notes": ["a", "b-flat", "e"], "inTurn": true } ] },
+  "by-ear": { "alt": "Two pairs of notes to compare by ear.", "hidden": true,
+    "notes": [ { "id": "one", "name": "1", "hz": 262, "tone": "grey" }, { "id": "two", "name": "2", "hz": 277, "tone": "grey" }, { "id": "three", "name": "3", "hz": 393, "tone": "grey" } ],
+    "play": [ { "name": "Pair X", "notes": ["one", "two"] }, { "name": "Pair Y", "notes": ["one", "three"] } ] }
+}

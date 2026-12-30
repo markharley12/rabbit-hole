@@ -2,6 +2,8 @@ import { Component } from 'react'
 import type { ReactNode } from 'react'
 import { Md } from '../lesson/Md.tsx'
 import type { WidgetRef } from '../lesson/types.ts'
+import { Notes } from './Notes.tsx'
+import type { NotesParams } from './Notes.tsx'
 import { registry } from './registry.ts'
 
 /** A widget that throws shows a note instead of taking the lesson down with it. */
@@ -31,6 +33,13 @@ export function Widget({ widget }: { widget: WidgetRef }) {
         <figcaption>
           <Md text={widget.caption} />
         </figcaption>
+      )}
+      {widget.sound && (
+        <Contained name="sound">
+          <div className="widget-sound">
+            <Notes params={widget.sound as unknown as NotesParams} />
+          </div>
+        </Contained>
       )}
     </figure>
   )
