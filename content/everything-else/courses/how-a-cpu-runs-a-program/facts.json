@@ -79,6 +79,13 @@
       "checked": "2026-12-28"
     },
     {
+      "id": "wiki-dvfs",
+      "title": "Voltage and frequency scaling",
+      "by": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_frequency_scaling",
+      "checked": "2026-12-30"
+    },
+    {
       "id": "uva-amdahl",
       "title": "Parallel performance analysis",
       "by": "Research Computing, University of Virginia",
@@ -484,6 +491,21 @@
       "claim": "After the early 2000s, clock speeds could no longer rise without greatly increasing power use, which led to multicore designs.",
       "sources": [
         "dis-modern"
+      ],
+      "used": [
+        {
+          "lesson": "more-cores",
+          "screens": [
+            "why-cores"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faster-needs-more-voltage",
+      "claim": "A higher clock frequency needs a higher supply voltage for the circuits to give correct results, and switching power is proportional to the clock frequency and to the voltage squared.",
+      "sources": [
+        "wiki-dvfs"
       ],
       "used": [
         {
