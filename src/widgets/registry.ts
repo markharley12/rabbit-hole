@@ -19,6 +19,8 @@ import { LineFitter } from './LineFitter.tsx'
 import type { LineFitterParams } from './LineFitter.tsx'
 import { Network } from './Network.tsx'
 import type { NetworkParams } from './Network.tsx'
+import { Notes } from './Notes.tsx'
+import type { NotesParams } from './Notes.tsx'
 import { PcaScatter } from './PcaScatter.tsx'
 import type { PcaScatterParams } from './PcaScatter.tsx'
 import { SvdGeometry } from './SvdGeometry.tsx'
@@ -41,6 +43,7 @@ export const registry: Record<string, AnyWidget> = {
   graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
   network: Network satisfies (props: { params: NetworkParams }) => ReactNode,
   chance: Chance satisfies (props: { params: ChanceParams }) => ReactNode,
+  notes: Notes satisfies (props: { params: NotesParams }) => ReactNode,
   truss: Truss satisfies (props: { params: TrussParams }) => ReactNode,
   'box-diagram': BoxDiagram satisfies (props: { params: BoxDiagramParams }) => ReactNode,
 }

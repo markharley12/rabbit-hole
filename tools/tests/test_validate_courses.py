@@ -1149,6 +1149,40 @@ class Chances(unittest.TestCase):
         self.assertIn("start must lie", errors("next-token", temperature={"min": 1, "max": 2, "start": 3}))
 
 
+class NotesToHear(unittest.TestCase):
+    def test_the_examples_pass_and_what_could_not_be_heard_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/notes.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "notes", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        beats, slider = fixture["beats"], fixture["beats"]["slider"]
+        for name, changes, says in (
+                ("beats", {"notes": [beats["notes"][0]] * 2}, "same id"), ("beats", {"slider": {**slider, "note": "x"}}, "no such note: 'x'"),
+                ("beats", {"slider": {**slider, "max": 442}}, "must lie from min to max"), ("beats", {"slider": {**slider, "step": 4}}, "cannot stand on it"),
+                ("beats", {"slider": {**slider, "min": 120}}, "hardly gives a pure tone"), ("beats", {"pureSwitch": True}, "pure already"),
+                ("beats", {"play": [{"name": "Both", "notes": ["fixed", "y"]}]}, "no such note: ['y']"),
+                ("beats", {"play": [{"name": "Both", "notes": ["fixed", "fixed"]}]}, "sounds like once"),
+                ("fifth-or-semitone", {"wave": 5}, "draw at least 10")):
+            self.assertIn(says, errors(name, **changes))
+
+        # The same notes under a picture are checked the same way.
+        def under(picture, sound):
+            report = vc.Report()
+            vc.check_widget({**picture, "sound": sound}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        chance = {"name": "chance", "params": json.loads((ROOT / "tools/tests/fixtures/chances.json").read_text())["two-carriers"]}
+        self.assertEqual(under(chance, beats), "")
+        self.assertIn("here sound (notes params): wave", under(chance, {**beats, "wave": 2}))
+        self.assertIn("leave `sound` out", under({"name": "notes", "params": beats}, beats))
+
+
 class Trusses(unittest.TestCase):
     def test_the_examples_stand_and_what_would_fold_is_refused(self):
         fixture = json.loads((ROOT / "tools/tests/fixtures/trusses.json").read_text())
