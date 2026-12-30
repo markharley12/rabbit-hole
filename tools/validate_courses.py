@@ -573,6 +573,13 @@ def check_notes(params: dict, where: str, report: Report):
             report.add(where, f"play {button['name']!r}: no such note: {unknown}")
         if not button.get("inTurn") and len(set(button["notes"])) < len(button["notes"]):
             report.add(where, f"play {button['name']!r}: the same note twice at once sounds like once")
+        if "seconds" in button and not button.get("inTurn"):
+            report.add(where, f"play {button['name']!r}: `seconds` is for notes `inTurn`; notes together last until he stops them")
+    keyless = {n["id"] for n in notes if n.get("noKey")}
+    if lost := sorted(keyless - {i for button in play for i in button["notes"]} | keyless & {slider["note"] if slider else None}):
+        report.add(where, f"noKey: only for a note that a play button uses and the slider does not move: {lost}")
+    if len(keyless) == len(notes):
+        report.add(where, "every note has noKey: leave at least one key to tap")
     pitches = [n["hz"] for n in notes]
     if slider:
         moved = next((n["hz"] for n in notes if n["id"] == slider["note"]), None)

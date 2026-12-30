@@ -228,8 +228,8 @@ be felt: ask first what ten draws will look like, or how far off a hundred can b
 Notes he taps to hear, alone and together; two sounding at once show their ratio and how far apart they are, and `wave` draws what they add up to.
 On a screen that has a picture already, give the same params as `"sound"` in its `widget`, beside `name` and `params`: the notes then sit under the picture.
 A lesson about sound without one leaves out the thing itself. Ask first, then let him listen: "will these two blend or grate?", "how fast will it beat?".
-`slider` puts one note's pitch in his hand (beats slowing to nothing as it meets the other); `play` gives buttons for chords, or with `inTurn` for a scale;
-`pureSwitch` lets him take the overtones away. `hidden` when he is to judge by ear, and then name the notes so that they do not tell.
+`slider` puts one note's pitch in his hand (beats slowing to nothing as it meets the other); `play` gives buttons for chords, or with `inTurn` for a scale (`seconds` holds each note longer, to compare two close ones); a note only a button needs gets `noKey`;
+`pureSwitch` lets him take the overtones away. `hidden` when he is to judge by ear, and then name the notes so that they do not tell; the slider's `readout` still shows its own pitch.
 Phones: a pure tone below 200 Hz is hardly there, so give low notes overtones. He may be somewhere he cannot listen, so **a typed answer must
 follow from the numbers in the question**, never from hearing alone, and the screen must still make sense in silence. How rough or pleasant something
 sounds differs between people: say "most listeners", with a page for it. Examples: `tools/tests/fixtures/notes.json`.

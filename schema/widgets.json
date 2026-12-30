@@ -397,6 +397,7 @@
                 "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
                 "name": { "type": "string", "minLength": 1, "maxLength": 12 },
                 "hz": { "description": "Its frequency.", "type": "number", "minimum": 80, "maximum": 3000 },
+                "noKey": { "description": "Give it no key of its own: it is only heard through a `play` button.", "type": "boolean" },
                 "tone": { "enum": ["blue", "red", "green", "purple", "amber", "teal", "pink", "brown", "grey"] }
               }
             }
@@ -410,7 +411,8 @@
               "note": { "type": "string" },
               "min": { "type": "number", "minimum": 80 },
               "max": { "type": "number", "maximum": 3000 },
-              "step": { "type": "number", "minimum": 0.1, "maximum": 50 }
+              "step": { "type": "number", "minimum": 0.1, "maximum": 50 },
+              "readout": { "description": "Show this note's frequency even with `hidden`.", "type": "boolean" }
             }
           },
           "play": {
@@ -421,7 +423,8 @@
               "properties": {
                 "name": { "type": "string", "minLength": 1, "maxLength": 20 },
                 "notes": { "description": "Ids of notes.", "type": "array", "minItems": 2, "maxItems": 16, "items": { "type": "string" } },
-                "inTurn": { "type": "boolean" }
+                "inTurn": { "type": "boolean" },
+                "seconds": { "description": "With inTurn: how long each note lasts (default 0.7). About 1.5 to compare two close ones.", "type": "number", "minimum": 0.2, "maximum": 5 }
               }
             }
           },

@@ -1168,6 +1168,9 @@ class NotesToHear(unittest.TestCase):
                 ("beats", {"slider": {**slider, "min": 120}}, "hardly gives a pure tone"), ("beats", {"pureSwitch": True}, "pure already"),
                 ("beats", {"play": [{"name": "Both", "notes": ["fixed", "y"]}]}, "no such note: ['y']"),
                 ("beats", {"play": [{"name": "Both", "notes": ["fixed", "fixed"]}]}, "sounds like once"),
+                ("beats", {"play": [{"name": "Both", "notes": ["fixed", "moving"], "seconds": 1}]}, "is for notes `inTurn`"),
+                ("beats", {"notes": [beats["notes"][0], {**beats["notes"][1], "noKey": True}]}, "the slider does not move: ['moving']"),
+                ("by-ear", {"notes": [{**n, "noKey": True} for n in fixture["by-ear"]["notes"]]}, "at least one key"),
                 ("fifth-or-semitone", {"wave": 5}, "draw at least 10")):
             self.assertIn(says, errors(name, **changes))
 

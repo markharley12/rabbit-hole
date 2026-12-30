@@ -2,8 +2,8 @@
 
 /** How long a sound is left on with nobody touching it, in ms. */
 export const QUIET_AFTER = 15_000
-/** One note of a tune played in turn, in ms. */
-export const TURN = 700
+/** One note of a tune played in turn, in seconds. */
+export const TURN = 0.7
 
 /** One note at time t (seconds): `overtones` sines at 1, 2, 3… times its frequency, the nth 1/n as strong. */
 const raw = (hz: number, overtones: number, t: number) => {

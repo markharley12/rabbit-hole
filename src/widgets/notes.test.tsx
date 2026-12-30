@@ -76,10 +76,10 @@ it('plays a chord, or a tune one note at a time, and the same button stops it', 
   expect(live.size).toBe(0)
   tap('One by one')
   expect(heard()).toEqual([220])
-  act(() => vi.advanceTimersByTime(TURN))
+  act(() => vi.advanceTimersByTime(TURN * 1000))
   expect(heard()).toEqual([233.08])
-  act(() => vi.advanceTimersByTime(TURN))
-  act(() => vi.advanceTimersByTime(TURN))
+  act(() => vi.advanceTimersByTime(TURN * 1000))
+  act(() => vi.advanceTimersByTime(TURN * 1000))
   expect(live.size).toBe(0)
 })
 
@@ -113,4 +113,17 @@ it('sits under any picture that has a sound', () => {
   expect(screen.getByText('Nothing drawn yet.')).toBeTruthy()
   tap('Both')
   expect(heard()).toEqual([440, 444])
+})
+
+it('keeps a note off the keys, holds a tune longer, and lets a hidden slider say its pitch', () => {
+  const { beats } = examples
+  const notes = [...beats.notes, { id: 'low', name: 'Low', hz: 300, noKey: true }]
+  render(<Notes params={{ ...beats, notes, hidden: true, slider: { ...beats.slider!, readout: true }, play: [{ name: 'Slowly', notes: ['low', 'fixed'], inTurn: true, seconds: 2 }] }} />)
+  expect(screen.queryByRole('button', { name: 'Low' })).toBeNull()
+  expect(screen.getByText('444.0 Hz')).toBeTruthy()
+  tap('Slowly')
+  act(() => vi.advanceTimersByTime(1900))
+  expect(heard()).toEqual([300])
+  act(() => vi.advanceTimersByTime(200))
+  expect(heard()).toEqual([440])
 })

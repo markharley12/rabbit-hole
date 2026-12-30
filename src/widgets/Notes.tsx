@@ -6,13 +6,13 @@ import { Player } from './sound.ts'
 export interface NotesParams {
   /** What there is to hear, for someone who cannot hear it. */
   alt: string
-  notes: { id: string; name: string; hz: number; tone?: string }[]
+  notes: { id: string; name: string; hz: number; tone?: string; noKey?: boolean }[]
   /** How many sines make up a note: 1 is a pure tone. */
   overtones?: number
   /** Offer a switch between a pure tone and one with its overtones. */
   pureSwitch?: boolean
-  slider?: { note: string; min: number; max: number; step: number }
-  play?: { name: string; notes: string[]; inTurn?: boolean }[]
+  slider?: { note: string; min: number; max: number; step: number; readout?: boolean }
+  play?: { name: string; notes: string[]; inTurn?: boolean; seconds?: number }[]
   /** Draw the sum of what sounds, over this many milliseconds. */
   wave?: number
   /** Do not show frequencies, ratio or beats: he is to judge by ear. */
@@ -57,7 +57,7 @@ export function Notes({ params }: { params: NotesParams }) {
   useEffect(() => {
     if (!turn) return
     const more = turn.at + 1 < play[turn.tune].notes.length
-    const timer = setTimeout(() => setTurn(more ? { ...turn, at: turn.at + 1 } : null), TURN)
+    const timer = setTimeout(() => setTurn(more ? { ...turn, at: turn.at + 1 } : null), (play[turn.tune].seconds ?? TURN) * 1000)
     return () => clearTimeout(timer)
   }, [turn, play])
 
@@ -97,7 +97,7 @@ export function Notes({ params }: { params: NotesParams }) {
   return (
     <div className="widget-body notes" role="group" aria-label={alt}>
       <div className="w-keys">
-        {notes.map((n, i) => (
+        {notes.map((n, i) => !n.noKey && (
           <button key={n.id} className={`w-key tone-${n.tone ?? TONES[i % TONES.length]}`} aria-pressed={sounding.includes(n.id)} onClick={() => toggle(n.id)}>
             {n.name}
             {!hidden && <small>{hzOf(n.id, n.hz)} Hz</small>}
@@ -108,7 +108,7 @@ export function Notes({ params }: { params: NotesParams }) {
         <div className="w-sliders">
           <label>
             <span>
-              Pitch of {notes.find((n) => n.id === slider.note)!.name} {!hidden && <output>{show(moved, places)} Hz</output>}
+              Pitch of {notes.find((n) => n.id === slider.note)!.name} {(!hidden || slider.readout) && <output>{show(moved, places)} Hz</output>}
             </span>
             <input type="range" min={slider.min} max={slider.max} step={slider.step} value={moved} onChange={(event) => setMoved(Number(event.target.value))} />
           </label>
@@ -140,7 +140,7 @@ export function Notes({ params }: { params: NotesParams }) {
       )}
       <div className="w-sound-say" aria-live="polite">
         {!voices.length ? (
-          <p className="w-box-hint">Tap a note to start it, and again to stop it. Two can sound together. Silent? Turn up the media volume.</p>
+          <p className="w-box-hint">Tap to start and to stop. Silent? Turn up the media volume.</p>
         ) : low !== undefined && !hidden ? (
           <p>
             Ratio {show(high / low, 3)}
