@@ -2282,6 +2282,38 @@ class BuildRefused(Exception):
         self.problems = list(problems)
 
 
+CARRY_ON = 2  # times in a row a build may take up the one before it; then it starts afresh
+
+
+def cut_short(server, draft, text):
+    """The draft's last build and its session, if that build ran out of time or lost its session part way:
+    the next one carries on from there, for its reading and planning are the longest part."""
+    bids = draft.get("buildIds") or []
+    last = server.builds.load(bids[-1]) if bids else None
+    if not last or last.get("state") != "failed" or not last.get("cutShort") or last.get("carried", 0) >= CARRY_ON:
+        return None
+    session = server.store.load(last["sessionId"])
+    return (last, session) if session and session.get("claudeSession") and last.get("briefHash") == text_hash(text) else None
+
+
+def carry_on_message(server, record, fence):
+    """Puts back what the build before this one wrote, and says so to its session."""
+    folder, kept = course_dir(server, record), os.path.join(server.drafts.dir(record["draftId"]), "failed-course")
+    if os.path.isdir(kept) and not os.path.lexists(folder):
+        os.makedirs(os.path.dirname(folder), exist_ok=True)
+        shutil.copytree(kept, folder)
+    reading = reading_file(server, record)
+    old = os.path.join(server.drafts.dir(record["draftId"]), "failed-reading", os.path.basename(reading))
+    if record["readingGranted"] and os.path.isfile(old) and not os.path.lexists(reading):
+        os.makedirs(os.path.dirname(reading), exist_ok=True)
+        shutil.copyfile(old, reading)
+    files = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    return ("[app-context %s]\nYou were cut off before the course was finished. You have a fresh share of time. Files of the course already in "
+            "its folder: %s. The last of them may be incomplete.\n[end app-context %s]\n\nCarry on from where you were. Use the reading and the plan "
+            "you already have: do not start either again. Check the last file, write what is missing, and finish as you were told at the start."
+            % (fence, ", ".join(files) or "none", fence))
+
+
 def prepare_build(server, draft):
     """Make the records of a build of this draft's brief and return its id;
     run_build does the work. The caller holds server.turn_lock."""
@@ -2304,6 +2336,10 @@ def prepare_build(server, draft):
               "problems": [], "started": at, "updated": at, "finished": None, "unread": False,
               "readingGranted": reading_granted, "brief": text, "briefHash": text_hash(text),
               "lessonCount": len(brief["lessons"]), "estimate": build_estimate(server, brief), "missingWidgets": brief["missingWidgets"], "report": ""}
+    earlier = cut_short(server, draft, text)
+    if earlier:
+        session.update(claudeSession=earlier[1]["claudeSession"], fence=earlier[1]["fence"], costTotal=earlier[1].get("costTotal"))
+        record.update(carriesOn=earlier[0]["id"], carried=earlier[0].get("carried", 0) + 1)
     if note:
         record.update(note=note["text"], maxScreens=NOTE_SCREENS)
         keep_out_of_git(server, record)
@@ -2373,13 +2409,13 @@ def run_build(server, build_id):
     try:
         session = server.store.load(record["sessionId"])
         progress = BuildProgress(server, record)
-        text = (update_message if update else build_message)(server, record, session["fence"])
+        text = (update_message if update else carry_on_message if record.get("carriesOn") else build_message)(server, record, session["fence"])
         repairs, checker = repairs_for(server, record), None
         for round_no in range(repairs + 1):
             record["round"] = round_no
             record["state"] = "running" if round_no == 0 else "repairing"
             progress.repairing = round_no > 0
-            build_log(server, record, ("Changing the course" if update else "Writing the course") if round_no == 0 else
+            build_log(server, record, ("Changing the course" if update else "Carrying on with the course" if record.get("carriesOn") else "Writing the course") if round_no == 0 else
                       "Fixing %d problem%s (round %d of %d)" % (len(record["problems"]), "" if len(record["problems"]) == 1 else "s",
                                                                round_no, repairs))
             left = BUILD_CAP_SECONDS - (time.time() - started)
@@ -2395,6 +2431,7 @@ def run_build(server, build_id):
             if job["stop"] or (outcome.get("done") or {}).get("stopped"):
                 return finish("stopped", ["Stopped before the course was finished."])
             if "error" in outcome:
+                record["cutShort"] = not update
                 return finish("failed", [outcome["error"].get("message") or "The session failed."])
             record["report"] = str((outcome.get("done") or {}).get("text") or "")[-4000:]
 

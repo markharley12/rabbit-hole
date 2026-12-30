@@ -578,6 +578,25 @@ class Live(OverHttp):
         self.assertTrue(repair.startswith("[app-validator "))
         self.assertIn("two-numbers.json", repair)
 
+    def test_a_build_cut_short_is_carried_on_by_the_next(self):
+        _, did = self.brief_for_build()
+        os.remove(self.log)
+        os.environ["FAKE_CLAUDE_MODE"] = "build-slow"
+        with mock.patch.dict(rs.KINDS["build-course"], timeout=2):
+            first = self.wait_build(self.api("POST", "/api/build", {"draftId": did})[1]["buildId"])
+        self.assertEqual((first["state"], self.server.builds.load(first["id"])["cutShort"]), ("failed", True))
+        self.assertFalse(os.path.exists(self.content("courses", "tiny-course")))
+        os.environ["FAKE_CLAUDE_MODE"] = "build"
+        build = self.wait_build(self.api("POST", "/api/build", {"draftId": did})[1]["buildId"])
+        self.assertEqual(build["state"], "done", build)
+        self.assertEqual(self.server.builds.load(build["id"])["carriesOn"], first["id"])
+        self.assertEqual(build["log"][0]["text"], "Carrying on with the course")
+        run = self.runs()[1]
+        self.assertIn("--resume", run["argv"])
+        said = [m for m in run["stdin"] if m.get("type") == "user"][0]["message"]["content"]
+        self.assertIn("already in its folder: course.json.", said)
+        self.assertIn("do not start either again", said)
+
     def test_a_build_that_never_passes_is_set_aside(self):
         _, did = self.brief_for_build()
         os.remove(self.log)

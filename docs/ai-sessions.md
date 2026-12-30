@@ -237,6 +237,9 @@ one repair round fixed them, and it published. One bug found: a source URL with 
 - **Failure and stop** move the course folder to `data/drafts/<draftId>/failed-course/` (and a
   reading file it wrote to `failed-reading/`), so `content/` never holds an invalid course. A build
   found running when the server starts (it was killed mid-build) is marked failed and set aside.
+- **Cut short** (30 Dec): when the session runs out of time, or ends in an error such as the plan's limit, the next build of the
+  same brief carries on: the files go back, and the same Claude session is resumed with all it had read and planned. At most
+  twice in a row, then afresh. A course that failed its checks, or was stopped, starts afresh.
 - **"New, not yet read"** is `unread: true` on the build record (`data/builds/<id>.json`), cleared
   by `POST /api/build/seen` when he opens the course from the ready screen. Nothing else shows it yet.
 - Routes added: `GET /api/draft?id=`, `GET /api/drafts`, `POST /api/build {draftId}`,
