@@ -128,7 +128,7 @@ KINDS = {
         "chat": False,
         "model": "opus",
         "effort": "high",
-        "timeout": 1800,
+        "timeout": 3600,  # a deep course had researched and planned for 26 minutes and written 5 of 7 lessons when 30 ran out (30 Dec)
     },
     "update-course": {
         "prompt": "docs/agents/update-course.md",
