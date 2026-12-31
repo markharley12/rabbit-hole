@@ -16,7 +16,7 @@ export interface Placed {
   parent: Placed | null
   children: Placed[]
   depth: number
-  /** Index of the top-level branch this sits in; -1 for the root. */
+  /** Which colour it has: the index of the top-level branch it sits in; -1 for the root. */
   branch: number
   x: number
   y: number
@@ -34,7 +34,7 @@ export interface Layout {
   byId: Map<string, Placed>
 }
 
-/** The nodes of one map or of several: what looking up and searching need. */
+/** A map's nodes without its geometry: what looking up and searching need. */
 export type Nodes = Pick<Layout, 'all' | 'byId'>
 
 export interface View {
@@ -98,10 +98,54 @@ export function layoutMap(root: MapNode): Layout {
   return { root: place(packed, null, -1), all, byId }
 }
 
-/** Every node of several maps, in order. Ids are unique across maps (the validator checks). */
-export function joinLayouts(layouts: Layout[]): Nodes {
-  const all = layouts.flatMap((layout) => layout.all)
-  return { all, byId: new Map(all.map((node) => [node.id, node])) }
+/**
+ * How strongly a subject's topics show in its size on the whole map. Maths has
+ * over a hundred times the topics of any other subject, so by plain count it
+ * would be the only thing in sight; at this power it is the biggest, and the
+ * others keep room for a name. Inside a subject, sizes are by plain count.
+ */
+const SUBJECT_POWER = 0.2
+
+/** Levels under a node: 0 for a leaf. */
+const height = (node: MapNode): number => (node.children?.length ? 1 + Math.max(...node.children.map(height)) : 0)
+
+/**
+ * The whole map: every subject packed on its own and then scaled into its
+ * bubble, so how detailed one is never squeezes another. A subject with a deep
+ * tree of its own (maths) keeps its own branch colours inside; a shallow one is
+ * all one colour.
+ */
+export function layoutWhole(root: MapNode): Layout {
+  const subjects = (root.children ?? []).map((node, index) => ({ node, index, layout: layoutMap(node), deep: height(node) >= 3 }))
+  type Bubble = { subject?: (typeof subjects)[number]; children?: Bubble[] }
+  const packed = pack<Bubble>()
+    .size([WORLD, WORLD])
+    .padding(PADDING[0])(
+    hierarchy<Bubble>({ children: subjects.map((subject) => ({ subject })) })
+      .sum(({ subject }) => (subject ? subject.layout.root.topics ** SUBJECT_POWER : 0))
+      .sort((a, b) => (b.value ?? 0) - (a.value ?? 0) || a.data.subject!.node.id.localeCompare(b.data.subject!.node.id)),
+  )
+
+  const top: Placed = { id: root.id, node: root, parent: null, children: [], depth: 0, branch: -1, x: packed.x, y: packed.y, r: packed.r, topics: 0, leaves: 0 }
+  const all = [top]
+  for (const bubble of packed.children ?? []) {
+    const { index, layout, deep } = bubble.data.subject!
+    const scale = bubble.r / layout.root.r
+    const [cx, cy] = [layout.root.x, layout.root.y]
+    for (const n of layout.all) {
+      n.x = bubble.x + (n.x - cx) * scale
+      n.y = bubble.y + (n.y - cy) * scale
+      n.r *= scale
+      n.depth += 1
+      if (!deep || n.branch < 0) n.branch = index
+      all.push(n)
+    }
+    layout.root.parent = top
+    top.children.push(layout.root)
+    top.topics += layout.root.topics
+    top.leaves += layout.root.leaves
+  }
+  return { root: top, all, byId: new Map(all.map((n) => [n.id, n])) }
 }
 
 /** The node and everything above it, root first. */

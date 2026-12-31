@@ -36,8 +36,8 @@ subject. Say in `course.json`'s `summary` what it covers in plain words, with bo
 and the long form of a name ("singular value decomposition (SVD)") so search finds either.
 Never edit `map.json`.
 
-There is one map per subject (`schema/subjects.json`), and a course goes in the folder of the map its node is
-on: `content/<subject>/courses/`. This contract is written for maths; section 14 says what is different where `subjects.json` has `facts: true`.
+The app shows one map, kept in the files that `schema/subjects.json` lists: maths has its own, the other subjects share
+`everything-else`. A course goes in the folder of the file its node is in: `content/<file's id>/courses/`. This contract is written for maths; section 14 says what is different where `subjects.json` has `facts: true`.
 
 ## 3. Before writing: research and sources
 

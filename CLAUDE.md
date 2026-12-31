@@ -19,11 +19,13 @@ marking, no Capacitor yet. What is where:
 - **Map.** `tools/build_maths_map.py` → `public/content/maths/map.json` (593 nodes, 517
   sections, 4,810 topics; never hand-edited). `src/map/layout.ts` and `gestures.ts` hold the
   pure, tested geometry; `MapView.tsx` only draws. `src/components/`: top bar and sheet.
-- **Two maps** (28 Dec 2026): `schema/subjects.json` lists the subjects, each with its own `public/content/<id>/map.json` and
-  `content/<id>/` folder; the app (`src/subjects.ts`), validator and server all read it. The second, `everything-else`
-  (10 subjects, 55 areas, written by hand, so its `totals` must be kept right: the validator checks), has a switch under the
-  top bar (`MapSwitch.tsx`). Node ids are unique across maps, because an address names a node and not its map. Courses,
-  search and review take both maps together. `make` says whether the server plans and builds courses there: both, now.
+- **One map from two files** (31 Dec 2026; Mark: "why wouldn't maths just be a bubble on the one unified map?"): `schema/subjects.json`
+  lists the files, each with its own `public/content/<id>/map.json` and `content/<id>/` folder; the app, validator and server all read it.
+  `everything-else` is the whole map: its root is home and its children are ten subjects (55 areas, written by hand, so its `totals` must
+  be kept right: the validator checks). `maths` hangs under it as the eleventh (`under`). Joined only in the app (`joinParts` in
+  `src/subjects.ts`, `layoutWhole` in `src/map/layout.ts`: each subject is packed on its own and scaled into its bubble, so any of them
+  can be made as deep as maths by adding `children`, or given a file of its own). The folder names are storage only and never shown.
+  Node ids are unique across files, because an address names a node and not its file. `make`: whether the server builds courses there.
 - **Course format.** `schema/` (course, lesson, widget catalogue). A lesson is screens; the
   main one is a `step` (define, why, prompt, answer, three hints, check-it-yourself, one
   `next`); also `choice` (quiz question, every option has a `say`) and `order` (puzzle, items listed in
@@ -103,7 +105,7 @@ marking, no Capacitor yet. What is where:
   (Jarvis first), plans it with nobody there (kind `plan-note`) and builds it: lessons of at most 5 screens that
   recap the chat, one course at a time, kept out of git through `.git/info/exclude`. The switch between automatic
   and "wait for Build this" is on the New course screen. Contract: docs/ai-sessions.md section 11.
-- **Any subject, and the fact check** (28 Dec 2026): notes and the New course chat may place a course on either map. Outside
+- **Any subject, and the fact check** (28 Dec 2026): notes and the New course chat may place a course on any subject. Outside
   maths, once the validator passes, a second session (kind `check-facts`, `docs/agents/check-facts.md`) opens every page in
   `facts.json` and judges every fact; the server (`FactCheck`, `judge_verdict`) publishes only a course whose every fact is
   backed. First real run on 29 Dec: a note from Jarvis became six

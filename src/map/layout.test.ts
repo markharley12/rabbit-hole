@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_NAME, MIN_TAP, WORLD, ancestry, clampView, fitView, hitTest, layoutMap, pickLabels, shortCode, splitSize, wrapLabel } from './layout.ts'
+import { MIN_NAME, MIN_TAP, WORLD, ancestry, clampView, fitView, hitTest, layoutMap, layoutWhole, pickLabels, shortCode, splitSize, wrapLabel } from './layout.ts'
 import type { Layout, Placed, Rect } from './layout.ts'
 import type { MapNode } from './types.ts'
 
@@ -326,5 +326,54 @@ describe('pickLabels', () => {
         expect(label.lines.length * label.fontSize * 1.18).toBeLessThanOrEqual(size)
       }
     }
+  })
+})
+
+describe('layoutWhole: every subject as one bubble', () => {
+  const small = (id: string, areas: number): MapNode => ({
+    id,
+    name: id,
+    rank: 'Subject',
+    children: Array.from({ length: areas }, (_, i) => ({ id: `${id}-${i}`, name: `Area ${i}`, rank: 'Area', items: ['one', 'two', 'three'] })),
+  })
+  const ROOT: MapNode = { id: 'all', name: 'Everything', children: [...Array.from({ length: 10 }, (_, i) => small(`subject-${i}`, 4 + (i % 4))), TREE] }
+  const whole = layoutWhole(ROOT)
+  const at = (id: string) => whole.byId.get(id)!
+
+  it('keeps every circle inside its parent, siblings apart, and the counts right', () => {
+    expect(whole.all).toHaveLength(whole.byId.size)
+    for (const n of whole.all) {
+      if (n.parent) expect(distance(n, n.parent) + n.r).toBeLessThanOrEqual(n.parent.r + 1e-6)
+      n.children.forEach((a, i) => n.children.slice(i + 1).forEach((b) => expect(distance(a, b)).toBeGreaterThanOrEqual(a.r + b.r - 1e-6)))
+    }
+    expect(whole.root.topics).toBe(whole.root.children.reduce((sum, n) => sum + n.topics, 0))
+    expect(ancestry(at('15Axx')).map((n) => n.depth)).toEqual([0, 1, 2, 3, 4, 5])
+  })
+
+  it('gives every subject a name on a phone, though one has far more topics', () => {
+    expect(at('mathematics').r).toBe(Math.max(...whole.root.children.map((n) => n.r)))
+    const labels = pickLabels(whole, fitView(whole.root, AREA), PHONE, AREA)
+    expect(labels.map((l) => l.id).sort()).toEqual(ROOT.children!.map((n) => n.id).sort())
+    expect(labels.every((l) => l.kind === 'name')).toBe(true)
+  })
+
+  it('draws the inside of a subject exactly as it is drawn alone', () => {
+    const scale = at('mathematics').r / layout.root.r
+    for (const n of layout.all) {
+      expect(at(n.id).r).toBeCloseTo(n.r * scale)
+      expect(at(n.id).x - at('mathematics').x).toBeCloseTo((n.x - layout.root.x) * scale)
+    }
+  })
+
+  it('colours a shallow subject as one, and a deep one by its own branches', () => {
+    expect([at('subject-3').branch, at('subject-3-1').branch]).toEqual([3, 3])
+    expect([at('mathematics').branch, at('algebra').branch, at('15Axx').branch, at('applied').branch]).toEqual([10, 0, 0, 3])
+  })
+
+  it('opens the deepest section when it is tapped at its own zoom', () => {
+    const n = at('15Axx')
+    const view = clampView(fitView(n, AREA), whole, PHONE)
+    expect(view.k).toBeCloseTo(fitView(n, AREA).k)
+    expect(hitTest(whole, n.x, n.y, view.k, AREA)?.id).toBe('15Axx')
   })
 })

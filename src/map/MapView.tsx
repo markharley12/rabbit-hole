@@ -18,7 +18,7 @@ interface Props {
   screen: { width: number; height: number }
   /** The part of the screen not covered by the top bar and the sheet. */
   area: Rect
-  /** Nodes that carry a course, marked with a pin that keeps its size at any zoom. */
+  /** Nodes that carry a course, marked with a pin that can be seen at any zoom. */
   courseIds?: ReadonlyMap<string, unknown>
   onSelect: (id: string) => void
 }
@@ -162,10 +162,12 @@ export function MapView({ layout, focusId, refit, screen, area, courseIds, onSel
           // Over a big circle, sit on its rim rather than on its label.
           const r = n.r * view.k
           const py = r > 30 ? y - r : y
+          // Smaller in a small circle: zoomed out, neighbours' rings would hide each other and the name.
+          const ring = Math.min(11, Math.max(6, 0.6 * r))
           return (
             <g key={id}>
-              <circle className="course-pin-ring" cx={x} cy={py} r={11} />
-              <circle className="course-pin" cx={x} cy={py} r={4} />
+              <circle className="course-pin-ring" cx={x} cy={py} r={ring} />
+              <circle className="course-pin" cx={x} cy={py} r={ring * 0.36} />
             </g>
           )
         })}

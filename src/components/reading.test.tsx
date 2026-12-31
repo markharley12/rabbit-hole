@@ -211,7 +211,7 @@ describe('the node sheet', () => {
     render(
       <NodeSheet
         node={node}
-        document={MAP}
+        documents={[]}
         courses={[]}
         counts={new Map()}
         open={open}
