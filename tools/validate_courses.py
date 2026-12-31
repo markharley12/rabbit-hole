@@ -1095,6 +1095,11 @@ def check_graph(params: dict, at: str, report: Report):
     for s in sliders + ([{"id": "trace", "min": x["min"], "max": x["max"], **trace}] if trace else []):
         if not s["min"] <= s["start"] <= s["max"] or s["step"] > (s["max"] - s["min"]) / 2:
             return report.add(at, f"slider {s['id']}: start must lie from min to max, with a step of at most half that range")
+    if "powers" in y:
+        if trace and ("yUnit" in trace or "yPlaces" in trace):
+            report.add(at, "y.powers gives the values their unit: leave yUnit and yPlaces out of trace")
+        if not 2 <= y["max"] - y["min"] <= 40:
+            report.add(at, "y.powers: min and max are powers of ten, 2 to 40 apart")
     ids = [s["id"] for s in sliders]
     names = [c["name"] for c in params["curves"]]
     for what, those in (("slider letters", ids), ("curve names", names)):

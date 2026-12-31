@@ -155,6 +155,45 @@
     "step": 1,
     "yPlaces": 0
    }
+  },
+  "leakage": {
+   "alt": "The drain current of an invented transistor against gate voltage, on an axis of powers of ten: a straight line up to the threshold, bending over above it.",
+   "x": {
+    "label": "gate voltage (V)",
+    "min": 0,
+    "max": 0.8
+   },
+   "y": {
+    "label": "drain current",
+    "min": -12,
+    "max": -3,
+    "powers": "A"
+   },
+   "curves": [
+    {
+     "name": "drain current",
+     "tone": "blue",
+     "y": "-6 + min(x - v, 0)*1000/75 + 2*ln(1 + max(x - v, 0)/0.1)/ln(10)"
+    }
+   ],
+   "sliders": [
+    {
+     "id": "v",
+     "label": "threshold",
+     "min": 0.1,
+     "max": 0.4,
+     "step": 0.05,
+     "start": 0.3,
+     "places": 2,
+     "unit": "V"
+    }
+   ],
+   "trace": {
+    "start": 0,
+    "step": 0.025,
+    "places": 3,
+    "unit": "V"
+   }
   }
  },
  "formulas": [

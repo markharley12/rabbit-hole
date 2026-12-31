@@ -618,6 +618,11 @@
               },
               "max": {
                 "type": "number"
+              },
+              "powers": {
+                "description": "A logarithmic axis: heights, min and max are powers of ten, and the axis shows the amounts they stand for in this unit (-9 with \"A\" is 1 nA). Empty for no unit.",
+                "type": "string",
+                "maxLength": 4
               }
             }
           },

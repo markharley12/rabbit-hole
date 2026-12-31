@@ -1297,6 +1297,8 @@ class Graphs(unittest.TestCase):
             ("outside the axes", {"curves": [{**curve, "points": [[5, 1], [90, 2]]}]}),
             ("min must be below max", {"y": {"label": "t", "min": 5, "max": 5}}),
             ("start must lie", {"sliders": [{**room, "start": 50}]}),
+            ("leave yUnit", {"y": {"label": "t", "min": 0, "max": 100, "powers": "A"}}),
+            ("2 to 40 apart", {"y": {"label": "t", "min": 0, "max": 100, "powers": "A"}}),
             ("has no value", {"readouts": [{"label": "bad", "value": "1/(r - 5)"}]}),
             ("does not fit", {"marks": [{"text": "far too far right", "at": [59, 50]}]}),
             ("overlaps", {"marks": [{"text": "one word", "at": [30, 50]}, {"text": "and two", "at": [31, 50]}]}),

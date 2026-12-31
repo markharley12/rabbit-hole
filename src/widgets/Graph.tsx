@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { Tone } from './drawing-math.ts'
-import { between, compile, show, ticks, visible } from './graph-math.ts'
+import { between, compile, powerTicks, show, showPower, ticks, visible } from './graph-math.ts'
 import type { Env } from './graph-math.ts'
 import { scale } from './svg.ts'
 
@@ -29,7 +29,7 @@ interface Slider {
 export interface GraphParams {
   alt: string
   x: Axis
-  y: Axis
+  y: Axis & { powers?: string }
   curves: Curve[]
   sliders?: Slider[]
   trace?: { start: number; step: number; places?: number; unit?: string; yPlaces?: number; yUnit?: string }
@@ -79,11 +79,11 @@ export function Graph({ params }: { params: GraphParams }) {
             </text>
           </g>
         ))}
-        {ticks(y.min, y.max, 4).map((t) => (
+        {(y.powers === undefined ? ticks(y.min, y.max, 4) : powerTicks(y.min, y.max)).map((t) => (
           <g key={`y${t}`}>
             <line className="w-grid" x1={PAD.left} x2={W - PAD.right} y1={sy.to(t)} y2={sy.to(t)} />
             <text className="w-tick" x={PAD.left - 5} y={sy.to(t) + 4} textAnchor="end">
-              {show(t)}
+              {y.powers === undefined ? show(t) : showPower(t, y.powers)}
             </text>
           </g>
         ))}
@@ -120,7 +120,7 @@ export function Graph({ params }: { params: GraphParams }) {
               <line className={`w-draw w-graph-curve tone-${curve.tone}${curve.dash ? ' dash' : ''}`} x1={1} x2={17} y1={4} y2={4} />
             </svg>
             {curve.name}
-            {trace && <output> {withUnit(show(heightAt(i, at), trace.yPlaces), trace.yUnit)}</output>}
+            {trace && <output> {y.powers === undefined ? withUnit(show(heightAt(i, at), trace.yPlaces), trace.yUnit) : showPower(heightAt(i, at), y.powers)}</output>}
           </li>
         ))}
       </ul>

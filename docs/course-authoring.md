@@ -204,7 +204,10 @@ use it. Examples: `tools/tests/fixtures/graphs.json`.
 ```
 
 - A curve is a formula (`y`) or `points`. Formulas use `x`, the sliders' letters, `pi`, `+ - * / ^`, `sin cos exp ln sqrt abs min max`;
-  write every `*`. No logarithmic axes: choose the range so that the shape shows.
+  write every `*`. Choose the range so that the shape shows.
+- **Values over many powers of ten**: give `y` a `powers` with the unit (`"y": { "label": "drain current", "min": -12, "max": -3, "powers": "A" }`).
+  The curve is then the power of ten, and the axis and the trace show 1 pA, 1 nA, 1 µA. `""` for no unit gives 10³. Leave `yUnit` and `yPlaces` out.
+ 
 - **A curve is a claim.** Outside maths a formula needs a page like any sentence, and so do points; if the shape is only sketched or
   the numbers are invented, the caption says so.
 - Do not leave the answer readable when the question is a sum: ask for a value outside the sliders' range, or for why.
