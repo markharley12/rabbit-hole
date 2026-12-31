@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Graph } from './Graph.tsx'
 import type { GraphParams } from './Graph.tsx'
-import { between, compile, show, ticks, visible } from './graph-math.ts'
+import { between, compile, powerTicks, show, showPower, ticks, visible } from './graph-math.ts'
 
 const { graphs, formulas } = JSON.parse(readFileSync('tools/tests/fixtures/graphs.json', 'utf8')) as {
   graphs: Record<string, GraphParams>
@@ -27,6 +27,11 @@ describe('graph sums', () => {
   })
   it('writes numbers as a reader would', () => {
     expect([show(12500), show(-0.25), show(2, 1), show(-0.001, 1), show(NaN)]).toEqual(['12,500', '−0.25', '2.0', '0.0', '–'])
+  })
+  it('writes powers of ten as the amounts they stand for', () => {
+    expect([-12, -9.7, -6, -5, 0, 4].map((p) => showPower(p, 'A'))).toEqual(['1 pA', '200 pA', '1 µA', '10 µA', '1 A', '10 kA'])
+    expect([showPower(3, ''), showPower(-2.5, ''), showPower(-30, 'A'), showPower(NaN, 'A')]).toEqual(['10³', '3.2 × 10⁻³', '10⁻³⁰ A', '–'])
+    expect([powerTicks(-12, -3), powerTicks(-2, 2)]).toEqual([[-12, -9, -6, -3], [-2, -1, 0, 1, 2]])
   })
   it('reads between points, and nothing outside them', () => {
     expect([between([[0, 10], [4, 20]], 1), between([[0, 10], [4, 20]], 4), between([[0, 10], [4, 20]], 0), between([[1, 10], [4, 20]], 0)]).toEqual([12.5, 20, 10, NaN])
@@ -57,6 +62,11 @@ describe('the graph widget', () => {
     fireEvent.change(screen.getByRole('slider', { name: /minutes/ }), { target: { value: '0' } })
     fireEvent.change(screen.getByRole('slider', { name: /room/ }), { target: { value: '30' } })
     expect(shown()).toEqual(['90 °C', '30 °C'])
+  })
+  it('shows amounts on an axis of powers', () => {
+    const { container } = render(<Graph params={graphs.leakage} />)
+    expect([...container.querySelectorAll('.w-tick')].map((t) => t.textContent)).toEqual(expect.arrayContaining(['1 pA', '1 nA', '1 µA', '1 mA']))
+    expect(container.querySelector('.w-graph-key output')!.textContent!.trim()).toBe('100 pA')
   })
   it('works out its read-outs', () => {
     render(<Graph params={graphs.beats} />)

@@ -61,7 +61,7 @@ export function MessageList({ state, failed, onRetry, empty, children }: ListPro
       )}
       {state.status === 'failed' && (
         <div className="ask-failed" role="alert">
-          <p>{failed}</p>
+          <p>{state.busy ?? failed}</p>
           <button type="button" className="ask-retry" onClick={onRetry}>
             Retry
           </button>

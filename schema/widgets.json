@@ -381,6 +381,75 @@
         }
       }
     },
+    "logic": {
+      "summary": "A circuit of logic gates that works: he taps an input to flip it and every wire follows, live ones coloured. Gates may feed each other in a ring, so a latch remembers. Can fill in a truth table as he tries, and read wires as a binary number. For gates, adders, memory bits, control.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alt", "cols", "rows", "inputs", "gates", "lamps"],
+        "properties": {
+          "alt": { "description": "What the circuit is, in words, for a screen reader.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "cols": { "description": "Columns of the grid, left to right the way the signal goes.", "type": "integer", "minimum": 3, "maximum": 5 },
+          "rows": { "description": "Rows of the grid, each 40 high. A half row such as 1.5 is allowed as a place.", "type": "integer", "minimum": 1, "maximum": 8 },
+          "inputs": {
+            "description": "What he can flip.", "type": "array", "minItems": 1, "maxItems": 8,
+            "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "col", "row"],
+              "properties": { "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 20 }, "name": { "type": "string", "minLength": 1, "maxLength": 2 }, "col": { "type": "integer", "minimum": 1, "maximum": 5 }, "row": { "type": "number", "minimum": 1, "maximum": 8 }, "on": { "description": "It starts at 1.", "type": "boolean" } } }
+          },
+          "gates": {
+            "type": "array", "minItems": 1, "maxItems": 12,
+            "items": { "type": "object", "additionalProperties": false, "required": ["id", "kind", "col", "row", "in"],
+              "properties": { "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 20 }, "kind": { "description": "`adder` adds the 1s coming in: its output is the sum, and `id.carry` the carry.", "enum": ["not", "and", "or", "nand", "nor", "xor", "adder"] }, "col": { "type": "integer", "minimum": 1, "maximum": 5 }, "row": { "type": "number", "minimum": 1, "maximum": 8 },
+                "in": { "description": "Ids of what feeds it, top to bottom.", "type": "array", "minItems": 1, "maxItems": 3, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.carry)?$" } } } }
+          },
+          "lamps": {
+            "description": "Outputs, drawn as a lamp with its 0 or 1.", "type": "array", "minItems": 1, "maxItems": 6,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "col", "row", "from"],
+              "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 6 }, "col": { "type": "integer", "minimum": 1, "maximum": 5 }, "row": { "type": "number", "minimum": 1, "maximum": 8 }, "from": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.carry)?$" } } }
+          },
+          "read": {
+            "description": "Wires read together as a binary number, the largest place first; `signed` for two's complement.", "type": "array", "minItems": 1, "maxItems": 3,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "bits"],
+              "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 8 }, "bits": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.carry)?$" } }, "signed": { "type": "boolean" } } }
+          },
+          "table": { "description": "Show the truth table; a row fills in once he has tried it. At most 3 inputs, and not for a circuit that remembers.", "type": "boolean" },
+          "delay": { "description": "A flip travels one gate at a time as he presses Step, and it counts the steps until all is settled. An `adder` box counts as one step. Not with `table`.", "type": "boolean" }
+        }
+      }
+    },
+    "cores": {
+      "summary": "Two or three cores that run short programs over one memory, one instruction at a time: he chooses which core steps next and sees registers, memory, each cache's copy of a line (MESI) and a store buffer. It collects the endings he finds. For threads, races, locks, coherence, false sharing, memory ordering.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alt", "memory", "cores"],
+        "properties": {
+          "alt": { "description": "What the machine is, in words, for a screen reader.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "memory": {
+            "description": "The shared cells. Cells with the same `line` share a cache line; without one a cell has its own.", "type": "array", "minItems": 1, "maxItems": 4,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "value"],
+              "properties": { "name": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "value": { "type": "integer", "minimum": -999, "maximum": 9999 }, "line": { "type": "string", "pattern": "^[a-z0-9]{1,8}$" } } }
+          },
+          "cores": {
+            "type": "array", "minItems": 1, "maxItems": 3,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "code"],
+              "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 10 }, "code": { "description": "Its program. The app writes each line itself.", "type": "array", "minItems": 1, "maxItems": 9, "items": { "oneOf": [
+                { "description": "to = load: reads a cell into a register", "type": "object", "additionalProperties": false, "required": ["load", "to"], "properties": { "load": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "to": { "type": "string", "pattern": "^[a-z]{1,5}$" } } },
+                { "description": "store = from: writes a cell", "type": "object", "additionalProperties": false, "required": ["store", "from"], "properties": { "store": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "from": { "type": "string", "minLength": 1, "maxLength": 12 } } },
+                { "description": "set = to: a sum on registers only", "type": "object", "additionalProperties": false, "required": ["set", "to"], "properties": { "set": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "to": { "type": "string", "minLength": 1, "maxLength": 12 } } },
+                { "description": "atomic: the register gets the cell's old value, the cell gets `with`", "type": "object", "additionalProperties": false, "required": ["swap", "with", "to"], "properties": { "swap": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "with": { "type": "string", "minLength": 1, "maxLength": 12 }, "to": { "type": "string", "pattern": "^[a-z]{1,5}$" } } },
+                { "description": "atomic: the register gets the cell's old value, the cell grows by `by`", "type": "object", "additionalProperties": false, "required": ["add", "by", "to"], "properties": { "add": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "by": { "type": "string", "minLength": 1, "maxLength": 12 }, "to": { "type": "string", "pattern": "^[a-z]{1,5}$" } } },
+                { "description": "goes to that line, counted from 1, if the sum is not 0", "type": "object", "additionalProperties": false, "required": ["goto"], "properties": { "goto": { "type": "integer", "minimum": 1, "maximum": 9 }, "if": { "type": "string", "minLength": 1, "maxLength": 12 } } },
+                { "description": "waits until the store buffer is empty", "type": "object", "additionalProperties": false, "required": ["fence"], "properties": { "fence": { "const": true } } }
+              ] } } } }
+          },
+          "caches": { "description": "Show each core's cache, one line per cell or shared line, kept by the MESI rules, and count the trips outside a cache.", "type": "boolean" },
+          "buffers": { "description": "Each core has a store buffer: a store waits there until he sends it.", "type": "boolean" },
+          "watch": { "description": "Registers and cells whose last values make an ending. A register name may then be in one core only.", "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string", "pattern": "^[a-z]{1,5}$" } },
+          "endings": { "description": "How many different endings there are, shown as a count to hunt for; the validator works them all out and refuses a wrong number.", "type": "integer", "minimum": 1, "maximum": 20 }
+        }
+      }
+    },
     "notes": {
       "summary": "Notes to tap and hear, alone and together: he starts and stops each one, hears two blend, beat or grate, and sees the wave they add up to. One note's pitch can be on a slider, and buttons can play chords or a tune. For music, hearing, waves, beats.",
       "params": {
@@ -583,6 +652,11 @@
               },
               "max": {
                 "type": "number"
+              },
+              "powers": {
+                "description": "A logarithmic axis: heights, min and max are powers of ten, and the axis shows the amounts they stand for in this unit (-9 with \"A\" is 1 nA). Empty for no unit.",
+                "type": "string",
+                "maxLength": 4
               }
             }
           },

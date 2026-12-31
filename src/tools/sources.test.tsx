@@ -39,8 +39,8 @@ afterEach(() => {
 describe('lessonSources', () => {
   it('keeps the pages and facts of one lesson, and only those', () => {
     const groups = lessonSources(file, 'more-cores')
-    expect(groups.map((g) => g.source.id)).toEqual(['dis-modern', 'dis-multicore', 'uva-amdahl'])
-    expect(groups[2].facts.map((f) => f.id)).toEqual(['speedup', 'amdahls-law'])
+    expect(groups.map((g) => g.source.id)).toEqual(['dis-modern', 'dis-multicore', 'wiki-dvfs', 'uva-amdahl'])
+    expect(groups[3].facts.map((f) => f.id)).toEqual(['speedup', 'amdahls-law'])
     expect(lessonSources(file, 'nowhere')).toEqual([])
   })
 

@@ -226,8 +226,9 @@ one repair round fixed them, and it published. One bug found: a source URL with 
   shown in the app and put in front of the learner's next message as one fenced `[app-update]`
   line, once per version of the brief. Not sent as a turn of their own: that needs no extra turn
   and no message he did not write.
-- **One claude process at a time**: a build holds the turn lock for its whole run, so a chat turn
-  during a build and a build during a chat reply both get 409 with a plain message.
+- **One claude process at a time**: a build holds the turn lock for its whole run, so a course chat
+  during a build and a build during a course chat both get 409 with a plain message, which the app shows.
+  A question about a lesson (kind `ask`) only reads, so since 30 Dec it runs beside a build, one question at a time.
 - **Publishing**: on success `validate_courses.py --publish`, then `public/content/<field>/courses`
   and `resources` are copied whole into `dist/content/` (swapped by rename). The service worker now
   fetches the two content indexes network-first (cache when offline); the new course's files are
@@ -236,6 +237,9 @@ one repair round fixed them, and it published. One bug found: a source URL with 
 - **Failure and stop** move the course folder to `data/drafts/<draftId>/failed-course/` (and a
   reading file it wrote to `failed-reading/`), so `content/` never holds an invalid course. A build
   found running when the server starts (it was killed mid-build) is marked failed and set aside.
+- **Cut short** (30 Dec): when the session runs out of time, or ends in an error such as the plan's limit, the next build of the
+  same brief carries on: the files go back, and the same Claude session is resumed with all it had read and planned. At most
+  twice in a row, then afresh. A course that failed its checks, or was stopped, starts afresh.
 - **"New, not yet read"** is `unread: true` on the build record (`data/builds/<id>.json`), cleared
   by `POST /api/build/seen` when he opens the course from the ready screen. Nothing else shows it yet.
 - Routes added: `GET /api/draft?id=`, `GET /api/drafts`, `POST /api/build {draftId}`,
@@ -281,7 +285,7 @@ a chat in the app. Each has `state`, `title`, `place` (1 is next in line; `waiti
 failed), the ids of its draft, build and course, `estimate` and `elapsed` in minutes. The states: `writing` (any
 active build), `planning`, `waiting` (not planned yet, or planned and about to be built), `ready` (planned, waits for "Build
 this"), `failed`, `done`; the last two stay listed for `PENDING_DAYS` (3). The app shows the list on the New
-course screen (`src/ai/Pending.tsx`) and one line, "In the works: ...", in the Courses menu. A talk with no build yet is
+course screen (`src/ai/Pending.tsx`) and, for those not finished, at the top of the Courses menu, whose button on the map carries their number. A talk with no build yet is
 not in it; it stays under "Continue".
 
 **The estimate** is the planner's: a `buildMinutes:` line in the brief, for the build alone (not the planning or

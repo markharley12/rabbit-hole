@@ -4,6 +4,8 @@ import { ancestry, joinLayouts, layoutMap } from './map/layout.ts'
 import type { Layout, Rect } from './map/layout.ts'
 import type { MapDocument } from './map/types.ts'
 import { NodeSheet } from './components/NodeSheet.tsx'
+import { unfinished } from './ai/pending.ts'
+import { usePending } from './ai/use-pending.ts'
 import { TopBar } from './components/TopBar.tsx'
 import { MapSwitch } from './components/MapSwitch.tsx'
 import { applyTheme, initialTheme, saveTheme } from './theme.ts'
@@ -144,6 +146,7 @@ export default function App() {
   // The new-course entries show only when the server offers that kind; checked
   // at start and again on every change of address (opening the menu, a node).
   const canMakeCourses = useServerOffers('new-course', hash)
+  const works = usePending(undefined, canMakeCourses)
   const canChangeCourses = useServerOffers('update-course', hash)
 
   const maps = loaded.state === 'ready' ? loaded.maps : null
@@ -325,6 +328,7 @@ export default function App() {
       ) : (
         <>
           <TopBar
+            making={works?.filter(unfinished).length}
             path={ancestry(focus)}
             theme={theme}
             onSelect={select}

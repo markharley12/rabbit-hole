@@ -128,7 +128,7 @@ KINDS = {
         "chat": False,
         "model": "opus",
         "effort": "high",
-        "timeout": 1800,
+        "timeout": 3600,  # a deep course had researched and planned for 26 minutes and written 5 of 7 lessons when 30 ran out (30 Dec)
     },
     "update-course": {
         "prompt": "docs/agents/update-course.md",
@@ -1386,9 +1386,13 @@ class Server(ThreadingHTTPServer):
         self.allow_hosts = set(allow_hosts)
         # The validator's interpreter: python3 from PATH, as `npm run validate` uses.
         self.python = python or shutil.which("python3") or sys.executable
-        # One claude process at a time, chat turn or build (409 otherwise).
+        # One claude process that may write at a time, course chat or build (409 otherwise).
         self.turn_lock = threading.Lock()
         self.current = {"proc": None, "session": None, "stopped": False}
+        # A question about a lesson (kind ask) only reads, so it has a place of its own:
+        # a course takes half an hour or more, and he is learning meanwhile.
+        self.ask_lock = threading.Lock()
+        self.asking = {"proc": None, "session": None, "stopped": False}
         # The build that holds turn_lock, if any: {"id", "stop", "validator"}.
         self.build = None
         recover_builds(self)
@@ -1607,7 +1611,8 @@ def run_turn(server, record, text, update, emit, timeout=None, on_tool=None):
         server.store.save(record)
         emit("error", {"message": "Could not start Claude Code (%s)." % error.strerror})
         return
-    server.current.update(proc=proc, session=record["id"], stopped=False)
+    slot = server.asking if kind_name == "ask" else server.current
+    slot.update(proc=proc, session=record["id"], stopped=False)
 
     def send(obj):
         try:
@@ -1696,8 +1701,8 @@ def run_turn(server, record, text, update, emit, timeout=None, on_tool=None):
             _kill(proc)
             proc.wait()
     finally:
-        stopped = server.current["stopped"]
-        server.current.update(proc=None, session=None, stopped=False)
+        stopped = slot["stopped"]
+        slot.update(proc=None, session=None, stopped=False)
         for pipe in (proc.stdin, proc.stdout):
             try:
                 pipe.close()
@@ -2277,6 +2282,38 @@ class BuildRefused(Exception):
         self.problems = list(problems)
 
 
+CARRY_ON = 2  # times in a row a build may take up the one before it; then it starts afresh
+
+
+def cut_short(server, draft, text):
+    """The draft's last build and its session, if that build ran out of time or lost its session part way:
+    the next one carries on from there, for its reading and planning are the longest part."""
+    bids = draft.get("buildIds") or []
+    last = server.builds.load(bids[-1]) if bids else None
+    if not last or last.get("state") != "failed" or not last.get("cutShort") or last.get("carried", 0) >= CARRY_ON:
+        return None
+    session = server.store.load(last["sessionId"])
+    return (last, session) if session and session.get("claudeSession") and last.get("briefHash") == text_hash(text) else None
+
+
+def carry_on_message(server, record, fence):
+    """Puts back what the build before this one wrote, and says so to its session."""
+    folder, kept = course_dir(server, record), os.path.join(server.drafts.dir(record["draftId"]), "failed-course")
+    if os.path.isdir(kept) and not os.path.lexists(folder):
+        os.makedirs(os.path.dirname(folder), exist_ok=True)
+        shutil.copytree(kept, folder)
+    reading = reading_file(server, record)
+    old = os.path.join(server.drafts.dir(record["draftId"]), "failed-reading", os.path.basename(reading))
+    if record["readingGranted"] and os.path.isfile(old) and not os.path.lexists(reading):
+        os.makedirs(os.path.dirname(reading), exist_ok=True)
+        shutil.copyfile(old, reading)
+    files = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    return ("[app-context %s]\nYou were cut off before the course was finished. You have a fresh share of time. Files of the course already in "
+            "its folder: %s. The last of them may be incomplete.\n[end app-context %s]\n\nCarry on from where you were. Use the reading and the plan "
+            "you already have: do not start either again. Check the last file, write what is missing, and finish as you were told at the start."
+            % (fence, ", ".join(files) or "none", fence))
+
+
 def prepare_build(server, draft):
     """Make the records of a build of this draft's brief and return its id;
     run_build does the work. The caller holds server.turn_lock."""
@@ -2299,6 +2336,10 @@ def prepare_build(server, draft):
               "problems": [], "started": at, "updated": at, "finished": None, "unread": False,
               "readingGranted": reading_granted, "brief": text, "briefHash": text_hash(text),
               "lessonCount": len(brief["lessons"]), "estimate": build_estimate(server, brief), "missingWidgets": brief["missingWidgets"], "report": ""}
+    earlier = cut_short(server, draft, text)
+    if earlier:
+        session.update(claudeSession=earlier[1]["claudeSession"], fence=earlier[1]["fence"], costTotal=earlier[1].get("costTotal"))
+        record.update(carriesOn=earlier[0]["id"], carried=earlier[0].get("carried", 0) + 1)
     if note:
         record.update(note=note["text"], maxScreens=NOTE_SCREENS)
         keep_out_of_git(server, record)
@@ -2368,13 +2409,13 @@ def run_build(server, build_id):
     try:
         session = server.store.load(record["sessionId"])
         progress = BuildProgress(server, record)
-        text = (update_message if update else build_message)(server, record, session["fence"])
+        text = (update_message if update else carry_on_message if record.get("carriesOn") else build_message)(server, record, session["fence"])
         repairs, checker = repairs_for(server, record), None
         for round_no in range(repairs + 1):
             record["round"] = round_no
             record["state"] = "running" if round_no == 0 else "repairing"
             progress.repairing = round_no > 0
-            build_log(server, record, ("Changing the course" if update else "Writing the course") if round_no == 0 else
+            build_log(server, record, ("Changing the course" if update else "Carrying on with the course" if record.get("carriesOn") else "Writing the course") if round_no == 0 else
                       "Fixing %d problem%s (round %d of %d)" % (len(record["problems"]), "" if len(record["problems"]) == 1 else "s",
                                                                round_no, repairs))
             left = BUILD_CAP_SECONDS - (time.time() - started)
@@ -2390,6 +2431,7 @@ def run_build(server, build_id):
             if job["stop"] or (outcome.get("done") or {}).get("stopped"):
                 return finish("stopped", ["Stopped before the course was finished."])
             if "error" in outcome:
+                record["cutShort"] = not update
                 return finish("failed", [outcome["error"].get("message") or "The session failed."])
             record["report"] = str((outcome.get("done") or {}).get("text") or "")[-4000:]
 
@@ -3265,7 +3307,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/state":
                 return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS), "accepts": ["note", "feedback", "update"],
                                         "settings": settings(self.server),
-                                        "busy": self.server.current["proc"] is not None})
+                                        "busy": any(slot["proc"] is not None for slot in (self.server.current, self.server.asking))})
             if url.path == "/api/sessions":
                 records = sorted(self.server.store.all(), key=lambda r: r.get("updated") or "", reverse=True)
                 return self._json(200, {"sessions": [summary(r) for r in records]})
@@ -3553,10 +3595,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(404, {"error": "no such session"})
         if not KINDS[record["kind"]]["chat"]:
             raise Invalid("this session is run by the server, not talked to")
-        if self.server.build is not None:
+        ask = record["kind"] == "ask"
+        if self.server.build is not None and not ask:
             return self._json(409, {"error": "A course is being built. The chat waits until it has finished."})
-        if not self.server.turn_lock.acquire(blocking=False):
-            return self._json(409, {"error": "another turn is running"})
+        lock = self.server.ask_lock if ask else self.server.turn_lock
+        if not lock.acquire(blocking=False):
+            return self._json(409, {"error": "Another question is being answered. Try again in a moment." if ask
+                                    else "A course is being planned or changed. Try again when it has finished."})
         try:
             if record["kind"] == "new-course":
                 draft = self.server.drafts.load(record["context"]["draftId"])
@@ -3589,14 +3634,14 @@ class Handler(BaseHTTPRequestHandler):
 
             run_turn(self.server, record, text.strip(), update, emit)
         finally:
-            self.server.turn_lock.release()
+            lock.release()
 
     def _stop(self, body):
         sid = body.get("sessionId")
         if not isinstance(sid, str) or not SESSION_ID.match(sid):
             raise Invalid("bad session id")
-        current = self.server.current
-        if current["session"] != sid or current["proc"] is None:
+        current = next((slot for slot in (self.server.current, self.server.asking) if slot["session"] == sid), None)
+        if current is None or current["proc"] is None:
             return self._json(200, {"stopped": False})
         current["stopped"] = True
         _kill(current["proc"])
@@ -3648,6 +3693,7 @@ def main(argv=None):
         pass
     finally:
         _kill(server.current["proc"])
+        _kill(server.asking["proc"])
         server.server_close()
         # A build cut off here is marked failed and set aside at the next start (recover_builds).
 

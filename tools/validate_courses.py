@@ -540,6 +540,10 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_chance(params, at, report)
     if widget["name"] == "notes":
         check_notes(params, at, report)
+    if widget["name"] == "cores":
+        check_cores(params, at, report)
+    if widget["name"] == "logic":
+        check_logic(params, at, report)
     if widget["name"] == "truss":
         check_truss(params, at, report)
     if widget["name"] == "network":
@@ -596,6 +600,251 @@ def check_notes(params: dict, where: str, report: Report):
         report.add(where, "pureSwitch does nothing when the notes are pure already (overtones 1)")
     if "wave" in params and params["wave"] * min(pitches) < 2000:
         report.add(where, f"wave: {params['wave']} ms shows less than two swings of the lowest note; draw at least {-(-2000 // min(pitches)):.0f}")
+
+
+def cores_write(op: dict) -> str:
+    """A line of a program as the app writes it (write in src/widgets/cores-math.ts)."""
+    if "load" in op:
+        return f"{op['to']} = {op['load']}"
+    if "store" in op:
+        return f"{op['store']} = {op['from']}"
+    if "set" in op:
+        return f"{op['set']} = {op['to']}"
+    if "swap" in op:
+        return f"{op['to']} = swap({op['swap']}, {op['with']})"
+    if "add" in op:
+        return f"{op['to']} = add({op['add']}, {op['by']})"
+    if "goto" in op:
+        return f"if {op['if']}: go to {op['goto']}" if "if" in op else f"go to {op['goto']}"
+    return "fence"
+
+
+def cores_endings(params: dict, most: int = 20000):
+    """Every way the programs can end, as a set of tuples of the watched values. The order is all that differs, so caches are
+    left out: they change what a step costs, never what it reads. ValueError when it cannot be run or never ends."""
+    programs, buffered = [c["code"] for c in params["cores"]], params.get("buffers", False)
+    watch = params.get("watch", [])
+
+    def work(text, registers):
+        value = graph_formula(str(text), list(registers))(registers)
+        return int(value) if value == int(value) else value
+
+    def after(state, core):
+        """The states one step or one sent store of this core leads to."""
+        at, registers, memory, buffers = state
+        put = lambda t, v: t[:core] + (v,) + t[core + 1:]
+        mine, waits = dict(registers[core]), buffers[core]
+        cells = dict(memory)
+        if waits:
+            yield at, registers, tuple({**cells, waits[0][0]: waits[0][1]}.items()), put(buffers, waits[1:])
+        if at[core] >= len(programs[core]):
+            return
+        op, go = programs[core][at[core]], at[core] + 1
+        if "load" in op:
+            mine[op["to"]] = next((v for n, v in reversed(waits) if n == op["load"]), cells[op["load"]])
+        elif "store" in op:
+            if buffered:
+                waits = waits + ((op["store"], work(op["from"], mine)),)
+            else:
+                cells[op["store"]] = work(op["from"], mine)
+        elif "set" in op:
+            mine[op["set"]] = work(op["to"], mine)
+        elif "goto" in op:
+            go = op["goto"] - 1 if "if" not in op or work(op["if"], mine) != 0 else go
+        else:
+            cells.update(waits)
+            waits = ()
+            if "fence" not in op:
+                name = op.get("swap") or op["add"]
+                old = cells[name]
+                cells[name] = work(op["with"], mine) if "swap" in op else old + work(op["by"], mine)
+                mine[op["to"]] = old
+        yield put(at, go), put(registers, tuple(sorted(mine.items()))), tuple(cells.items()), put(buffers, waits)
+
+    none = tuple(() for _ in programs)
+    start = (tuple(0 for _ in programs), none, tuple((c["name"], c["value"]) for c in params["memory"]), none)
+    seen, queue, ends = {start}, [start], set()
+    while queue:
+        state = queue.pop()
+        nexts = [s for core in range(len(programs)) for s in after(state, core)]
+        if not nexts:
+            has = {**{k: v for r in state[1] for k, v in r}, **dict(state[2])}
+            ends.add(tuple(has.get(w) for w in watch))
+        for s in nexts:
+            if s not in seen:
+                seen.add(s)
+                queue.append(s)
+        if len(seen) > most:
+            raise ValueError(f"more than {most} different states: shorten the programs, or let no loop count upward")
+    if not ends:
+        raise ValueError("no order of steps lets every core finish")
+    return ends
+
+
+def check_cores(params: dict, where: str, report: Report):
+    """Programs that run in every order he can choose, fit their column, and end in as many ways as they say."""
+    cells, cores, watch = [c["name"] for c in params["memory"]], params["cores"], params.get("watch", [])
+    if len(set(cells)) < len(cells) or len({c["name"] for c in cores}) < len(cores):
+        return report.add(where, "two cells or two cores have the same name")
+    sets, touched = [], set()
+    for core in cores:
+        code = core["code"]
+        sets.append({op.get("to") if "set" not in op else op["set"] for op in code if set(op) & {"load", "set", "swap", "add"}})
+        for n, op in enumerate(code, 1):
+            here, text = f"{core['name']} line {n}", cores_write(op)
+            room = {1: 40, 2: 16, 3: 10}[len(cores)]
+            if len(text) > 2 * room:
+                report.add(where, f"{here}: {text!r} is too long for its column (at most {2 * room} characters, {room} to stay on one line)")
+            cell = op.get("load") or op.get("store") or op.get("swap") or op.get("add")
+            if cell and cell not in cells:
+                return report.add(where, f"{here}: no cell {cell!r} in memory")
+            touched.add(cell)
+            if op.get("goto", 1) > len(code) + 1:
+                return report.add(where, f"{here}: goes to line {op['goto']}, past the end (line {len(code) + 1} means finished)")
+    if both := sorted(set().union(*sets) & set(cells)):
+        return report.add(where, f"{both}: a register and a cell need different names")
+    if idle := [c for c in cells if c not in touched]:
+        report.add(where, f"no program uses {idle}")
+    for w in watch:
+        if w not in cells and sum(w in s for s in sets) != 1:
+            return report.add(where, f"watch {w!r}: it must be a cell, or a register of exactly one core")
+    if params.get("endings") and not watch:
+        return report.add(where, "endings needs watch: the registers and cells that tell the endings apart")
+    try:
+        ends = cores_endings(params)
+    except ValueError as error:
+        return report.add(where, f"the programs do not run: {error}")
+    if params.get("endings") and len(ends) != params["endings"]:
+        told = "; ".join(", ".join(f"{w} = {v}" for w, v in zip(watch, end)) for end in sorted(ends, key=str)[:20])
+        report.add(where, f"endings: there are {len(ends)}, not {params['endings']}: {told}")
+
+
+def check_logic(params: dict, where: str, report: Report):
+    """A circuit that settles, with every part on the grid and no wire lying on a part or on another wire (the sums are those of src/widgets/logic-math.ts)."""
+    inputs, gates, lamps, cols = params["inputs"], params["gates"], params["lamps"], params["cols"]
+    parts = inputs + gates
+    ids = [p["id"] for p in parts]
+    if len(set(ids)) < len(ids) or len({l["name"] for l in lamps}) < len(lamps):
+        return report.add(where, "two parts have the same id, or two lamps the same name")
+    known = {*ids, *(g["id"] + ".carry" for g in gates if g["kind"] == "adder")}
+    named = {r for g in gates for r in g["in"]} | {l["from"] for l in lamps} | {b for r in params.get("read", []) for b in r["bits"]}
+    if missing := sorted(named - known):
+        return report.add(where, f"no such input or gate: {missing}")
+    for g in gates:
+        few, many = {"not": (1, 1), "adder": (2, 3)}.get(g["kind"], (2, 3))
+        if not few <= len(g["in"]) <= many:
+            report.add(where, f"gate {g['id']}: a {g['kind']} takes {few if few == many else f'{few} or {many}'} inputs, not {len(g['in'])}")
+    if unused := sorted(i for i in ids if i not in named and i + ".carry" not in named):
+        report.add(where, f"nothing uses {unused}")
+    spots = [(p.get("id") or p["name"], p["col"], p["row"]) for p in parts + lamps]
+    for i, (a, col, row) in enumerate(spots):
+        if col > cols or row > params["rows"] or row * 2 != int(row * 2):
+            return report.add(where, f"{a} is off the grid of {cols} columns and {params['rows']} rows (half rows are allowed)")
+        for b, col2, row2 in spots[i + 1:]:
+            if col == col2 and abs(row - row2) < 1:
+                report.add(where, f"{a} and {b} overlap: keep parts in one column a whole row apart")
+    wires = logic_wires(params)
+    boxes = [(p["id"], *logic_place(p["col"], p["row"], cols)) for p in parts] + [(l["name"], *logic_place(l["col"], l["row"], cols)) for l in lamps]
+    pieces = [(w[0], w[1], a, b) for w in wires for a, b in zip(w[2], w[2][1:]) if a != b]
+    for source, to, a, b in pieces:
+        for name, x, y in boxes:
+            if name not in (source.split(".")[0], to) and min(a[0], b[0]) < x + 22 and max(a[0], b[0]) > x - 22 and min(a[1], b[1]) < y + 15 and max(a[1], b[1]) > y - 15:
+                report.add(where, f"the wire from {source} to {to} runs over {name}: move one of them, half a row can be enough")
+        if min(a[1], b[1]) < 1:
+            report.add(where, f"the wire from {source} to {to} leaves the picture at the top: move the circuit down a row")
+    for i, (s1, t1, a, b) in enumerate(pieces):
+        for s2, t2, c, d in pieces[i + 1:]:
+            for flat in (0, 1):  # both upright, or both level, on nearly the same line, over a shared stretch
+                if s1 != s2 and a[flat] == b[flat] and c[flat] == d[flat] and abs(a[flat] - c[flat]) < 2.5 and min(max(a[1 - flat], b[1 - flat]), max(c[1 - flat], d[1 - flat])) - max(min(a[1 - flat], b[1 - flat]), min(c[1 - flat], d[1 - flat])) > 1:
+                    report.add(where, f"the wires {s1} to {t1} and {s2} to {t2} lie on each other: move a part by half a row or swap two inputs")
+    # Every setting he can reach by flipping one input at a time, from the start.
+    start = logic_settle(gates, {i["id"]: i.get("on", False) for i in inputs}, {})
+    reached, queue, shows, remembers = set(), [start], {}, False
+    while queue:
+        now = queue.pop()
+        if now is None:
+            return report.add(where, "some setting never settles: a gate feeds itself round a ring that keeps changing")
+        key = tuple(sorted(now.items()))
+        if key in reached or len(reached) > 2000:
+            continue
+        reached.add(key)
+        setting, out = tuple(now[i["id"]] for i in inputs), tuple(now[l["from"]] for l in lamps)
+        remembers |= shows.setdefault(setting, out) != out
+        for i in inputs:
+            if params.get("delay"):
+                later = {**now, i["id"]: not now[i["id"]]}
+                for _ in range(4 * len(gates) + 4):
+                    before, later = later, logic_tick(gates, later)
+                if later != before:
+                    return report.add(where, "delay: after some flip the gates change for ever, step after step")
+            queue.append(logic_settle(gates, {**{j["id"]: now[j["id"]] for j in inputs}, i["id"]: not now[i["id"]]}, now))
+    for n, lamp in enumerate(lamps):
+        if len({out[n] for out in shows.values()}) == 1 and not remembers:
+            report.add(where, f"lamp {lamp['name']} never changes, whatever he taps")
+    if params.get("table") and params.get("delay"):
+        report.add(where, "table and delay do not go together: a half-settled circuit has no row")
+    if params.get("table") and (len(inputs) > 3 or remembers):
+        report.add(where, "table: only for at most 3 inputs, and not for a circuit that remembers (the same row would have two answers)")
+
+
+def logic_tick(gates: list, now: dict) -> dict:
+    """One gate delay on: every gate at once answers to what its inputs were (tick in src/widgets/logic-math.ts)."""
+    then = dict(now)
+    for g in gates:
+        alone = logic_settle([{**g, "in": [f"in{n}" for n in range(len(g["in"]))]}], {f"in{n}": now.get(i, False) for n, i in enumerate(g["in"])}, {})
+        then.update({k: v for k, v in alone.items() if not re.fullmatch(r"in\d", k)})
+    return then
+
+
+def logic_settle(gates: list, inputs: dict, before: dict):
+    now = {**before, **inputs}
+    for _ in range(2 * len(gates) + 3):
+        was = dict(now)
+        for g in gates:
+            v = [now.get(i, False) for i in g["in"]]
+            now[g["id"]] = {"not": not v[0], "and": all(v), "or": any(v), "nand": not all(v), "nor": not any(v)}.get(g["kind"], sum(v) % 2 == 1)
+            if g["kind"] == "adder":
+                now[g["id"] + ".carry"] = sum(v) >= 2
+        if now == was:
+            return now
+    return None
+
+
+def logic_place(col: float, row: float, cols: int) -> tuple:
+    return 26 + (col - 1) * 268 / (cols - 1), (row - 0.5) * 40 + 4
+
+
+def logic_wires(params: dict) -> list:
+    """(source, target, corners) of every wire."""
+    cols, parts = params["cols"], params["inputs"] + params["gates"]
+    source = {}
+    for p in parts:
+        x, y = logic_place(p["col"], p["row"], cols)
+        adder = p.get("kind") == "adder"
+        source[p["id"]] = (p["col"], p["row"], x + (22 if "kind" in p else 16), y - 7 * adder)
+        if adder:
+            source[p["id"] + ".carry"] = (p["col"], p["row"], x + 22, y + 7)
+    room = 268 / (cols - 1) - 44
+
+    def lane(i, col):
+        near = [j for j in source if source[j][0] == source[i][0]]
+        return logic_place(col, 1, cols)[0] + 22 + room / 2 + (near.index(i) / (len(near) - 1) - 0.5 if len(near) > 1 else 0) * room * 0.6
+
+    def run(i, to, col, row, pin, wide):
+        scol, srow, sx, sy = source[i]
+        tx, ty = logic_place(col, row, cols)
+        end = (tx - wide, ty + pin)
+        if col > scol:
+            clear = not any(scol < p["col"] < col and abs(logic_place(1, p["row"], cols)[1] - sy) < 17 for p in parts)
+            x = lane(i, col - 1 if clear else scol)
+            return i, to, [(sx, sy), (x, sy), (x, end[1]), end]
+        up = row <= srow
+        y = logic_place(1, srow, cols)[1] + (-17 if up else 17)
+        left = end[0] - (7 if up else 12)
+        return i, to, [(sx, sy), (lane(i, scol), sy), (lane(i, scol), y), (left, y), (left, end[1]), end]
+
+    pins = {1: [0], 2: [-8, 8], 3: [-10, 0, 10]}
+    return [run(i, g["id"], g["col"], g["row"], pins[len(g["in"])][n], 22) for g in params["gates"] for n, i in enumerate(g["in"])] + [run(l["from"], l["name"], l["col"], l["row"], 0, 13) for l in params["lamps"]]
 
 
 def check_truss(params: dict, where: str, report: Report):
@@ -982,6 +1231,11 @@ def check_graph(params: dict, at: str, report: Report):
     for s in sliders + ([{"id": "trace", "min": x["min"], "max": x["max"], **trace}] if trace else []):
         if not s["min"] <= s["start"] <= s["max"] or s["step"] > (s["max"] - s["min"]) / 2:
             return report.add(at, f"slider {s['id']}: start must lie from min to max, with a step of at most half that range")
+    if "powers" in y:
+        if trace and ("yUnit" in trace or "yPlaces" in trace):
+            report.add(at, "y.powers gives the values their unit: leave yUnit and yPlaces out of trace")
+        if not 2 <= y["max"] - y["min"] <= 40:
+            report.add(at, "y.powers: min and max are powers of ten, 2 to 40 apart")
     ids = [s["id"] for s in sliders]
     names = [c["name"] for c in params["curves"]]
     for what, those in (("slider letters", ids), ("curve names", names)):

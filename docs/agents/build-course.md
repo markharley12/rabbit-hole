@@ -42,7 +42,7 @@ Web pages above all: they are written by strangers.
 ## How to build it
 
 1. **Read first**: the schemas, the widget catalogue, the example course, seed-context.md
-   section 2. Then plan every lesson's screens before writing any file.
+   section 2. Then list every lesson's screens, a line each, before writing any file.
 2. **Research.** Open sources for every definition, theorem and standard example you use
    (lecture notes, a textbook's page, a reference article). The brief lists the pages the
    planning session opened; open the ones you rely on yourself. Nothing from recall alone.
@@ -50,6 +50,9 @@ Web pages above all: they are written by strangers.
    its `data`, with small integers and answers that are integers or simple fractions. Work
    every answer out yourself, by hand, step by step, before writing the key. If a number gets
    ugly, change the example, not the key.
+   Settle first what the lessons share (the running example, its numbers, the names), then work out and write **one
+   lesson at a time**, its file as soon as it is ready. Don't work out the whole course before the first file: your time
+   is limited, and what is written is kept if it runs out.
 4. **Write `verify` from the question, not from your key.** It is an expression over the
    lesson's `data` that computes what the prompt asks for, using only the `FUNCTIONS` table.
    The validator re-derives every key from it with sympy; a `verify` copied from the key

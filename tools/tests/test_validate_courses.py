@@ -1186,6 +1186,34 @@ class NotesToHear(unittest.TestCase):
         self.assertIn("leave `sound` out", under({"name": "notes", "params": beats}, beats))
 
 
+class LogicCircuits(unittest.TestCase):
+    def test_the_examples_pass_and_a_circuit_that_misleads_is_refused(self):
+        fixture = json.loads((ROOT / "tools/tests/fixtures/logic.json").read_text())
+        widgets = vc.validators(ROOT / "schema")[-1]
+
+        def errors(name, **changes):
+            report = vc.Report()
+            vc.check_widget({"name": "logic", "params": {**fixture[name], **changes}}, "here", widgets, report)
+            return "\n".join(report.errors)
+
+        for name in fixture:
+            self.assertEqual(errors(name), "")
+        half, latch = fixture["half-adder"], fixture["latch"]
+        s, c = half["gates"]
+        for name, changes, says in (
+                ("half-adder", {"gates": [s, {**c, "in": ["a", "z"]}]}, "no such input or gate: ['z']"),
+                ("half-adder", {"gates": [s, {**c, "in": ["a"]}]}, "a and takes 2 or 3 inputs, not 1"),
+                ("half-adder", {"gates": [s, {**c, "row": 1.5}]}, "s and c overlap"), ("half-adder", {"rows": 2}, "off the grid"),
+                ("half-adder", {"lamps": half["lamps"][:1]}, "nothing uses ['c']"),
+                ("half-adder", {"gates": [s, {**c, "in": ["a", "a"], "kind": "xor"}]}, "lamp Carry never changes"),
+                ("latch", {"table": True}, "a circuit that remembers"),
+                ("half-adder", {"gates": [{**s, "kind": "nand", "in": ["a", "s"]}, c]}, "never settles"),
+                ("xor-from-nands", {"lamps": [{"name": "Out", "col": 5, "row": 2, "from": "o"}, {"name": "T", "col": 5, "row": 1, "from": "m"}]}, "runs over")):
+            self.assertIn(says, errors(name, **changes), (name, changes))
+        self.assertEqual(vc.logic_tick(latch["gates"], {"s": True, "r": True, "q": True, "n": False}), {"s": True, "r": True, "q": True, "n": False})
+        self.assertEqual(vc.logic_settle(latch["gates"], {"s": True, "r": True}, {"q": True, "n": False}), {"s": True, "r": True, "q": True, "n": False})
+
+
 class Trusses(unittest.TestCase):
     def test_the_examples_stand_and_what_would_fold_is_refused(self):
         fixture = json.loads((ROOT / "tools/tests/fixtures/trusses.json").read_text())
@@ -1270,6 +1298,8 @@ class Graphs(unittest.TestCase):
             ("outside the axes", {"curves": [{**curve, "points": [[5, 1], [90, 2]]}]}),
             ("min must be below max", {"y": {"label": "t", "min": 5, "max": 5}}),
             ("start must lie", {"sliders": [{**room, "start": 50}]}),
+            ("leave yUnit", {"y": {"label": "t", "min": 0, "max": 100, "powers": "A"}}),
+            ("2 to 40 apart", {"y": {"label": "t", "min": 0, "max": 100, "powers": "A"}}),
             ("has no value", {"readouts": [{"label": "bad", "value": "1/(r - 5)"}]}),
             ("does not fit", {"marks": [{"text": "far too far right", "at": [59, 50]}]}),
             ("overlaps", {"marks": [{"text": "one word", "at": [30, 50]}, {"text": "and two", "at": [31, 50]}]}),
@@ -1277,6 +1307,47 @@ class Graphs(unittest.TestCase):
         ):
             with self.subTest(said=said):
                 self.assertIn(said, self.errors(**changes))
+
+
+class CoresWidget(unittest.TestCase):
+    """The cores widget: every order he can choose is run here, so a wrong count of endings never reaches him."""
+
+    def setUp(self):
+        self.widgets = vc.validators(ROOT / "schema")[-1]
+        self.fixture = json.loads((ROOT / "tools/tests/fixtures/cores.json").read_text())
+
+    def errors(self, name, **changes):
+        report = vc.Report()
+        vc.check_widget({"name": "cores", "params": {**self.fixture[name], **changes}}, "here", self.widgets, report)
+        return " | ".join(map(str, report.errors))
+
+    def test_examples_pass(self):
+        for name in self.fixture:
+            with self.subTest(name=name):
+                self.assertEqual(self.errors(name), "")
+
+    def test_every_ending_is_found(self):
+        self.assertEqual(vc.cores_endings(self.fixture["counter"]), {(1,), (2,)})
+        self.assertEqual(vc.cores_endings(self.fixture["store-buffers"]), {(0, 0), (0, 1), (1, 0), (1, 1)})
+        self.assertEqual(vc.cores_endings({**self.fixture["store-buffers"], "buffers": False}), {(0, 1), (1, 0), (1, 1)})
+
+    def test_what_would_not_work(self):
+        core = lambda *code: {"name": "Core 9", "code": list(code)}
+        two = self.fixture["counter"]["cores"]
+        for said, changes in (
+            ("there are 2, not 3: x = 1; x = 2", {"endings": 3}),
+            ("no cell 'z'", {"cores": [core({"load": "z", "to": "a"})]}),
+            ("means nothing", {"cores": [core({"store": "x", "from": "a"})]}),
+            ("past the end", {"cores": [core({"load": "x", "to": "a"}, {"goto": 4, "if": "a"})]}),
+            ("no order of steps", {"cores": [core({"load": "x", "to": "a"}, {"goto": 1})]}),
+            ("different states", {"cores": [core({"add": "x", "by": "1", "to": "a"}, {"goto": 1})]}),
+            ("need different names", {"cores": [core({"load": "x", "to": "x"})]}),
+            ("exactly one core", {"cores": two, "watch": ["a"]}),
+            ("too long", {"cores": [*two, core({"swap": "x", "with": "1 + 2 + 3", "to": "abcde"})]}),
+            ("no program uses", {"memory": [{"name": "x", "value": 0}, {"name": "y", "value": 0}]}),
+        ):
+            with self.subTest(said=said):
+                self.assertIn(said, self.errors("counter", **changes))
 
 
 class Drawings(unittest.TestCase):

@@ -133,6 +133,8 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | What is joined to what, and what happens if a link goes | `network` |
 | What chance looks like: one draw against a thousand | `chance` |
 | What something sounds like: two notes that blend, beat or grate | `notes` |
+| What a circuit of gates does as he flips its inputs: gates, adders, a bit of memory | `logic` |
+| What the order of steps can do when cores or threads share memory; who holds a cache line | `cores` |
 | Which bars of a frame are pulled and which pushed, as the load moves | `truss` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
@@ -203,7 +205,10 @@ use it. Examples: `tools/tests/fixtures/graphs.json`.
 ```
 
 - A curve is a formula (`y`) or `points`. Formulas use `x`, the sliders' letters, `pi`, `+ - * / ^`, `sin cos exp ln sqrt abs min max`;
-  write every `*`. No logarithmic axes: choose the range so that the shape shows.
+  write every `*`. Choose the range so that the shape shows.
+- **Values over many powers of ten**: give `y` a `powers` with the unit (`"y": { "label": "drain current", "min": -12, "max": -3, "powers": "A" }`).
+  The curve is then the power of ten, and the axis and the trace show 1 pA, 1 nA, 1 µA. `""` for no unit gives 10³. Leave `yUnit` and `yPlaces` out.
+ 
 - **A curve is a claim.** Outside maths a formula needs a page like any sentence, and so do points; if the shape is only sketched or
   the numbers are invented, the caption says so.
 - Do not leave the answer readable when the question is a sum: ask for a value outside the sliders' range, or for why.
@@ -233,6 +238,26 @@ A lesson about sound without one leaves out the thing itself. Ask first, then le
 Phones: a pure tone below 200 Hz is hardly there, so give low notes overtones. He may be somewhere he cannot listen, so **a typed answer must
 follow from the numbers in the question**, never from hearing alone, and the screen must still make sense in silence. How rough or pleasant something
 sounds differs between people: say "most listeners", with a page for it. Examples: `tools/tests/fixtures/notes.json`.
+
+### logic
+
+A circuit of gates that works: he taps an input and every wire follows, the live ones coloured. Place the parts on a grid (`cols` 3 to 5, `rows` 40 high,
+half rows allowed); the wires find their own way, and the validator says which part to move when one would lie on another. Leave an empty column or row
+rather than crowd. `table` gives a truth table whose rows fill in as he tries them: ask him to predict a row first. `read` shows wires as a binary number,
+with `signed` for two's complement. `adder` is a full adder as one box, for chains; build it from gates on an earlier screen. Gates that feed each other
+remember: start such a latch in a setting where it holds. It gives every output away, so ask what no single tap shows: which setting makes both
+lamps 1, which gate could go, why the last carry comes last. `delay` makes a flip travel one
+gate at a time as he presses Step, and counts the steps: for how long a carry takes, or a glitch. An `adder` box is one step, so say in the caption what a step is. Examples: `tools/tests/fixtures/logic.json`.
+
+### cores
+
+Two or three cores that run short programs over one memory. He chooses which core steps next, and sees registers, memory and, if asked for, each
+cache's copy of a line by the MESI rules (`caches`) or a store buffer per core (`buffers`), with a sentence for what each step did. `add` and `swap`
+are atomic; everything else is one plain step. `watch` names the registers and cells that make an ending, and `endings` says how many there are, so
+that he hunts for them all: the validator tries every order and refuses a wrong count. Keep programs to six lines or so, and a line to 16 characters
+with two cores (10 with three), or it wraps. It does the running, so ask what running does not hand over: the fewest steps to a bad ending, which line to make
+atomic, how many trips a given order costs. Cells with the same `line` show false sharing. A thread is a core here: name them "Thread A" where that is
+the point. Real cores also reorder loads, and their caches differ (MOESI, MESIF): say so where it matters. Examples: `tools/tests/fixtures/cores.json`.
 
 ### truss
 

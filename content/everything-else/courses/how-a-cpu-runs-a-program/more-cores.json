@@ -56,7 +56,7 @@
           "id": "power",
           "text": "A faster clock would have used far too much power",
           "correct": true,
-          "say": "Right. Clock speeds could not go on rising without a great increase in power."
+          "say": "Right. A faster tick leaves each stage less time. More voltage makes the circuits quick enough again, but the power goes up with the clock and with the voltage squared, and it all ends as heat."
         },
         {
           "id": "transistors",
@@ -72,7 +72,7 @@
         }
       ],
       "hint": "Think of what a chip turns electricity into.",
-      "solution": "A **core** is a complete CPU of its own: it can fetch and run its own instructions.",
+      "solution": "Two limits meet here. **Timing** comes first: with the voltage left alone, a faster clock ticks before the slowest stage has finished. Higher voltage cures that, so **power**, and the heat it makes, is what stops you.\n\nSo makers added cores. A **core** is a complete CPU of its own: it can fetch and run its own instructions.",
       "next": "What do more cores do?"
     },
     {

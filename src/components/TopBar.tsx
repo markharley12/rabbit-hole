@@ -9,6 +9,8 @@ interface Props {
   onSelect: (id: string) => void
   onToggleTheme: () => void
   onOpenCourses: () => void
+  /** Courses being made now or waiting; the badge shows only above zero. */
+  making?: number
   /** Items due for review today; the badge shows only above zero. */
   dueCount?: number
   /** Omitted where review is not offered (the button is then not drawn). */
@@ -56,7 +58,7 @@ const ThemeIcon = ({ theme }: { theme: Theme }) => (
 )
 
 /** Home, the trail from the map's root down to where you are, courses and search, and the theme switch. */
-export function TopBar({ path, theme, onSelect, onToggleTheme, onOpenCourses, dueCount = 0, onOpenReview }: Props) {
+export function TopBar({ path, theme, onSelect, onToggleTheme, onOpenCourses, making = 0, dueCount = 0, onOpenReview }: Props) {
   const trail = useRef<HTMLOListElement>(null)
   const current = path[path.length - 1]
 
@@ -88,8 +90,13 @@ export function TopBar({ path, theme, onSelect, onToggleTheme, onOpenCourses, du
           ))}
         </ol>
       </nav>
-      <button className="icon-button" onClick={onOpenCourses} aria-label="Courses and search">
+      <button className="icon-button review-button" onClick={onOpenCourses} aria-label={making > 0 ? `Courses and search, ${making} being made` : 'Courses and search'}>
         <CoursesIcon />
+        {making > 0 && (
+          <span className="review-badge making-badge" aria-hidden="true">
+            {making}
+          </span>
+        )}
       </button>
       {onOpenReview && (
         <button

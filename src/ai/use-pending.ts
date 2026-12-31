@@ -6,10 +6,11 @@ const defaultClient = createCourseClient()
 
 export const PENDING_POLL_MS = 5000
 
-/** The list, asked for again every few seconds while the app is on the screen; null until it is known. */
-export function usePending(client: Pick<NewCourseClient, 'pending'> = defaultClient): PendingCourse[] | null {
+/** The list, asked for again every few seconds while the app is on the screen; null until it is known. Never asked for unless `on`. */
+export function usePending(client: Pick<NewCourseClient, 'pending'> = defaultClient, on = true): PendingCourse[] | null {
   const [courses, setCourses] = useState<PendingCourse[] | null>(null)
   useEffect(() => {
+    if (!on) return
     let live = true
     const ask = () => {
       if (document.hidden) return
@@ -26,6 +27,6 @@ export function usePending(client: Pick<NewCourseClient, 'pending'> = defaultCli
       clearInterval(timer)
       document.removeEventListener('visibilitychange', ask)
     }
-  }, [client])
+  }, [client, on])
   return courses
 }

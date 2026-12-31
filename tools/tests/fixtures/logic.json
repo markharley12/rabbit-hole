@@ -1,0 +1,544 @@
+{
+ "half-adder": {
+  "alt": "Inputs A and B both feed an XOR gate, whose output is the sum, and an AND gate, whose output is the carry.",
+  "cols": 3,
+  "rows": 3,
+  "inputs": [
+   {
+    "id": "a",
+    "name": "A",
+    "col": 1,
+    "row": 1
+   },
+   {
+    "id": "b",
+    "name": "B",
+    "col": 1,
+    "row": 3
+   }
+  ],
+  "gates": [
+   {
+    "id": "s",
+    "kind": "xor",
+    "col": 2,
+    "row": 1,
+    "in": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "id": "c",
+    "kind": "and",
+    "col": 2,
+    "row": 3,
+    "in": [
+     "a",
+     "b"
+    ]
+   }
+  ],
+  "lamps": [
+   {
+    "name": "Sum",
+    "col": 3,
+    "row": 1,
+    "from": "s"
+   },
+   {
+    "name": "Carry",
+    "col": 3,
+    "row": 3,
+    "from": "c"
+   }
+  ],
+  "table": true
+ },
+ "xor-from-nands": {
+  "alt": "Four NAND gates wired so that the output is 1 only when A and B differ.",
+  "cols": 5,
+  "rows": 3,
+  "inputs": [
+   {
+    "id": "a",
+    "name": "A",
+    "col": 1,
+    "row": 1
+   },
+   {
+    "id": "b",
+    "name": "B",
+    "col": 1,
+    "row": 3
+   }
+  ],
+  "gates": [
+   {
+    "id": "m",
+    "kind": "nand",
+    "col": 2,
+    "row": 2,
+    "in": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "id": "t",
+    "kind": "nand",
+    "col": 3,
+    "row": 1,
+    "in": [
+     "a",
+     "m"
+    ]
+   },
+   {
+    "id": "u",
+    "kind": "nand",
+    "col": 3,
+    "row": 3,
+    "in": [
+     "m",
+     "b"
+    ]
+   },
+   {
+    "id": "o",
+    "kind": "nand",
+    "col": 4,
+    "row": 2,
+    "in": [
+     "t",
+     "u"
+    ]
+   }
+  ],
+  "lamps": [
+   {
+    "name": "Out",
+    "col": 5,
+    "row": 2,
+    "from": "o"
+   }
+  ],
+  "table": true
+ },
+ "latch": {
+  "alt": "Two NAND gates, each feeding the other: the pair remembers which input was last set to 0.",
+  "cols": 3,
+  "rows": 3,
+  "inputs": [
+   {
+    "id": "s",
+    "name": "S",
+    "col": 1,
+    "row": 1,
+    "on": true
+   },
+   {
+    "id": "r",
+    "name": "R",
+    "col": 1,
+    "row": 3,
+    "on": true
+   }
+  ],
+  "gates": [
+   {
+    "id": "q",
+    "kind": "nand",
+    "col": 2,
+    "row": 1,
+    "in": [
+     "s",
+     "n"
+    ]
+   },
+   {
+    "id": "n",
+    "kind": "nand",
+    "col": 2,
+    "row": 3,
+    "in": [
+     "q",
+     "r"
+    ]
+   }
+  ],
+  "lamps": [
+   {
+    "name": "Q",
+    "col": 3,
+    "row": 1,
+    "from": "q"
+   },
+   {
+    "name": "not Q",
+    "col": 3,
+    "row": 3,
+    "from": "n"
+   }
+  ]
+ },
+ "full-adder": {
+  "alt": "A full adder from two XOR, two AND and one OR gate, adding A, B and a carry in.",
+  "cols": 5,
+  "rows": 5,
+  "inputs": [
+   {
+    "id": "a",
+    "name": "A",
+    "col": 1,
+    "row": 1
+   },
+   {
+    "id": "b",
+    "name": "B",
+    "col": 1,
+    "row": 2
+   },
+   {
+    "id": "c",
+    "name": "C",
+    "col": 1,
+    "row": 4
+   }
+  ],
+  "gates": [
+   {
+    "id": "x",
+    "kind": "xor",
+    "col": 2,
+    "row": 1,
+    "in": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "id": "s",
+    "kind": "xor",
+    "col": 3,
+    "row": 2,
+    "in": [
+     "x",
+     "c"
+    ]
+   },
+   {
+    "id": "g",
+    "kind": "and",
+    "col": 3,
+    "row": 4,
+    "in": [
+     "x",
+     "c"
+    ]
+   },
+   {
+    "id": "p",
+    "kind": "and",
+    "col": 2,
+    "row": 5,
+    "in": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "id": "o",
+    "kind": "or",
+    "col": 4,
+    "row": 4.5,
+    "in": [
+     "g",
+     "p"
+    ]
+   }
+  ],
+  "lamps": [
+   {
+    "name": "Sum",
+    "col": 5,
+    "row": 2,
+    "from": "s"
+   },
+   {
+    "name": "Carry",
+    "col": 5,
+    "row": 4.5,
+    "from": "o"
+   }
+  ],
+  "table": true
+ },
+ "three-bits": {
+  "alt": "Three adders in a column, each passing its carry down to the next, add two 3-bit numbers.",
+  "cols": 3,
+  "rows": 8,
+  "inputs": [
+   {
+    "id": "a0",
+    "name": "A",
+    "col": 1,
+    "row": 1,
+    "on": true
+   },
+   {
+    "id": "b0",
+    "name": "B",
+    "col": 1,
+    "row": 2,
+    "on": true
+   },
+   {
+    "id": "a1",
+    "name": "A",
+    "col": 1,
+    "row": 3
+   },
+   {
+    "id": "b1",
+    "name": "B",
+    "col": 1,
+    "row": 4,
+    "on": true
+   },
+   {
+    "id": "a2",
+    "name": "A",
+    "col": 1,
+    "row": 5
+   },
+   {
+    "id": "b2",
+    "name": "B",
+    "col": 1,
+    "row": 6
+   }
+  ],
+  "gates": [
+   {
+    "id": "s0",
+    "kind": "adder",
+    "col": 2,
+    "row": 1.5,
+    "in": [
+     "a0",
+     "b0"
+    ]
+   },
+   {
+    "id": "s1",
+    "kind": "adder",
+    "col": 2,
+    "row": 3.5,
+    "in": [
+     "s0.carry",
+     "a1",
+     "b1"
+    ]
+   },
+   {
+    "id": "s2",
+    "kind": "adder",
+    "col": 2,
+    "row": 5.5,
+    "in": [
+     "s1.carry",
+     "a2",
+     "b2"
+    ]
+   }
+  ],
+  "lamps": [
+   {
+    "name": "1s",
+    "col": 3,
+    "row": 1.5,
+    "from": "s0"
+   },
+   {
+    "name": "2s",
+    "col": 3,
+    "row": 3.5,
+    "from": "s1"
+   },
+   {
+    "name": "4s",
+    "col": 3,
+    "row": 5.5,
+    "from": "s2"
+   },
+   {
+    "name": "8s",
+    "col": 3,
+    "row": 7.5,
+    "from": "s2.carry"
+   }
+  ],
+  "read": [
+   {
+    "name": "A",
+    "bits": [
+     "a2",
+     "a1",
+     "a0"
+    ]
+   },
+   {
+    "name": "B",
+    "bits": [
+     "b2",
+     "b1",
+     "b0"
+    ]
+   },
+   {
+    "name": "Sum",
+    "bits": [
+     "s2.carry",
+     "s2",
+     "s1",
+     "s0"
+    ]
+   }
+  ]
+ },
+ "crawling-carry": {
+  "alt": "Three full adders in a chain. A flipped input travels down the chain one adder at a time.",
+  "cols": 3,
+  "rows": 8,
+  "inputs": [
+   {
+    "id": "a0",
+    "name": "A",
+    "col": 1,
+    "row": 1,
+    "on": true
+   },
+   {
+    "id": "b0",
+    "name": "B",
+    "col": 1,
+    "row": 2,
+    "on": true
+   },
+   {
+    "id": "a1",
+    "name": "A",
+    "col": 1,
+    "row": 3
+   },
+   {
+    "id": "b1",
+    "name": "B",
+    "col": 1,
+    "row": 4,
+    "on": true
+   },
+   {
+    "id": "a2",
+    "name": "A",
+    "col": 1,
+    "row": 5
+   },
+   {
+    "id": "b2",
+    "name": "B",
+    "col": 1,
+    "row": 6
+   }
+  ],
+  "gates": [
+   {
+    "id": "s0",
+    "kind": "adder",
+    "col": 2,
+    "row": 1.5,
+    "in": [
+     "a0",
+     "b0"
+    ]
+   },
+   {
+    "id": "s1",
+    "kind": "adder",
+    "col": 2,
+    "row": 3.5,
+    "in": [
+     "s0.carry",
+     "a1",
+     "b1"
+    ]
+   },
+   {
+    "id": "s2",
+    "kind": "adder",
+    "col": 2,
+    "row": 5.5,
+    "in": [
+     "s1.carry",
+     "a2",
+     "b2"
+    ]
+   }
+  ],
+  "lamps": [
+   {
+    "name": "1s",
+    "col": 3,
+    "row": 1.5,
+    "from": "s0"
+   },
+   {
+    "name": "2s",
+    "col": 3,
+    "row": 3.5,
+    "from": "s1"
+   },
+   {
+    "name": "4s",
+    "col": 3,
+    "row": 5.5,
+    "from": "s2"
+   },
+   {
+    "name": "8s",
+    "col": 3,
+    "row": 7.5,
+    "from": "s2.carry"
+   }
+  ],
+  "read": [
+   {
+    "name": "A",
+    "bits": [
+     "a2",
+     "a1",
+     "a0"
+    ]
+   },
+   {
+    "name": "B",
+    "bits": [
+     "b2",
+     "b1",
+     "b0"
+    ]
+   },
+   {
+    "name": "Sum",
+    "bits": [
+     "s2.carry",
+     "s2",
+     "s1",
+     "s0"
+    ]
+   }
+  ],
+  "delay": true
+ }
+}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { PendingLine } from '../ai/Pending.tsx'
+import { PendingNow } from '../ai/Pending.tsx'
 import { searchCourses, searchNodes } from '../courses.ts'
 import { lessonState, nextUp } from '../lesson/progress.ts'
 import { readProgress } from '../lesson/progress-store.ts'
@@ -101,7 +101,7 @@ export function CoursesMenu({ nodes, courses, onClose, onOpenLesson, onShowNode,
           </button>
         )}
 
-        {onNewCourse && <PendingLine onOpen={onNewCourse} />}
+        {onNewCourse && <PendingNow onOpen={onNewCourse} />}
 
         <h2 className="menu-heading">{searching ? `Courses (${courseHits.length})` : 'All courses'}</h2>
         {courseHits.length === 0 && <p className="note">{searching ? 'No course matches.' : 'No courses yet.'}</p>}

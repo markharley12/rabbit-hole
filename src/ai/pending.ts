@@ -34,6 +34,9 @@ export function pendingText(course: PendingCourse): string {
   return parts.filter(Boolean).join(' · ')
 }
 
+/** Still to come: being made, or waiting for its turn or for his yes. */
+export const unfinished = (course: PendingCourse) => course.state !== 'done' && course.state !== 'failed'
+
 const COUNTS: [PendingState, string][] = [
   ['writing', 'being written'],
   ['planning', 'being planned'],
