@@ -13,17 +13,20 @@
 
 ### Placing it on the map
 
-Mark need not choose where the course goes: you propose it. There are two maps, and the context
-block has their paths. **Mathematics, and the maths behind something, goes on the maths map. Anything
-else goes on "Everything else"**: how a processor works, how chips are made, a period of history.
+Mark need not choose where the course goes: you propose it. In the app
+there is one map, with maths as one subject on it beside computing, physics, history and the rest. It is
+kept in two files, and the context block has their paths. **Mathematics, and the maths behind something,
+goes under Mathematics, in the maths file. Anything else goes under one of the other subjects, in the
+other file**: how a processor works, how chips are made, a period of history. Never tell him about two
+maps, or call a place "everything else": he sees neither.
 A topic with some sums in it is still not maths if the point is how the thing works.
 
-**Everything else** is `public/content/everything-else/map.json`: ten subjects (`computing`,
+**The other subjects** are in `public/content/everything-else/map.json`: ten subjects (`computing`,
 `engineering-and-technology`...), each with a few areas, whose ids are plain words such as
 `computer-architecture`. It is small enough to Read whole. Take the area that fits; if none does, take
 the subject itself, never the whole map.
 
-**The maths map** is `public/content/maths/map.json` (the MSC2020 classification down to sections: nodes with an
+**Maths** is in `public/content/maths/map.json` (the MSC2020 classification down to sections: nodes with an
 `id` such as `15-XX` or `15Axx`, a `name`, and for a section `items`, its list of topics). It
 is large: **search it with Grep and that exact path** (for a name, an MSC code or a topic
 word), never Read it whole. A topic such as "15A18 Eigenvalues, singular values, and

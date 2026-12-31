@@ -1,8 +1,8 @@
 {
-  "description": "The maps the app has, in the order its switch shows them; the first is where the app opens. Each `id` is a folder: public/content/<id>/map.json is the map, content/<id>/ its courses and reading. `make`: whether the server on the PC may plan and build new courses there. `facts`: whether every course there must list its facts and their sources (facts.json) instead of having a typed sum in every lesson. Read by the app (src/subjects.ts), tools/validate_courses.py and server/rabbit_server.py. Node ids are unique across all maps, because an address (#15Axx) names a node and not its map.",
+  "description": "The files the app's one map is made of. Each `id` is a folder: public/content/<id>/map.json is that part of the map, content/<id>/ its courses and reading. The entry with no `under` is the whole map: its root is where the app opens, and its children are subjects. `under`: this file is one subject with a detailed map of its own, and its root hangs as a bubble under the root of the file named. The folder names are only storage: they are in saved courses and never shown. `make`: whether the server on the PC may plan and build new courses there. `facts`: whether every course there must list its facts and their sources (facts.json) instead of having a typed sum in every lesson. Read by the app (src/subjects.ts), tools/validate_courses.py and server/rabbit_server.py. Node ids are unique across all files, because an address (#15Axx) names a node and not its file.",
   "format": 1,
   "subjects": [
-    { "id": "maths", "label": "Maths", "make": true, "facts": false },
-    { "id": "everything-else", "label": "Everything else", "make": true, "facts": true }
+    { "id": "maths", "under": "everything-else", "make": true, "facts": false },
+    { "id": "everything-else", "make": true, "facts": true }
   ]
 }

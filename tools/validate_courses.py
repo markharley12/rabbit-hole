@@ -32,8 +32,8 @@ What is checked, for every content/<field>/courses/<course-id>/:
 - known slips are not right answers, the first two hints don't give the key away, there is
   no raw HTML, and lesson:/node: links in Markdown resolve.
 
-The maps themselves, one per subject in schema/subjects.json: each exists, its totals are right,
-and no node id is on two maps (an address such as #15Axx does not say which map it means).
+The files the map is made of, listed in schema/subjects.json: each exists, its totals are right,
+and no node id is in two of them (an address such as #15Axx does not say which file it means).
 
 Reading links are checked in a second pass, for every content/<field>/resources/<node-id>.json:
 the file is named after its nodeId, which is a node of the map; ids are unique; every url is

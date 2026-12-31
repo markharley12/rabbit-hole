@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "everything-else",
- "title": "Everything outside maths",
+ "title": "The whole map, with every subject but maths",
  "totals": {
   "nodes": 66,
   "leaves": 55,
@@ -18,7 +18,7 @@
  ],
  "root": {
   "id": "everything-else",
-  "name": "Everything else",
+  "name": "Everything",
   "rank": "Map",
   "children": [
    {

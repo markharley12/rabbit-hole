@@ -1,18 +1,16 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { MapView } from './map/MapView.tsx'
-import { ancestry, joinLayouts, layoutMap } from './map/layout.ts'
-import type { Layout, Rect } from './map/layout.ts'
-import type { MapDocument } from './map/types.ts'
+import { ancestry } from './map/layout.ts'
+import type { Rect } from './map/layout.ts'
 import { NodeSheet } from './components/NodeSheet.tsx'
 import { unfinished } from './ai/pending.ts'
 import { usePending } from './ai/use-pending.ts'
 import { TopBar } from './components/TopBar.tsx'
-import { MapSwitch } from './components/MapSwitch.tsx'
 import { applyTheme, initialTheme, saveTheme } from './theme.ts'
 import type { Theme } from './theme.ts'
 import type { Course } from './lesson/types.ts'
-import { SUBJECTS, courseBase, loadCourses, loadMap, readingBase } from './subjects.ts'
-import type { Subject } from './subjects.ts'
+import { SUBJECTS, courseBase, joinParts, loadCourses, loadMap, partOf, readingBase } from './subjects.ts'
+import type { Part } from './subjects.ts'
 import { lessonHash, parseRoute, resolveLesson } from './route.ts'
 import { countCourses, groupByNode, tunnelsOf } from './courses.ts'
 import { nextUp } from './lesson/progress.ts'
@@ -38,10 +36,9 @@ const NewCourse = lazy(() => import('./ai/NewCourse.tsx'))
 const courseMaker = createCourseClient()
 
 // Heights the map must keep clear of, in CSS pixels. They match styles.css
-// (--bar, --switch and --peek); the map only uses them to centre things, so a few
+// (--bar and --peek); the map only uses them to centre things, so a few
 // pixels of safe-area inset either way does not matter.
 const BAR = 56
-const SWITCH = 52
 const PEEK = 150
 
 const subscribeHash = (changed: () => void) => {
@@ -57,8 +54,7 @@ const subscribeResize = (changed: () => void) => {
 // One string, so the snapshot is stable between resizes.
 const readSize = () => `${window.innerWidth}x${window.innerHeight}`
 
-type OneMap = { subject: Subject; document: MapDocument; layout: Layout }
-type Loaded = { state: 'loading' } | { state: 'failed'; reason: string } | { state: 'ready'; maps: OneMap[] }
+type Loaded = { state: 'loading' } | { state: 'failed'; reason: string } | { state: 'ready'; parts: Part[] }
 
 export default function App() {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
@@ -79,20 +75,17 @@ export default function App() {
 
   useEffect(() => {
     let live = true
-    // The app needs its first map; another that is missing only leaves the switch.
+    // One file missing only leaves its part of the map out.
     Promise.allSettled(SUBJECTS.map(loadMap)).then((results) => {
       if (!live) return
-      const [first] = results
-      if (first.status === 'rejected') {
-        setLoaded({ state: 'failed', reason: first.reason instanceof Error ? first.reason.message : String(first.reason) })
-        return
-      }
-      const maps = results.flatMap((result, i): OneMap[] => {
-        if (result.status === 'fulfilled') return [{ subject: SUBJECTS[i], document: result.value, layout: layoutMap(result.value.root) }]
+      const parts = results.flatMap((result, i): Part[] => {
+        if (result.status === 'fulfilled') return [{ subject: SUBJECTS[i], document: result.value }]
         console.warn(`No ${SUBJECTS[i].id} map.`, result.reason)
         return []
       })
-      setLoaded({ state: 'ready', maps })
+      const [first] = results
+      if (parts.length) setLoaded({ state: 'ready', parts })
+      else if (first.status === 'rejected') setLoaded({ state: 'failed', reason: first.reason instanceof Error ? first.reason.message : String(first.reason) })
     })
     return () => {
       live = false
@@ -105,7 +98,7 @@ export default function App() {
     Promise.all(
       SUBJECTS.map((subject) =>
         loadCourses(subject).catch((error: unknown): Course[] => {
-          console.warn(`No ${subject.id} course index; that map shows no courses.`, error)
+          console.warn(`No ${subject.id} course index; that part of the map shows no courses.`, error)
           return []
         }),
       ),
@@ -149,33 +142,31 @@ export default function App() {
   const works = usePending(undefined, canMakeCourses)
   const canChangeCourses = useServerOffers('update-course', hash)
 
-  const maps = loaded.state === 'ready' ? loaded.maps : null
-  // Every map's nodes together, for what does not care which map a node is on.
-  const nodes = useMemo(() => joinLayouts(maps?.map((map) => map.layout) ?? []), [maps])
-  // The map the address is on.
-  const active = useMemo(() => {
-    const { nodeId } = parseRoute(hash)
-    return maps?.find((map) => map.layout.byId.has(nodeId)) ?? maps?.[0]
-  }, [maps, hash])
+  const parts = loaded.state === 'ready' ? loaded.parts : null
+  const layout = useMemo(() => parts && joinParts(parts), [parts])
+  const { nodeId } = parseRoute(hash)
+  // An address that names no node is the whole map.
+  const focus = layout && (layout.byId.get(nodeId) ?? layout.root)
+  // The file that node came from, whose folder has its courses and reading.
+  const here = focus && parts && partOf(focus, parts)
   const courses = useMemo(() => groupByNode(courseList), [courseList])
   const reading = useMemo<ReadingSource | undefined>(
-    () => (active ? { layout: active.layout, counts: readingCounts[active.subject.id] ?? {}, base: readingBase(active.subject.id) } : undefined),
-    [active, readingCounts],
+    () => (layout && here ? { layout, counts: readingCounts[here.subject.id] ?? {}, base: readingBase(here.subject.id) } : undefined),
+    [layout, here, readingCounts],
   )
-  const counts = useMemo(() => countCourses(nodes, courses), [nodes, courses])
+  const counts = useMemo(() => (layout ? countCourses(layout, courses) : new Map<string, number>()), [layout, courses])
   const review = useReviewQueue(courseList, courseBase)
   const screen = useMemo(() => {
     const [width, height] = size.split('x').map(Number)
     return { width, height }
   }, [size])
-  const top = BAR + (maps && maps.length > 1 ? SWITCH : 0)
   const area = useMemo<Rect>(
-    () => ({ left: 0, top, width: screen.width, height: Math.max(120, screen.height - top - PEEK) }),
-    [screen, top],
+    () => ({ left: 0, top: BAR, width: screen.width, height: Math.max(120, screen.height - BAR - PEEK) }),
+    [screen],
   )
 
   if (loaded.state === 'loading') return <p className="status">Loading the map…</p>
-  if (!maps || !active) {
+  if (!layout || !focus || !here) {
     return (
       <p className="status" role="alert">
         The map could not be loaded ({loaded.state === 'failed' ? loaded.reason : 'unknown error'}). Check the connection and reload.
@@ -184,9 +175,8 @@ export default function App() {
   }
 
   const route = parseRoute(hash)
-  const { subject, document, layout } = active
+  const { subject } = here
   const canMakeHere = canMakeCourses && subject.make
-  const focus = layout.byId.get(route.nodeId) ?? layout.root
   const onNode = courses.get(focus.id) ?? []
   const opened = resolveLesson(route, onNode)
   const menuOpen = !!route.menu
@@ -278,7 +268,7 @@ export default function App() {
 
   return (
     <>
-      <MapView key={subject.id} layout={layout} focusId={focus.id} refit={refit} screen={screen} area={area} courseIds={courses} onSelect={select} />
+      <MapView layout={layout} focusId={focus.id} refit={refit} screen={screen} area={area} courseIds={courses} onSelect={select} />
       {newCourseOpen ? (
         <Suspense fallback={<p className="status lesson-loading">Opening…</p>}>
           <NewCourse node={subject.make && focus.parent ? { id: focus.id, name: focus.node.name } : null} onClose={closeLesson} onOpenCourse={openBuiltCourse} />
@@ -302,7 +292,7 @@ export default function App() {
         />
       ) : menuOpen ? (
         <CoursesMenu
-          nodes={nodes}
+          nodes={layout}
           courses={courseList}
           onClose={closeLesson}
           onOpenLesson={menuToLesson}
@@ -337,16 +327,9 @@ export default function App() {
             dueCount={review.due}
             onOpenReview={openReview}
           />
-          {maps.length > 1 && (
-            <MapSwitch
-              subjects={maps.map((map) => map.subject)}
-              current={subject.id}
-              onSwitch={(id) => select(maps.find((map) => map.subject.id === id)!.layout.root.id)}
-            />
-          )}
           <NodeSheet
             node={focus}
-            document={document}
+            documents={parts!.filter((part) => !focus.parent || part.document.root.id === focus.id).map((part) => part.document)}
             courses={onNode}
             counts={counts}
             open={sheetOpen}
