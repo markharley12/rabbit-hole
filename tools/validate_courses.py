@@ -540,6 +540,8 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_chance(params, at, report)
     if widget["name"] == "notes":
         check_notes(params, at, report)
+    if widget["name"] == "cores":
+        check_cores(params, at, report)
     if widget["name"] == "logic":
         check_logic(params, at, report)
     if widget["name"] == "truss":
@@ -598,6 +600,123 @@ def check_notes(params: dict, where: str, report: Report):
         report.add(where, "pureSwitch does nothing when the notes are pure already (overtones 1)")
     if "wave" in params and params["wave"] * min(pitches) < 2000:
         report.add(where, f"wave: {params['wave']} ms shows less than two swings of the lowest note; draw at least {-(-2000 // min(pitches)):.0f}")
+
+
+def cores_write(op: dict) -> str:
+    """A line of a program as the app writes it (write in src/widgets/cores-math.ts)."""
+    if "load" in op:
+        return f"{op['to']} = {op['load']}"
+    if "store" in op:
+        return f"{op['store']} = {op['from']}"
+    if "set" in op:
+        return f"{op['set']} = {op['to']}"
+    if "swap" in op:
+        return f"{op['to']} = swap({op['swap']}, {op['with']})"
+    if "add" in op:
+        return f"{op['to']} = add({op['add']}, {op['by']})"
+    if "goto" in op:
+        return f"if {op['if']}: go to {op['goto']}" if "if" in op else f"go to {op['goto']}"
+    return "fence"
+
+
+def cores_endings(params: dict, most: int = 20000):
+    """Every way the programs can end, as a set of tuples of the watched values. The order is all that differs, so caches are
+    left out: they change what a step costs, never what it reads. ValueError when it cannot be run or never ends."""
+    programs, buffered = [c["code"] for c in params["cores"]], params.get("buffers", False)
+    watch = params.get("watch", [])
+
+    def work(text, registers):
+        value = graph_formula(str(text), list(registers))(registers)
+        return int(value) if value == int(value) else value
+
+    def after(state, core):
+        """The states one step or one sent store of this core leads to."""
+        at, registers, memory, buffers = state
+        put = lambda t, v: t[:core] + (v,) + t[core + 1:]
+        mine, waits = dict(registers[core]), buffers[core]
+        cells = dict(memory)
+        if waits:
+            yield at, registers, tuple({**cells, waits[0][0]: waits[0][1]}.items()), put(buffers, waits[1:])
+        if at[core] >= len(programs[core]):
+            return
+        op, go = programs[core][at[core]], at[core] + 1
+        if "load" in op:
+            mine[op["to"]] = next((v for n, v in reversed(waits) if n == op["load"]), cells[op["load"]])
+        elif "store" in op:
+            if buffered:
+                waits = waits + ((op["store"], work(op["from"], mine)),)
+            else:
+                cells[op["store"]] = work(op["from"], mine)
+        elif "set" in op:
+            mine[op["set"]] = work(op["to"], mine)
+        elif "goto" in op:
+            go = op["goto"] - 1 if "if" not in op or work(op["if"], mine) != 0 else go
+        else:
+            cells.update(waits)
+            waits = ()
+            if "fence" not in op:
+                name = op.get("swap") or op["add"]
+                old = cells[name]
+                cells[name] = work(op["with"], mine) if "swap" in op else old + work(op["by"], mine)
+                mine[op["to"]] = old
+        yield put(at, go), put(registers, tuple(sorted(mine.items()))), tuple(cells.items()), put(buffers, waits)
+
+    none = tuple(() for _ in programs)
+    start = (tuple(0 for _ in programs), none, tuple((c["name"], c["value"]) for c in params["memory"]), none)
+    seen, queue, ends = {start}, [start], set()
+    while queue:
+        state = queue.pop()
+        nexts = [s for core in range(len(programs)) for s in after(state, core)]
+        if not nexts:
+            has = {**{k: v for r in state[1] for k, v in r}, **dict(state[2])}
+            ends.add(tuple(has.get(w) for w in watch))
+        for s in nexts:
+            if s not in seen:
+                seen.add(s)
+                queue.append(s)
+        if len(seen) > most:
+            raise ValueError(f"more than {most} different states: shorten the programs, or let no loop count upward")
+    if not ends:
+        raise ValueError("no order of steps lets every core finish")
+    return ends
+
+
+def check_cores(params: dict, where: str, report: Report):
+    """Programs that run in every order he can choose, fit their column, and end in as many ways as they say."""
+    cells, cores, watch = [c["name"] for c in params["memory"]], params["cores"], params.get("watch", [])
+    if len(set(cells)) < len(cells) or len({c["name"] for c in cores}) < len(cores):
+        return report.add(where, "two cells or two cores have the same name")
+    sets, touched = [], set()
+    for core in cores:
+        code = core["code"]
+        sets.append({op.get("to") if "set" not in op else op["set"] for op in code if set(op) & {"load", "set", "swap", "add"}})
+        for n, op in enumerate(code, 1):
+            here, text = f"{core['name']} line {n}", cores_write(op)
+            room = {1: 40, 2: 16, 3: 10}[len(cores)]
+            if len(text) > 2 * room:
+                report.add(where, f"{here}: {text!r} is too long for its column (at most {2 * room} characters, {room} to stay on one line)")
+            cell = op.get("load") or op.get("store") or op.get("swap") or op.get("add")
+            if cell and cell not in cells:
+                return report.add(where, f"{here}: no cell {cell!r} in memory")
+            touched.add(cell)
+            if op.get("goto", 1) > len(code) + 1:
+                return report.add(where, f"{here}: goes to line {op['goto']}, past the end (line {len(code) + 1} means finished)")
+    if both := sorted(set().union(*sets) & set(cells)):
+        return report.add(where, f"{both}: a register and a cell need different names")
+    if idle := [c for c in cells if c not in touched]:
+        report.add(where, f"no program uses {idle}")
+    for w in watch:
+        if w not in cells and sum(w in s for s in sets) != 1:
+            return report.add(where, f"watch {w!r}: it must be a cell, or a register of exactly one core")
+    if params.get("endings") and not watch:
+        return report.add(where, "endings needs watch: the registers and cells that tell the endings apart")
+    try:
+        ends = cores_endings(params)
+    except ValueError as error:
+        return report.add(where, f"the programs do not run: {error}")
+    if params.get("endings") and len(ends) != params["endings"]:
+        told = "; ".join(", ".join(f"{w} = {v}" for w, v in zip(watch, end)) for end in sorted(ends, key=str)[:20])
+        report.add(where, f"endings: there are {len(ends)}, not {params['endings']}: {told}")
 
 
 def check_logic(params: dict, where: str, report: Report):

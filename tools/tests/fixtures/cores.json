@@ -1,0 +1,258 @@
+{
+ "counter": {
+  "alt": "Two cores that each add one to the same cell in three steps: read, add, write.",
+  "memory": [
+   {
+    "name": "x",
+    "value": 0
+   }
+  ],
+  "cores": [
+   {
+    "name": "Core 0",
+    "code": [
+     {
+      "load": "x",
+      "to": "a"
+     },
+     {
+      "set": "a",
+      "to": "a + 1"
+     },
+     {
+      "store": "x",
+      "from": "a"
+     }
+    ]
+   },
+   {
+    "name": "Core 1",
+    "code": [
+     {
+      "load": "x",
+      "to": "a"
+     },
+     {
+      "set": "a",
+      "to": "a + 1"
+     },
+     {
+      "store": "x",
+      "from": "a"
+     }
+    ]
+   }
+  ],
+  "watch": [
+   "x"
+  ],
+  "endings": 2
+ },
+ "atomic": {
+  "alt": "Two cores that each add one to the same cell in a single step that cannot be split.",
+  "memory": [
+   {
+    "name": "x",
+    "value": 0
+   }
+  ],
+  "cores": [
+   {
+    "name": "Core 0",
+    "code": [
+     {
+      "add": "x",
+      "by": "1",
+      "to": "a"
+     }
+    ]
+   },
+   {
+    "name": "Core 1",
+    "code": [
+     {
+      "add": "x",
+      "by": "1",
+      "to": "a"
+     }
+    ]
+   }
+  ],
+  "caches": true,
+  "watch": [
+   "x"
+  ],
+  "endings": 1
+ },
+ "lock": {
+  "alt": "Two cores that take a lock with an atomic swap before they add one to a shared cell.",
+  "memory": [
+   {
+    "name": "lock",
+    "value": 0
+   },
+   {
+    "name": "x",
+    "value": 0
+   }
+  ],
+  "cores": [
+   {
+    "name": "Core 0",
+    "code": [
+     {
+      "swap": "lock",
+      "with": "1",
+      "to": "b"
+     },
+     {
+      "goto": 1,
+      "if": "b"
+     },
+     {
+      "load": "x",
+      "to": "a"
+     },
+     {
+      "set": "a",
+      "to": "a + 1"
+     },
+     {
+      "store": "x",
+      "from": "a"
+     },
+     {
+      "store": "lock",
+      "from": "0"
+     }
+    ]
+   },
+   {
+    "name": "Core 1",
+    "code": [
+     {
+      "swap": "lock",
+      "with": "1",
+      "to": "b"
+     },
+     {
+      "goto": 1,
+      "if": "b"
+     },
+     {
+      "load": "x",
+      "to": "a"
+     },
+     {
+      "set": "a",
+      "to": "a + 1"
+     },
+     {
+      "store": "x",
+      "from": "a"
+     },
+     {
+      "store": "lock",
+      "from": "0"
+     }
+    ]
+   }
+  ],
+  "caches": true,
+  "watch": [
+   "x"
+  ],
+  "endings": 1
+ },
+ "store-buffers": {
+  "alt": "Two cores that each set their own flag and then read the other's, with a store buffer each.",
+  "memory": [
+   {
+    "name": "x",
+    "value": 0
+   },
+   {
+    "name": "y",
+    "value": 0
+   }
+  ],
+  "cores": [
+   {
+    "name": "Core 0",
+    "code": [
+     {
+      "store": "x",
+      "from": "1"
+     },
+     {
+      "load": "y",
+      "to": "a"
+     }
+    ]
+   },
+   {
+    "name": "Core 1",
+    "code": [
+     {
+      "store": "y",
+      "from": "1"
+     },
+     {
+      "load": "x",
+      "to": "b"
+     }
+    ]
+   }
+  ],
+  "buffers": true,
+  "watch": [
+   "a",
+   "b"
+  ],
+  "endings": 4
+ },
+ "false-sharing": {
+  "alt": "Two cores that each write their own cell twice, while both cells lie in one cache line.",
+  "memory": [
+   {
+    "name": "x",
+    "value": 0,
+    "line": "k"
+   },
+   {
+    "name": "y",
+    "value": 0,
+    "line": "k"
+   }
+  ],
+  "cores": [
+   {
+    "name": "Core 0",
+    "code": [
+     {
+      "store": "x",
+      "from": "1"
+     },
+     {
+      "store": "x",
+      "from": "2"
+     }
+    ]
+   },
+   {
+    "name": "Core 1",
+    "code": [
+     {
+      "store": "y",
+      "from": "1"
+     },
+     {
+      "store": "y",
+      "from": "2"
+     }
+    ]
+   }
+  ],
+  "caches": true
+ }
+}

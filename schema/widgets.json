@@ -416,6 +416,39 @@
         }
       }
     },
+    "cores": {
+      "summary": "Two or three cores that run short programs over one memory, one instruction at a time: he chooses which core steps next and sees registers, memory, each cache's copy of a line (MESI) and a store buffer. It collects the endings he finds. For threads, races, locks, coherence, false sharing, memory ordering.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alt", "memory", "cores"],
+        "properties": {
+          "alt": { "description": "What the machine is, in words, for a screen reader.", "type": "string", "minLength": 10, "maxLength": 300 },
+          "memory": {
+            "description": "The shared cells. Cells with the same `line` share a cache line; without one a cell has its own.", "type": "array", "minItems": 1, "maxItems": 4,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "value"],
+              "properties": { "name": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "value": { "type": "integer", "minimum": -999, "maximum": 9999 }, "line": { "type": "string", "pattern": "^[a-z0-9]{1,8}$" } } }
+          },
+          "cores": {
+            "type": "array", "minItems": 1, "maxItems": 3,
+            "items": { "type": "object", "additionalProperties": false, "required": ["name", "code"],
+              "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 10 }, "code": { "description": "Its program. The app writes each line itself.", "type": "array", "minItems": 1, "maxItems": 9, "items": { "oneOf": [
+                { "description": "to = load: reads a cell into a register", "type": "object", "additionalProperties": false, "required": ["load", "to"], "properties": { "load": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "to": { "type": "string", "pattern": "^[a-z]{1,5}$" } } },
+                { "description": "store = from: writes a cell", "type": "object", "additionalProperties": false, "required": ["store", "from"], "properties": { "store": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "from": { "type": "string", "minLength": 1, "maxLength": 12 } } },
+                { "description": "set = to: a sum on registers only", "type": "object", "additionalProperties": false, "required": ["set", "to"], "properties": { "set": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "to": { "type": "string", "minLength": 1, "maxLength": 12 } } },
+                { "description": "atomic: the register gets the cell's old value, the cell gets `with`", "type": "object", "additionalProperties": false, "required": ["swap", "with", "to"], "properties": { "swap": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "with": { "type": "string", "minLength": 1, "maxLength": 12 }, "to": { "type": "string", "pattern": "^[a-z]{1,5}$" } } },
+                { "description": "atomic: the register gets the cell's old value, the cell grows by `by`", "type": "object", "additionalProperties": false, "required": ["add", "by", "to"], "properties": { "add": { "type": "string", "pattern": "^[a-z]{1,5}$" }, "by": { "type": "string", "minLength": 1, "maxLength": 12 }, "to": { "type": "string", "pattern": "^[a-z]{1,5}$" } } },
+                { "description": "goes to that line, counted from 1, if the sum is not 0", "type": "object", "additionalProperties": false, "required": ["goto"], "properties": { "goto": { "type": "integer", "minimum": 1, "maximum": 9 }, "if": { "type": "string", "minLength": 1, "maxLength": 12 } } },
+                { "description": "waits until the store buffer is empty", "type": "object", "additionalProperties": false, "required": ["fence"], "properties": { "fence": { "const": true } } }
+              ] } } } }
+          },
+          "caches": { "description": "Show each core's cache, one line per cell or shared line, kept by the MESI rules, and count the trips outside a cache.", "type": "boolean" },
+          "buffers": { "description": "Each core has a store buffer: a store waits there until he sends it.", "type": "boolean" },
+          "watch": { "description": "Registers and cells whose last values make an ending. A register name may then be in one core only.", "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string", "pattern": "^[a-z]{1,5}$" } },
+          "endings": { "description": "How many different endings there are, shown as a count to hunt for; the validator works them all out and refuses a wrong number.", "type": "integer", "minimum": 1, "maximum": 20 }
+        }
+      }
+    },
     "notes": {
       "summary": "Notes to tap and hear, alone and together: he starts and stops each one, hears two blend, beat or grate, and sees the wave they add up to. One note's pitch can be on a slider, and buttons can play chords or a tune. For music, hearing, waves, beats.",
       "params": {

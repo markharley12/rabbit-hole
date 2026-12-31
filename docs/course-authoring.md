@@ -134,6 +134,7 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | What chance looks like: one draw against a thousand | `chance` |
 | What something sounds like: two notes that blend, beat or grate | `notes` |
 | What a circuit of gates does as he flips its inputs: gates, adders, a bit of memory | `logic` |
+| What the order of steps can do when cores or threads share memory; who holds a cache line | `cores` |
 | Which bars of a frame are pulled and which pushed, as the load moves | `truss` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
@@ -246,6 +247,16 @@ rather than crowd. `table` gives a truth table whose rows fill in as he tries th
 with `signed` for two's complement. `adder` is a full adder as one box, for chains; build it from gates on an earlier screen. Gates that feed each other
 remember: start such a latch in a setting where it holds. It gives every output away, so ask what no single tap shows: which setting makes both
 lamps 1, which gate could go, why the last carry comes last. It has no delay: work that out in the question. Examples: `tools/tests/fixtures/logic.json`.
+
+### cores
+
+Two or three cores that run short programs over one memory. He chooses which core steps next, and sees registers, memory and, if asked for, each
+cache's copy of a line by the MESI rules (`caches`) or a store buffer per core (`buffers`), with a sentence for what each step did. `add` and `swap`
+are atomic; everything else is one plain step. `watch` names the registers and cells that make an ending, and `endings` says how many there are, so
+that he hunts for them all: the validator tries every order and refuses a wrong count. Keep programs to six lines or so, and a line to 16 characters
+with two cores (10 with three), or it wraps. It does the running, so ask what running does not hand over: the fewest steps to a bad ending, which line to make
+atomic, how many trips a given order costs. Cells with the same `line` show false sharing. A thread is a core here: name them "Thread A" where that is
+the point. Real cores also reorder loads, and their caches differ (MOESI, MESIF): say so where it matters. Examples: `tools/tests/fixtures/cores.json`.
 
 ### truss
 

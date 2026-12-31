@@ -1308,6 +1308,47 @@ class Graphs(unittest.TestCase):
                 self.assertIn(said, self.errors(**changes))
 
 
+class CoresWidget(unittest.TestCase):
+    """The cores widget: every order he can choose is run here, so a wrong count of endings never reaches him."""
+
+    def setUp(self):
+        self.widgets = vc.validators(ROOT / "schema")[-1]
+        self.fixture = json.loads((ROOT / "tools/tests/fixtures/cores.json").read_text())
+
+    def errors(self, name, **changes):
+        report = vc.Report()
+        vc.check_widget({"name": "cores", "params": {**self.fixture[name], **changes}}, "here", self.widgets, report)
+        return " | ".join(map(str, report.errors))
+
+    def test_examples_pass(self):
+        for name in self.fixture:
+            with self.subTest(name=name):
+                self.assertEqual(self.errors(name), "")
+
+    def test_every_ending_is_found(self):
+        self.assertEqual(vc.cores_endings(self.fixture["counter"]), {(1,), (2,)})
+        self.assertEqual(vc.cores_endings(self.fixture["store-buffers"]), {(0, 0), (0, 1), (1, 0), (1, 1)})
+        self.assertEqual(vc.cores_endings({**self.fixture["store-buffers"], "buffers": False}), {(0, 1), (1, 0), (1, 1)})
+
+    def test_what_would_not_work(self):
+        core = lambda *code: {"name": "Core 9", "code": list(code)}
+        two = self.fixture["counter"]["cores"]
+        for said, changes in (
+            ("there are 2, not 3: x = 1; x = 2", {"endings": 3}),
+            ("no cell 'z'", {"cores": [core({"load": "z", "to": "a"})]}),
+            ("means nothing", {"cores": [core({"store": "x", "from": "a"})]}),
+            ("past the end", {"cores": [core({"load": "x", "to": "a"}, {"goto": 4, "if": "a"})]}),
+            ("no order of steps", {"cores": [core({"load": "x", "to": "a"}, {"goto": 1})]}),
+            ("different states", {"cores": [core({"add": "x", "by": "1", "to": "a"}, {"goto": 1})]}),
+            ("need different names", {"cores": [core({"load": "x", "to": "x"})]}),
+            ("exactly one core", {"cores": two, "watch": ["a"]}),
+            ("too long", {"cores": [*two, core({"swap": "x", "with": "1 + 2 + 3", "to": "abcde"})]}),
+            ("no program uses", {"memory": [{"name": "x", "value": 0}, {"name": "y", "value": 0}]}),
+        ):
+            with self.subTest(said=said):
+                self.assertIn(said, self.errors("counter", **changes))
+
+
 class Drawings(unittest.TestCase):
     """The drawing widget: the writer cannot see it, so the validator must."""
 

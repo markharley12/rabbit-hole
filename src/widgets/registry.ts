@@ -7,6 +7,8 @@ import { BoxDiagram } from './BoxDiagram.tsx'
 import type { BoxDiagramParams } from './BoxDiagram.tsx'
 import { Chance } from './Chance.tsx'
 import type { ChanceParams } from './Chance.tsx'
+import { Cores } from './Cores.tsx'
+import type { CoresParams } from './Cores.tsx'
 import { DescentPath } from './DescentPath.tsx'
 import type { DescentPathParams } from './DescentPath.tsx'
 import { DependentColumns } from './DependentColumns.tsx'
@@ -40,6 +42,7 @@ export const registry: Record<string, AnyWidget> = {
   'dependent-columns': DependentColumns satisfies (props: { params: DependentColumnsParams }) => ReactNode,
   'svd-geometry': SvdGeometry satisfies (props: { params: SvdGeometryParams }) => ReactNode,
   'pca-scatter': PcaScatter satisfies (props: { params: PcaScatterParams }) => ReactNode,
+  cores: Cores satisfies (props: { params: CoresParams }) => ReactNode,
   'descent-path': DescentPath satisfies (props: { params: DescentPathParams }) => ReactNode,
   drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
   graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
