@@ -54,6 +54,17 @@ export function settle(gates: readonly Gate[], inputs: Values, before: Values = 
   return null
 }
 
+/** One gate delay on: every gate at once answers to what its inputs were. The same object back once nothing changes. */
+export function tick(gates: readonly Gate[], now: Values): Values {
+  const next: Values = { ...now }
+  for (const g of gates) {
+    const v = g.in.map((id) => now[id] ?? false)
+    next[g.id] = RULE[g.kind](v)
+    if (g.kind === 'adder') next[`${g.id}.carry`] = v.filter(Boolean).length >= 2
+  }
+  return Object.keys(next).every((id) => next[id] === now[id]) ? now : next
+}
+
 /** The number some wires spell, the largest place first; `signed` counts the first as negative (two's complement). */
 export const number = (bits: readonly boolean[], signed = false) =>
   bits.reduce((sum, bit, i) => sum + (bit ? 2 ** (bits.length - 1 - i) * (signed && i === 0 ? -1 : 1) : 0), 0)

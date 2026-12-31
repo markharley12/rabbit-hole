@@ -1210,6 +1210,7 @@ class LogicCircuits(unittest.TestCase):
                 ("half-adder", {"gates": [{**s, "kind": "nand", "in": ["a", "s"]}, c]}, "never settles"),
                 ("xor-from-nands", {"lamps": [{"name": "Out", "col": 5, "row": 2, "from": "o"}, {"name": "T", "col": 5, "row": 1, "from": "m"}]}, "runs over")):
             self.assertIn(says, errors(name, **changes), (name, changes))
+        self.assertEqual(vc.logic_tick(latch["gates"], {"s": True, "r": True, "q": True, "n": False}), {"s": True, "r": True, "q": True, "n": False})
         self.assertEqual(vc.logic_settle(latch["gates"], {"s": True, "r": True}, {"q": True, "n": False}), {"s": True, "r": True, "q": True, "n": False})
 
 

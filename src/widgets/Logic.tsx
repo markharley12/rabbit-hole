@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BOX, height, number, place, settle, wires } from './logic-math.ts'
+import { BOX, height, number, place, settle, tick, wires } from './logic-math.ts'
 import type { Gate, Input, Kind, Lamp, Values } from './logic-math.ts'
 import { press } from './press.ts'
 
@@ -14,6 +14,8 @@ export interface LogicParams {
   read?: { name: string; bits: string[]; signed?: boolean }[]
   /** A truth table that fills in as he tries each setting. */
   table?: boolean
+  /** A flip travels one gate at a time, as he presses Step. */
+  delay?: boolean
 }
 
 const SAYS: Record<Kind, string> = {
@@ -29,12 +31,19 @@ const bit = (on: boolean | undefined) => (on ? '1' : '0')
 
 /** Logic gates he can feed: tap an input to flip it and see every wire follow. */
 export function Logic({ params }: { params: LogicParams }) {
-  const { alt, cols, rows, inputs, gates, lamps, read = [], table } = params
+  const { alt, cols, rows, inputs, gates, lamps, read = [], table, delay } = params
   const [values, setValues] = useState<Values>(() => settle(gates, Object.fromEntries(inputs.map((i) => [i.id, i.on ?? false]))) ?? {})
   const [tapped, setTapped] = useState<string | null>(null)
   const setting = (v: Values) => inputs.map((i) => bit(v[i.id])).join('')
   const [seen, setSeen] = useState<Record<string, string>>(() => ({ [setting(values)]: lamps.map((l) => bit(values[l.from])).join('') }))
+  const [steps, setSteps] = useState(0)
+  const settled = tick(gates, values) === values
   const flip = (id: string) => {
+    if (delay) {
+      setValues({ ...values, [id]: !values[id] })
+      setSteps(0)
+      return
+    }
     const next = settle(gates, { ...Object.fromEntries(inputs.map((i) => [i.id, values[i.id]])), [id]: !values[id] }, values)
     if (!next) return
     setValues(next)
@@ -96,6 +105,12 @@ export function Logic({ params }: { params: LogicParams }) {
           )
         })}
       </svg>
+      {delay && (
+        <div className="w-logic-time">
+          <button className="small-button" disabled={settled} onClick={() => { setValues(tick(gates, values)); setSteps(steps + 1) }}>Step</button>
+          <p aria-live="polite">{settled ? (steps ? `Settled after ${steps} step${steps === 1 ? '' : 's'}.` : 'Settled. Flip inputs, then step.') : `Step ${steps}: not settled yet.`}</p>
+        </div>
+      )}
       {read.length > 0 && (
         <p className="w-logic-read" aria-live="polite">
           {read.map((r) => (

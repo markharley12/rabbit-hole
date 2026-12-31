@@ -3,7 +3,8 @@ import { afterEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Logic } from './Logic.tsx'
 import type { LogicParams } from './Logic.tsx'
-import { number, settle } from './logic-math.ts'
+import { number, settle, tick } from './logic-math.ts'
+import type { Values } from './logic-math.ts'
 
 const circuits = JSON.parse(readFileSync('tools/tests/fixtures/logic.json', 'utf8')) as Record<string, LogicParams>
 afterEach(cleanup)
@@ -53,4 +54,20 @@ it('fills in the truth table as he tries it, and says a gate’s rule', () => {
   expect([row(), unknown()]).toEqual(['1101', 2])
   fireEvent.click(screen.getByRole('button', { name: 'XOR gate' }))
   expect(screen.getByText(/odd number of inputs/)).toBeTruthy()
+})
+
+it('lets a carry crawl, one adder a step', () => {
+  render(<Logic params={circuits['crawling-carry']} />)
+  const { gates, inputs } = circuits['crawling-carry']
+  const start = settle(gates, Object.fromEntries(inputs.map((i) => [i.id, /^a/.test(i.id)])))!
+  let now: Values = { ...start, b0: true }
+  const sums = [now]
+  while (tick(gates, now) !== now) sums.push((now = tick(gates, now)))
+  expect(sums).toHaveLength(4)
+  const step = screen.getByRole('button', { name: 'Step' })
+  expect(step).toHaveProperty('disabled', true)
+  fireEvent.click(screen.getAllByRole('button', { name: /^A is/ })[0])
+  expect(step).toHaveProperty('disabled', false)
+  while (!(step as HTMLButtonElement).disabled) fireEvent.click(step)
+  expect(screen.getByText(/^Settled after \d step/)).toBeTruthy()
 })

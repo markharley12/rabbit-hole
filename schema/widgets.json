@@ -412,7 +412,8 @@
             "items": { "type": "object", "additionalProperties": false, "required": ["name", "bits"],
               "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 8 }, "bits": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.carry)?$" } }, "signed": { "type": "boolean" } } }
           },
-          "table": { "description": "Show the truth table; a row fills in once he has tried it. At most 3 inputs, and not for a circuit that remembers.", "type": "boolean" }
+          "table": { "description": "Show the truth table; a row fills in once he has tried it. At most 3 inputs, and not for a circuit that remembers.", "type": "boolean" },
+          "delay": { "description": "A flip travels one gate at a time as he presses Step, and it counts the steps until all is settled. An `adder` box counts as one step. Not with `table`.", "type": "boolean" }
         }
       }
     },

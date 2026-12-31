@@ -2870,6 +2870,9 @@ a {
 .logic svg text { font-size: 12px; font-weight: 600; text-anchor: middle; fill: var(--fg); pointer-events: none; }
 .logic svg .w-logic-in text { font-size: 14px; }
 .logic svg .w-logic-pin { font-size: 9px; }
+.w-logic-time { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 15px; }
+.w-logic-time p { margin: 0; }
+.w-logic-time .small-button { min-width: 88px; min-height: 44px; }
 .w-logic-read { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0; font-size: 16px; font-variant-numeric: tabular-nums; }
 .w-logic-table { margin: 8px 0; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .w-logic-table :is(th, td) { min-width: 44px; padding: 3px 10px; border-bottom: 1px solid var(--line); text-align: center; }

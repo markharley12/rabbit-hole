@@ -246,7 +246,8 @@ half rows allowed); the wires find their own way, and the validator says which p
 rather than crowd. `table` gives a truth table whose rows fill in as he tries them: ask him to predict a row first. `read` shows wires as a binary number,
 with `signed` for two's complement. `adder` is a full adder as one box, for chains; build it from gates on an earlier screen. Gates that feed each other
 remember: start such a latch in a setting where it holds. It gives every output away, so ask what no single tap shows: which setting makes both
-lamps 1, which gate could go, why the last carry comes last. It has no delay: work that out in the question. Examples: `tools/tests/fixtures/logic.json`.
+lamps 1, which gate could go, why the last carry comes last. `delay` makes a flip travel one
+gate at a time as he presses Step, and counts the steps: for how long a carry takes, or a glitch. An `adder` box is one step, so say in the caption what a step is. Examples: `tools/tests/fixtures/logic.json`.
 
 ### cores
 

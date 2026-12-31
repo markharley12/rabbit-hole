@@ -771,12 +771,29 @@ def check_logic(params: dict, where: str, report: Report):
         setting, out = tuple(now[i["id"]] for i in inputs), tuple(now[l["from"]] for l in lamps)
         remembers |= shows.setdefault(setting, out) != out
         for i in inputs:
+            if params.get("delay"):
+                later = {**now, i["id"]: not now[i["id"]]}
+                for _ in range(4 * len(gates) + 4):
+                    before, later = later, logic_tick(gates, later)
+                if later != before:
+                    return report.add(where, "delay: after some flip the gates change for ever, step after step")
             queue.append(logic_settle(gates, {**{j["id"]: now[j["id"]] for j in inputs}, i["id"]: not now[i["id"]]}, now))
     for n, lamp in enumerate(lamps):
         if len({out[n] for out in shows.values()}) == 1 and not remembers:
             report.add(where, f"lamp {lamp['name']} never changes, whatever he taps")
+    if params.get("table") and params.get("delay"):
+        report.add(where, "table and delay do not go together: a half-settled circuit has no row")
     if params.get("table") and (len(inputs) > 3 or remembers):
         report.add(where, "table: only for at most 3 inputs, and not for a circuit that remembers (the same row would have two answers)")
+
+
+def logic_tick(gates: list, now: dict) -> dict:
+    """One gate delay on: every gate at once answers to what its inputs were (tick in src/widgets/logic-math.ts)."""
+    then = dict(now)
+    for g in gates:
+        alone = logic_settle([{**g, "in": [f"in{n}" for n in range(len(g["in"]))]}], {f"in{n}": now.get(i, False) for n, i in enumerate(g["in"])}, {})
+        then.update({k: v for k, v in alone.items() if not re.fullmatch(r"in\d", k)})
+    return then
 
 
 def logic_settle(gates: list, inputs: dict, before: dict):
