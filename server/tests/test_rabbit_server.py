@@ -37,6 +37,10 @@ class UrlResolution(unittest.TestCase):
     """A public-looking name is refused when it points at this PC (found 16 Nov 2026:
     the check compared names only, so such a name reached the server's own API)."""
 
+    def setUp(self):  # another test file sets its own when it is loaded, and the last one loaded would win
+        before, rs.RESOLVE = rs.RESOLVE, fake_resolve
+        self.addCleanup(setattr, rs, "RESOLVE", before)
+
     def test_public_name_is_allowed(self):
         self.assertIsNone(rs.url_problem("https://en.wikipedia.org/wiki/Principal_component_analysis"))
 
