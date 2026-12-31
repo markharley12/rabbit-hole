@@ -1,0 +1,3447 @@
+{
+ "sources": [
+  {
+   "name": "Rabbit Hole's own grouping",
+   "url": "https://github.com/markharley12/rabbit-hole",
+   "licence": "MIT",
+   "licence_url": "https://github.com/markharley12/rabbit-hole/blob/main/LICENSE",
+   "note": "The subjects, areas, sections and topics are this app's own, arranged so that each has room and in plain words. Most areas and sections name the closest category in a published classification, listed below. The topics are examples of what fits, not a full list."
+  }
+ ],
+ "schemes": {
+  "anzsrc": {
+   "short": "ANZSRC",
+   "source": {
+    "name": "ANZSRC 2020 Fields of Research",
+    "url": "https://linked.data.gov.au/def/anzsrc-for/2020",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "By the Australian Bureau of Statistics and Stats NZ. The backbone for all ten subjects. Read on 31 December 2026 from the RDF copy at github.com/leo-monus/anzsrc-for-rdf."
+   }
+  },
+  "ccs": {
+   "short": "ACM CCS",
+   "source": {
+    "name": "2012 ACM Computing Classification System",
+    "url": "https://dl.acm.org/ccs",
+    "licence": "© ACM",
+    "cited": true,
+    "note": "By the Association for Computing Machinery, for computing and chips. Only the names of matching categories are used here, as references."
+   }
+  },
+  "physh": {
+   "short": "PhySH",
+   "source": {
+    "name": "PhySH: Physics Subject Headings",
+    "url": "https://physh.org",
+    "licence": "CC0 1.0",
+    "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": "By the American Physical Society, for physics."
+   }
+  },
+  "uat": {
+   "short": "UAT",
+   "source": {
+    "name": "Unified Astronomy Thesaurus",
+    "url": "https://astrothesaurus.org",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Owned by the American Astronomical Society, for astronomy. Only the names of matching categories are used here, as references."
+   }
+  },
+  "jel": {
+   "short": "JEL",
+   "source": {
+    "name": "JEL classification codes",
+    "url": "https://www.aeaweb.org/econlit/jelCodes.php?view=jel",
+    "licence": "© American Economic Association",
+    "cited": true,
+    "note": "For economics. Only the names of matching categories are used here, as references."
+   }
+  },
+  "lcc": {
+   "short": "LCC",
+   "source": {
+    "name": "Library of Congress Classification outline",
+    "url": "https://loc.gov/catdir/cpso/lcco/",
+    "licence": "Library of Congress",
+    "cited": true,
+    "note": "For history by place. Only the names of matching categories are used here, as references."
+   }
+  }
+ },
+ "categories": {
+  "anzsrc:30": {
+   "name": "Agricultural, veterinary and food sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/30"
+  },
+  "anzsrc:3001": {
+   "name": "Agricultural biotechnology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3001"
+  },
+  "anzsrc:3002": {
+   "name": "Agriculture, land and farm management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3002"
+  },
+  "anzsrc:3003": {
+   "name": "Animal production",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3003"
+  },
+  "anzsrc:3004": {
+   "name": "Crop and pasture production",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3004"
+  },
+  "anzsrc:300406": {
+   "name": "Crop and pasture improvement (incl. selection and breeding)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/300406"
+  },
+  "anzsrc:3005": {
+   "name": "Fisheries sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3005"
+  },
+  "anzsrc:3006": {
+   "name": "Food sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3006"
+  },
+  "anzsrc:300601": {
+   "name": "Beverage chemistry and beverage sensory science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/300601"
+  },
+  "anzsrc:300602": {
+   "name": "Food chemistry and food sensory science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/300602"
+  },
+  "anzsrc:300605": {
+   "name": "Food safety, traceability, certification and authenticity",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/300605"
+  },
+  "anzsrc:3007": {
+   "name": "Forestry sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3007"
+  },
+  "anzsrc:3008": {
+   "name": "Horticultural production",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3008"
+  },
+  "anzsrc:3009": {
+   "name": "Veterinary sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3009"
+  },
+  "anzsrc:3101": {
+   "name": "Biochemistry and cell biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3101"
+  },
+  "anzsrc:310101": {
+   "name": "Analytical biochemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310101"
+  },
+  "anzsrc:310102": {
+   "name": "Cell development, proliferation and death",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310102"
+  },
+  "anzsrc:310103": {
+   "name": "Cell metabolism",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310103"
+  },
+  "anzsrc:310106": {
+   "name": "Enzymes",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310106"
+  },
+  "anzsrc:310108": {
+   "name": "Protein trafficking",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310108"
+  },
+  "anzsrc:310110": {
+   "name": "Receptors and membrane biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310110"
+  },
+  "anzsrc:310111": {
+   "name": "Signal transduction",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310111"
+  },
+  "anzsrc:310112": {
+   "name": "Structural biology (incl. macromolecular modelling)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310112"
+  },
+  "anzsrc:310113": {
+   "name": "Synthetic biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310113"
+  },
+  "anzsrc:310114": {
+   "name": "Systems biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310114"
+  },
+  "anzsrc:3102": {
+   "name": "Bioinformatics and computational biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3102"
+  },
+  "anzsrc:310207": {
+   "name": "Statistical and quantitative genetics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310207"
+  },
+  "anzsrc:3103": {
+   "name": "Ecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3103"
+  },
+  "anzsrc:310301": {
+   "name": "Behavioural ecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310301"
+  },
+  "anzsrc:310302": {
+   "name": "Community ecology (excl. invasive species ecology)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310302"
+  },
+  "anzsrc:310304": {
+   "name": "Freshwater ecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310304"
+  },
+  "anzsrc:310305": {
+   "name": "Marine and estuarine ecology (incl. marine ichthyology)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310305"
+  },
+  "anzsrc:310306": {
+   "name": "Palaeoecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310306"
+  },
+  "anzsrc:310307": {
+   "name": "Population ecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310307"
+  },
+  "anzsrc:310308": {
+   "name": "Terrestrial ecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310308"
+  },
+  "anzsrc:3104": {
+   "name": "Evolutionary biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3104"
+  },
+  "anzsrc:310401": {
+   "name": "Animal systematics and taxonomy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310401"
+  },
+  "anzsrc:310402": {
+   "name": "Biogeography and phylogeography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310402"
+  },
+  "anzsrc:310403": {
+   "name": "Biological adaptation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310403"
+  },
+  "anzsrc:310404": {
+   "name": "Evolution of developmental systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310404"
+  },
+  "anzsrc:310407": {
+   "name": "Host-parasite interactions",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310407"
+  },
+  "anzsrc:310408": {
+   "name": "Life histories",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310408"
+  },
+  "anzsrc:310410": {
+   "name": "Phylogeny and comparative analysis",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310410"
+  },
+  "anzsrc:310411": {
+   "name": "Plant and fungus systematics and taxonomy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310411"
+  },
+  "anzsrc:310412": {
+   "name": "Speciation and extinction",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310412"
+  },
+  "anzsrc:3105": {
+   "name": "Genetics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3105"
+  },
+  "anzsrc:310503": {
+   "name": "Developmental genetics (incl. sex determination)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310503"
+  },
+  "anzsrc:310504": {
+   "name": "Epigenetics (incl. genome methylation and epigenomics)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310504"
+  },
+  "anzsrc:310505": {
+   "name": "Gene expression (incl. microarray and other genome-wide approaches)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310505"
+  },
+  "anzsrc:310508": {
+   "name": "Genome structure and regulation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310508"
+  },
+  "anzsrc:310509": {
+   "name": "Genomics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310509"
+  },
+  "anzsrc:3106": {
+   "name": "Industrial biotechnology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3106"
+  },
+  "anzsrc:310601": {
+   "name": "Biocatalysis and enzyme technology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310601"
+  },
+  "anzsrc:310602": {
+   "name": "Bioprocessing, bioproduction and bioproducts",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310602"
+  },
+  "anzsrc:310603": {
+   "name": "Fermentation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310603"
+  },
+  "anzsrc:310605": {
+   "name": "Industrial microbiology (incl. biofeedstocks)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310605"
+  },
+  "anzsrc:310606": {
+   "name": "Industrial molecular engineering of nucleic acids and proteins",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310606"
+  },
+  "anzsrc:3107": {
+   "name": "Microbiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3107"
+  },
+  "anzsrc:310701": {
+   "name": "Bacteriology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310701"
+  },
+  "anzsrc:310703": {
+   "name": "Microbial ecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310703"
+  },
+  "anzsrc:310704": {
+   "name": "Microbial genetics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310704"
+  },
+  "anzsrc:310705": {
+   "name": "Mycology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310705"
+  },
+  "anzsrc:310706": {
+   "name": "Virology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310706"
+  },
+  "anzsrc:3108": {
+   "name": "Plant biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3108"
+  },
+  "anzsrc:310801": {
+   "name": "Phycology (incl. marine grasses)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310801"
+  },
+  "anzsrc:310804": {
+   "name": "Plant developmental and reproductive biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310804"
+  },
+  "anzsrc:310805": {
+   "name": "Plant pathology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310805"
+  },
+  "anzsrc:310806": {
+   "name": "Plant physiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310806"
+  },
+  "anzsrc:3109": {
+   "name": "Zoology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3109"
+  },
+  "anzsrc:310901": {
+   "name": "Animal behaviour",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310901"
+  },
+  "anzsrc:310903": {
+   "name": "Animal developmental and reproductive biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310903"
+  },
+  "anzsrc:310910": {
+   "name": "Animal physiology - systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310910"
+  },
+  "anzsrc:310913": {
+   "name": "Invertebrate biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310913"
+  },
+  "anzsrc:310914": {
+   "name": "Vertebrate biology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310914"
+  },
+  "anzsrc:32": {
+   "name": "Biomedical and clinical sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/32"
+  },
+  "anzsrc:320101": {
+   "name": "Cardiology (incl. cardiovascular diseases)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320101"
+  },
+  "anzsrc:320102": {
+   "name": "Haematology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320102"
+  },
+  "anzsrc:320103": {
+   "name": "Respiratory diseases",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320103"
+  },
+  "anzsrc:3202": {
+   "name": "Clinical sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3202"
+  },
+  "anzsrc:320201": {
+   "name": "Anaesthesiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320201"
+  },
+  "anzsrc:320205": {
+   "name": "Dermatology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320205"
+  },
+  "anzsrc:320207": {
+   "name": "Emergency medicine",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320207"
+  },
+  "anzsrc:320208": {
+   "name": "Endocrinology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320208"
+  },
+  "anzsrc:320209": {
+   "name": "Gastroenterology and hepatology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320209"
+  },
+  "anzsrc:320210": {
+   "name": "Geriatrics and gerontology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320210"
+  },
+  "anzsrc:320211": {
+   "name": "Infectious diseases",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320211"
+  },
+  "anzsrc:320212": {
+   "name": "Intensive care",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320212"
+  },
+  "anzsrc:320213": {
+   "name": "Medical genetics (excl. cancer genetics)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320213"
+  },
+  "anzsrc:320214": {
+   "name": "Nephrology and urology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320214"
+  },
+  "anzsrc:320216": {
+   "name": "Orthopaedics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320216"
+  },
+  "anzsrc:320217": {
+   "name": "Otorhinolaryngology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320217"
+  },
+  "anzsrc:320218": {
+   "name": "Pain",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320218"
+  },
+  "anzsrc:320220": {
+   "name": "Pathology (excl. oral pathology)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320220"
+  },
+  "anzsrc:320221": {
+   "name": "Psychiatry (incl. psychotherapy)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320221"
+  },
+  "anzsrc:320222": {
+   "name": "Radiology and organ imaging",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320222"
+  },
+  "anzsrc:320223": {
+   "name": "Rheumatology and arthritis",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320223"
+  },
+  "anzsrc:320225": {
+   "name": "Sports medicine",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320225"
+  },
+  "anzsrc:320226": {
+   "name": "Surgery",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320226"
+  },
+  "anzsrc:3203": {
+   "name": "Dentistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3203"
+  },
+  "anzsrc:3204": {
+   "name": "Immunology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3204"
+  },
+  "anzsrc:320507": {
+   "name": "Metabolic medicine",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320507"
+  },
+  "anzsrc:320601": {
+   "name": "Gene and molecular therapy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320601"
+  },
+  "anzsrc:320606": {
+   "name": "Regenerative medicine (incl. stem cells)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320606"
+  },
+  "anzsrc:3208": {
+   "name": "Medical physiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3208"
+  },
+  "anzsrc:3209": {
+   "name": "Neurosciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3209"
+  },
+  "anzsrc:320902": {
+   "name": "Cellular nervous system",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320902"
+  },
+  "anzsrc:320903": {
+   "name": "Central nervous system",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320903"
+  },
+  "anzsrc:320904": {
+   "name": "Computational neuroscience (incl. mathematical neuroscience and theoretical neuroscience)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320904"
+  },
+  "anzsrc:320905": {
+   "name": "Neurology and neuromuscular diseases",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320905"
+  },
+  "anzsrc:320907": {
+   "name": "Sensory systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/320907"
+  },
+  "anzsrc:3210": {
+   "name": "Nutrition and dietetics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3210"
+  },
+  "anzsrc:321001": {
+   "name": "Clinical nutrition",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321001"
+  },
+  "anzsrc:321004": {
+   "name": "Nutritional science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321004"
+  },
+  "anzsrc:321005": {
+   "name": "Public health nutrition",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321005"
+  },
+  "anzsrc:321006": {
+   "name": "Sport and exercise nutrition",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321006"
+  },
+  "anzsrc:3211": {
+   "name": "Oncology and carcinogenesis",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3211"
+  },
+  "anzsrc:3212": {
+   "name": "Ophthalmology and optometry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3212"
+  },
+  "anzsrc:3213": {
+   "name": "Paediatrics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3213"
+  },
+  "anzsrc:321401": {
+   "name": "Basic pharmacology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321401"
+  },
+  "anzsrc:321405": {
+   "name": "Pharmaceutical sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321405"
+  },
+  "anzsrc:321407": {
+   "name": "Toxicology (incl. clinical toxicology)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321407"
+  },
+  "anzsrc:3215": {
+   "name": "Reproductive medicine",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3215"
+  },
+  "anzsrc:321502": {
+   "name": "Obstetrics and gynaecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/321502"
+  },
+  "anzsrc:3301": {
+   "name": "Architecture",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3301"
+  },
+  "anzsrc:330202": {
+   "name": "Building construction management and project planning",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/330202"
+  },
+  "anzsrc:3303": {
+   "name": "Design",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3303"
+  },
+  "anzsrc:330304": {
+   "name": "Design history, theory and criticism",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/330304"
+  },
+  "anzsrc:3304": {
+   "name": "Urban and regional planning",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3304"
+  },
+  "anzsrc:3401": {
+   "name": "Analytical chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3401"
+  },
+  "anzsrc:340101": {
+   "name": "Analytical spectrometry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340101"
+  },
+  "anzsrc:340105": {
+   "name": "Instrumental methods (excl. immunological and bioassay methods)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340105"
+  },
+  "anzsrc:340107": {
+   "name": "Quality assurance, chemometrics, traceability and metrological chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340107"
+  },
+  "anzsrc:340108": {
+   "name": "Sensor technology (incl. chemical aspects)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340108"
+  },
+  "anzsrc:340109": {
+   "name": "Separation science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340109"
+  },
+  "anzsrc:3402": {
+   "name": "Inorganic chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3402"
+  },
+  "anzsrc:340201": {
+   "name": "Bioinorganic chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340201"
+  },
+  "anzsrc:340202": {
+   "name": "Crystallography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340202"
+  },
+  "anzsrc:340203": {
+   "name": "F-block chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340203"
+  },
+  "anzsrc:340205": {
+   "name": "Main group metal chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340205"
+  },
+  "anzsrc:340207": {
+   "name": "Metal organic frameworks",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340207"
+  },
+  "anzsrc:340208": {
+   "name": "Non-metal chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340208"
+  },
+  "anzsrc:340209": {
+   "name": "Organometallic chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340209"
+  },
+  "anzsrc:340210": {
+   "name": "Solid state chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340210"
+  },
+  "anzsrc:340211": {
+   "name": "Transition metal chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340211"
+  },
+  "anzsrc:340306": {
+   "name": "Polymerisation mechanisms",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340306"
+  },
+  "anzsrc:3404": {
+   "name": "Medicinal and biomolecular chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3404"
+  },
+  "anzsrc:340401": {
+   "name": "Biologically active molecules",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340401"
+  },
+  "anzsrc:340403": {
+   "name": "Characterisation of biological macromolecules",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340403"
+  },
+  "anzsrc:340404": {
+   "name": "Cheminformatics and quantitative structure-activity relationships",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340404"
+  },
+  "anzsrc:340405": {
+   "name": "Glycoconjugates",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340405"
+  },
+  "anzsrc:340407": {
+   "name": "Proteins and peptides",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340407"
+  },
+  "anzsrc:3405": {
+   "name": "Organic chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3405"
+  },
+  "anzsrc:340502": {
+   "name": "Natural products and bioactive compounds",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340502"
+  },
+  "anzsrc:340503": {
+   "name": "Organic chemical synthesis",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340503"
+  },
+  "anzsrc:340504": {
+   "name": "Organic green chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340504"
+  },
+  "anzsrc:340505": {
+   "name": "Physical organic chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340505"
+  },
+  "anzsrc:3406": {
+   "name": "Physical chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3406"
+  },
+  "anzsrc:340601": {
+   "name": "Catalysis and mechanisms of reactions",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340601"
+  },
+  "anzsrc:340602": {
+   "name": "Chemical thermodynamics and energetics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340602"
+  },
+  "anzsrc:340603": {
+   "name": "Colloid and surface chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340603"
+  },
+  "anzsrc:340604": {
+   "name": "Electrochemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340604"
+  },
+  "anzsrc:340606": {
+   "name": "Photochemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340606"
+  },
+  "anzsrc:340607": {
+   "name": "Reaction kinetics and dynamics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340607"
+  },
+  "anzsrc:340608": {
+   "name": "Solution chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340608"
+  },
+  "anzsrc:3407": {
+   "name": "Theoretical and computational chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3407"
+  },
+  "anzsrc:340701": {
+   "name": "Computational chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340701"
+  },
+  "anzsrc:340703": {
+   "name": "Statistical mechanics in chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340703"
+  },
+  "anzsrc:340704": {
+   "name": "Theoretical quantum chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340704"
+  },
+  "anzsrc:349901": {
+   "name": "Forensic chemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/349901"
+  },
+  "anzsrc:35": {
+   "name": "Commerce, management, tourism and services",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/35"
+  },
+  "anzsrc:3501": {
+   "name": "Accounting, auditing and accountability",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3501"
+  },
+  "anzsrc:350202": {
+   "name": "Finance",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350202"
+  },
+  "anzsrc:350204": {
+   "name": "Financial institutions (incl. banking)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350204"
+  },
+  "anzsrc:350205": {
+   "name": "Household finance and financial literacy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350205"
+  },
+  "anzsrc:350208": {
+   "name": "Investment and risk management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350208"
+  },
+  "anzsrc:350306": {
+   "name": "Forensic science and management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350306"
+  },
+  "anzsrc:3504": {
+   "name": "Commercial services",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3504"
+  },
+  "anzsrc:350405": {
+   "name": "Sport and leisure management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350405"
+  },
+  "anzsrc:3505": {
+   "name": "Human resources and industrial relations",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3505"
+  },
+  "anzsrc:3506": {
+   "name": "Marketing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3506"
+  },
+  "anzsrc:350701": {
+   "name": "Corporate governance",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350701"
+  },
+  "anzsrc:350704": {
+   "name": "Entrepreneurship",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350704"
+  },
+  "anzsrc:350705": {
+   "name": "Innovation management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350705"
+  },
+  "anzsrc:350707": {
+   "name": "Leadership",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350707"
+  },
+  "anzsrc:350712": {
+   "name": "Production and operations management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350712"
+  },
+  "anzsrc:350713": {
+   "name": "Project management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350713"
+  },
+  "anzsrc:350718": {
+   "name": "Strategy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350718"
+  },
+  "anzsrc:3508": {
+   "name": "Tourism",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3508"
+  },
+  "anzsrc:350901": {
+   "name": "Air transportation and freight services",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350901"
+  },
+  "anzsrc:350903": {
+   "name": "Logistics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350903"
+  },
+  "anzsrc:350907": {
+   "name": "Rail transportation and freight services",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/350907"
+  },
+  "anzsrc:360101": {
+   "name": "Art criticism",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360101"
+  },
+  "anzsrc:360102": {
+   "name": "Art history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360102"
+  },
+  "anzsrc:360103": {
+   "name": "Art theory",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360103"
+  },
+  "anzsrc:360104": {
+   "name": "Visual cultures",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360104"
+  },
+  "anzsrc:3602": {
+   "name": "Creative and professional writing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3602"
+  },
+  "anzsrc:3603": {
+   "name": "Music",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3603"
+  },
+  "anzsrc:360301": {
+   "name": "Music cognition",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360301"
+  },
+  "anzsrc:360302": {
+   "name": "Music composition and improvisation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360302"
+  },
+  "anzsrc:360303": {
+   "name": "Music education",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360303"
+  },
+  "anzsrc:360304": {
+   "name": "Music performance",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360304"
+  },
+  "anzsrc:360305": {
+   "name": "Music technology and recording",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360305"
+  },
+  "anzsrc:360306": {
+   "name": "Musicology and ethnomusicology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360306"
+  },
+  "anzsrc:3604": {
+   "name": "Performing arts",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3604"
+  },
+  "anzsrc:360402": {
+   "name": "Dance and dance studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360402"
+  },
+  "anzsrc:360403": {
+   "name": "Drama, theatre and performance studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360403"
+  },
+  "anzsrc:3605": {
+   "name": "Screen and digital media",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3605"
+  },
+  "anzsrc:360501": {
+   "name": "Cinema studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360501"
+  },
+  "anzsrc:360502": {
+   "name": "Computer gaming and animation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360502"
+  },
+  "anzsrc:360503": {
+   "name": "Digital and electronic media art",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360503"
+  },
+  "anzsrc:360504": {
+   "name": "Interactive media",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360504"
+  },
+  "anzsrc:360505": {
+   "name": "Screen media",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360505"
+  },
+  "anzsrc:3606": {
+   "name": "Visual arts",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3606"
+  },
+  "anzsrc:360601": {
+   "name": "Crafts",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360601"
+  },
+  "anzsrc:360602": {
+   "name": "Fine arts",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360602"
+  },
+  "anzsrc:360604": {
+   "name": "Photography, video and lens-based practice",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/360604"
+  },
+  "anzsrc:3701": {
+   "name": "Atmospheric sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3701"
+  },
+  "anzsrc:370101": {
+   "name": "Adverse weather events",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370101"
+  },
+  "anzsrc:370102": {
+   "name": "Air pollution processes and air quality measurement",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370102"
+  },
+  "anzsrc:370104": {
+   "name": "Atmospheric composition, chemistry and processes",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370104"
+  },
+  "anzsrc:370105": {
+   "name": "Atmospheric dynamics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370105"
+  },
+  "anzsrc:370106": {
+   "name": "Atmospheric radiation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370106"
+  },
+  "anzsrc:370107": {
+   "name": "Cloud physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370107"
+  },
+  "anzsrc:370108": {
+   "name": "Meteorology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370108"
+  },
+  "anzsrc:3702": {
+   "name": "Climate change science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3702"
+  },
+  "anzsrc:370201": {
+   "name": "Climate change processes",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370201"
+  },
+  "anzsrc:370202": {
+   "name": "Climatology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370202"
+  },
+  "anzsrc:370203": {
+   "name": "Greenhouse gas inventories and fluxes",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370203"
+  },
+  "anzsrc:3703": {
+   "name": "Geochemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3703"
+  },
+  "anzsrc:370302": {
+   "name": "Inorganic geochemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370302"
+  },
+  "anzsrc:370303": {
+   "name": "Isotope geochemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370303"
+  },
+  "anzsrc:3705": {
+   "name": "Geology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3705"
+  },
+  "anzsrc:370502": {
+   "name": "Geochronology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370502"
+  },
+  "anzsrc:370503": {
+   "name": "Igneous and metamorphic petrology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370503"
+  },
+  "anzsrc:370504": {
+   "name": "Marine geoscience",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370504"
+  },
+  "anzsrc:370505": {
+   "name": "Mineralogy and crystallography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370505"
+  },
+  "anzsrc:370506": {
+   "name": "Palaeontology (incl. palynology)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370506"
+  },
+  "anzsrc:370507": {
+   "name": "Planetary geology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370507"
+  },
+  "anzsrc:370508": {
+   "name": "Resource geoscience",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370508"
+  },
+  "anzsrc:370509": {
+   "name": "Sedimentology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370509"
+  },
+  "anzsrc:370510": {
+   "name": "Stratigraphy (incl. biostratigraphy, sequence stratigraphy and basin analysis)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370510"
+  },
+  "anzsrc:370511": {
+   "name": "Structural geology and tectonics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370511"
+  },
+  "anzsrc:370512": {
+   "name": "Volcanology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370512"
+  },
+  "anzsrc:3706": {
+   "name": "Geophysics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3706"
+  },
+  "anzsrc:370601": {
+   "name": "Applied geophysics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370601"
+  },
+  "anzsrc:370603": {
+   "name": "Geodesy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370603"
+  },
+  "anzsrc:370604": {
+   "name": "Geodynamics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370604"
+  },
+  "anzsrc:370606": {
+   "name": "Gravimetrics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370606"
+  },
+  "anzsrc:370607": {
+   "name": "Magnetism and palaeomagnetism",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370607"
+  },
+  "anzsrc:370609": {
+   "name": "Seismology and seismic exploration",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370609"
+  },
+  "anzsrc:3707": {
+   "name": "Hydrology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3707"
+  },
+  "anzsrc:370702": {
+   "name": "Ecohydrology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370702"
+  },
+  "anzsrc:370703": {
+   "name": "Groundwater hydrology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370703"
+  },
+  "anzsrc:370704": {
+   "name": "Surface water hydrology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370704"
+  },
+  "anzsrc:3708": {
+   "name": "Oceanography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3708"
+  },
+  "anzsrc:370801": {
+   "name": "Biological oceanography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370801"
+  },
+  "anzsrc:370802": {
+   "name": "Chemical oceanography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370802"
+  },
+  "anzsrc:370803": {
+   "name": "Physical oceanography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370803"
+  },
+  "anzsrc:3709": {
+   "name": "Physical geography and environmental geoscience",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3709"
+  },
+  "anzsrc:370901": {
+   "name": "Geomorphology and earth surface processes",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370901"
+  },
+  "anzsrc:370902": {
+   "name": "Glaciology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370902"
+  },
+  "anzsrc:370903": {
+   "name": "Natural hazards",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370903"
+  },
+  "anzsrc:370904": {
+   "name": "Palaeoclimatology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370904"
+  },
+  "anzsrc:370905": {
+   "name": "Quaternary environments",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370905"
+  },
+  "anzsrc:38": {
+   "name": "Economics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/38"
+  },
+  "anzsrc:380102": {
+   "name": "Behavioural economics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380102"
+  },
+  "anzsrc:380103": {
+   "name": "Economic history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380103"
+  },
+  "anzsrc:380105": {
+   "name": "Environment and resource economics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380105"
+  },
+  "anzsrc:380109": {
+   "name": "Industry economics and industrial organisation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380109"
+  },
+  "anzsrc:380110": {
+   "name": "International economics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380110"
+  },
+  "anzsrc:380111": {
+   "name": "Labour economics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380111"
+  },
+  "anzsrc:380112": {
+   "name": "Macroeconomics (incl. monetary and fiscal theory)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380112"
+  },
+  "anzsrc:380114": {
+   "name": "Public economics - publicly provided goods",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380114"
+  },
+  "anzsrc:380115": {
+   "name": "Public economics - taxation and revenue",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380115"
+  },
+  "anzsrc:3802": {
+   "name": "Econometrics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3802"
+  },
+  "anzsrc:380301": {
+   "name": "History of economic thought",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380301"
+  },
+  "anzsrc:380304": {
+   "name": "Microeconomic theory",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/380304"
+  },
+  "anzsrc:39": {
+   "name": "Education",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/39"
+  },
+  "anzsrc:3901": {
+   "name": "Curriculum and pedagogy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3901"
+  },
+  "anzsrc:3902": {
+   "name": "Education policy, sociology and philosophy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3902"
+  },
+  "anzsrc:3903": {
+   "name": "Education systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3903"
+  },
+  "anzsrc:390402": {
+   "name": "Education assessment and evaluation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/390402"
+  },
+  "anzsrc:390405": {
+   "name": "Educational technology and computing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/390405"
+  },
+  "anzsrc:390407": {
+   "name": "Inclusive education",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/390407"
+  },
+  "anzsrc:390409": {
+   "name": "Learning sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/390409"
+  },
+  "anzsrc:390411": {
+   "name": "Special education and disability",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/390411"
+  },
+  "anzsrc:4001": {
+   "name": "Aerospace engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4001"
+  },
+  "anzsrc:400102": {
+   "name": "Aerospace structures",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400102"
+  },
+  "anzsrc:400103": {
+   "name": "Aircraft performance and flight control systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400103"
+  },
+  "anzsrc:400107": {
+   "name": "Satellite, space vehicle and missile design and testing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400107"
+  },
+  "anzsrc:4002": {
+   "name": "Automotive engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4002"
+  },
+  "anzsrc:400201": {
+   "name": "Automotive combustion and fuel engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400201"
+  },
+  "anzsrc:4003": {
+   "name": "Biomedical engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4003"
+  },
+  "anzsrc:400302": {
+   "name": "Biomaterials",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400302"
+  },
+  "anzsrc:400303": {
+   "name": "Biomechanical engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400303"
+  },
+  "anzsrc:400304": {
+   "name": "Biomedical imaging",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400304"
+  },
+  "anzsrc:400308": {
+   "name": "Medical devices",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400308"
+  },
+  "anzsrc:400309": {
+   "name": "Neural engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400309"
+  },
+  "anzsrc:400310": {
+   "name": "Rehabilitation engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400310"
+  },
+  "anzsrc:400311": {
+   "name": "Tissue engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400311"
+  },
+  "anzsrc:4004": {
+   "name": "Chemical engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4004"
+  },
+  "anzsrc:400401": {
+   "name": "Carbon capture engineering (excl. sequestration)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400401"
+  },
+  "anzsrc:400404": {
+   "name": "Electrochemical energy storage and conversion",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400404"
+  },
+  "anzsrc:400405": {
+   "name": "Food engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400405"
+  },
+  "anzsrc:400407": {
+   "name": "Process control and simulation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400407"
+  },
+  "anzsrc:400408": {
+   "name": "Reaction engineering (excl. nuclear reactions)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400408"
+  },
+  "anzsrc:400409": {
+   "name": "Separation technologies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400409"
+  },
+  "anzsrc:400410": {
+   "name": "Wastewater treatment processes",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400410"
+  },
+  "anzsrc:400411": {
+   "name": "Water treatment processes",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400411"
+  },
+  "anzsrc:4005": {
+   "name": "Civil engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4005"
+  },
+  "anzsrc:400502": {
+   "name": "Civil geotechnical engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400502"
+  },
+  "anzsrc:400504": {
+   "name": "Construction engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400504"
+  },
+  "anzsrc:400505": {
+   "name": "Construction materials",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400505"
+  },
+  "anzsrc:400506": {
+   "name": "Earthquake engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400506"
+  },
+  "anzsrc:400507": {
+   "name": "Fire safety engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400507"
+  },
+  "anzsrc:400508": {
+   "name": "Infrastructure engineering and asset management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400508"
+  },
+  "anzsrc:400510": {
+   "name": "Structural engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400510"
+  },
+  "anzsrc:400512": {
+   "name": "Transport engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400512"
+  },
+  "anzsrc:400513": {
+   "name": "Water resources engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400513"
+  },
+  "anzsrc:4006": {
+   "name": "Communications engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4006"
+  },
+  "anzsrc:400601": {
+   "name": "Antennas and propagation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400601"
+  },
+  "anzsrc:400605": {
+   "name": "Optical fibre communication systems and technologies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400605"
+  },
+  "anzsrc:400606": {
+   "name": "Satellite communications",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400606"
+  },
+  "anzsrc:400607": {
+   "name": "Signal processing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400607"
+  },
+  "anzsrc:400608": {
+   "name": "Wireless communication systems and technologies (incl. microwave and millimetrewave)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400608"
+  },
+  "anzsrc:4007": {
+   "name": "Control engineering, mechatronics and robotics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4007"
+  },
+  "anzsrc:400702": {
+   "name": "Automation engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400702"
+  },
+  "anzsrc:400703": {
+   "name": "Autonomous vehicle systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400703"
+  },
+  "anzsrc:400705": {
+   "name": "Control engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400705"
+  },
+  "anzsrc:400706": {
+   "name": "Field robotics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400706"
+  },
+  "anzsrc:400707": {
+   "name": "Manufacturing robotics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400707"
+  },
+  "anzsrc:400708": {
+   "name": "Mechatronics hardware design and architecture",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400708"
+  },
+  "anzsrc:400709": {
+   "name": "Medical robotics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400709"
+  },
+  "anzsrc:4008": {
+   "name": "Electrical engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4008"
+  },
+  "anzsrc:400802": {
+   "name": "Electrical circuits and systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400802"
+  },
+  "anzsrc:400803": {
+   "name": "Electrical energy generation (incl. renewables, excl. photovoltaics)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400803"
+  },
+  "anzsrc:400805": {
+   "name": "Electrical energy transmission, networks and systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400805"
+  },
+  "anzsrc:400806": {
+   "name": "Electrical machines and drives",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400806"
+  },
+  "anzsrc:400808": {
+   "name": "Photovoltaic power systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400808"
+  },
+  "anzsrc:4009": {
+   "name": "Electronics, sensors and digital hardware",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4009"
+  },
+  "anzsrc:400901": {
+   "name": "Analog electronics and interfaces",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400901"
+  },
+  "anzsrc:400902": {
+   "name": "Digital electronic devices",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400902"
+  },
+  "anzsrc:400903": {
+   "name": "Digital processor architectures",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400903"
+  },
+  "anzsrc:400905": {
+   "name": "Electronic instrumentation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400905"
+  },
+  "anzsrc:400906": {
+   "name": "Electronic sensors",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400906"
+  },
+  "anzsrc:400908": {
+   "name": "Microelectronics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400908"
+  },
+  "anzsrc:400909": {
+   "name": "Photonic and electro-optical devices, sensors and systems (excl. communications)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400909"
+  },
+  "anzsrc:400911": {
+   "name": "Power electronics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400911"
+  },
+  "anzsrc:400913": {
+   "name": "Radio frequency engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400913"
+  },
+  "anzsrc:4010": {
+   "name": "Engineering practice and education",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4010"
+  },
+  "anzsrc:401001": {
+   "name": "Engineering design",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401001"
+  },
+  "anzsrc:401003": {
+   "name": "Engineering practice",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401003"
+  },
+  "anzsrc:401005": {
+   "name": "Risk engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401005"
+  },
+  "anzsrc:401006": {
+   "name": "Systems engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401006"
+  },
+  "anzsrc:4011": {
+   "name": "Environmental engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4011"
+  },
+  "anzsrc:401101": {
+   "name": "Air pollution modelling and control",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401101"
+  },
+  "anzsrc:401103": {
+   "name": "Global and planetary environmental engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401103"
+  },
+  "anzsrc:401105": {
+   "name": "Life cycle assessment and industrial ecology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401105"
+  },
+  "anzsrc:401106": {
+   "name": "Waste management, reduction, reuse and recycling",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401106"
+  },
+  "anzsrc:4012": {
+   "name": "Fluid mechanics and thermal engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4012"
+  },
+  "anzsrc:401207": {
+   "name": "Fundamental and theoretical fluid dynamics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401207"
+  },
+  "anzsrc:401301": {
+   "name": "Cartography and digital mapping",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401301"
+  },
+  "anzsrc:401304": {
+   "name": "Photogrammetry and remote sensing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401304"
+  },
+  "anzsrc:401305": {
+   "name": "Satellite-based positioning",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401305"
+  },
+  "anzsrc:401306": {
+   "name": "Surveying (incl. hydrographic surveying)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401306"
+  },
+  "anzsrc:4014": {
+   "name": "Manufacturing engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4014"
+  },
+  "anzsrc:401404": {
+   "name": "Industrial engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401404"
+  },
+  "anzsrc:401413": {
+   "name": "Textile technology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401413"
+  },
+  "anzsrc:401502": {
+   "name": "Naval architecture",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401502"
+  },
+  "anzsrc:4016": {
+   "name": "Materials engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4016"
+  },
+  "anzsrc:401601": {
+   "name": "Ceramics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401601"
+  },
+  "anzsrc:401602": {
+   "name": "Composite and hybrid materials",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401602"
+  },
+  "anzsrc:401603": {
+   "name": "Compound semiconductors",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401603"
+  },
+  "anzsrc:401604": {
+   "name": "Elemental semiconductors",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401604"
+  },
+  "anzsrc:401605": {
+   "name": "Functional materials",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401605"
+  },
+  "anzsrc:401606": {
+   "name": "Glass",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401606"
+  },
+  "anzsrc:401607": {
+   "name": "Metals and alloy materials",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401607"
+  },
+  "anzsrc:401609": {
+   "name": "Polymers and plastics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401609"
+  },
+  "anzsrc:401610": {
+   "name": "Timber, pulp and paper",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401610"
+  },
+  "anzsrc:4017": {
+   "name": "Mechanical engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4017"
+  },
+  "anzsrc:401701": {
+   "name": "Acoustics and noise control (excl. architectural acoustics)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401701"
+  },
+  "anzsrc:401702": {
+   "name": "Dynamics, vibration and vibration control",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401702"
+  },
+  "anzsrc:401703": {
+   "name": "Energy generation, conversion and storage (excl. chemical and electrical)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401703"
+  },
+  "anzsrc:401705": {
+   "name": "Microelectromechanical systems (MEMS)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401705"
+  },
+  "anzsrc:401707": {
+   "name": "Solid mechanics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401707"
+  },
+  "anzsrc:401708": {
+   "name": "Tribology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401708"
+  },
+  "anzsrc:401805": {
+   "name": "Nanofabrication, growth and self assembly",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401805"
+  },
+  "anzsrc:401807": {
+   "name": "Nanomaterials",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401807"
+  },
+  "anzsrc:401810": {
+   "name": "Nanoscale characterisation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401810"
+  },
+  "anzsrc:4019": {
+   "name": "Resources engineering and extractive metallurgy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4019"
+  },
+  "anzsrc:401906": {
+   "name": "Nuclear engineering (incl. fuel enrichment and waste processing and storage)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401906"
+  },
+  "anzsrc:401907": {
+   "name": "Petroleum and reservoir engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401907"
+  },
+  "anzsrc:41": {
+   "name": "Environmental sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/41"
+  },
+  "anzsrc:4101": {
+   "name": "Climate change impacts and adaptation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4101"
+  },
+  "anzsrc:410102": {
+   "name": "Ecological impacts of climate change and ecological adaptation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410102"
+  },
+  "anzsrc:410201": {
+   "name": "Bioavailability and ecotoxicology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410201"
+  },
+  "anzsrc:410203": {
+   "name": "Ecosystem function",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410203"
+  },
+  "anzsrc:4103": {
+   "name": "Environmental biotechnology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4103"
+  },
+  "anzsrc:4104": {
+   "name": "Environmental management",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4104"
+  },
+  "anzsrc:410401": {
+   "name": "Conservation and biodiversity",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410401"
+  },
+  "anzsrc:410501": {
+   "name": "Environmental biogeochemistry",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410501"
+  },
+  "anzsrc:410502": {
+   "name": "Noise and wave pollution processes and measurement",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410502"
+  },
+  "anzsrc:410503": {
+   "name": "Groundwater quality processes and contaminated land assessment",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410503"
+  },
+  "anzsrc:410504": {
+   "name": "Surface water quality processes and contaminated sediment assessment",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/410504"
+  },
+  "anzsrc:4106": {
+   "name": "Soil sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4106"
+  },
+  "anzsrc:4201": {
+   "name": "Allied health and rehabilitation science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4201"
+  },
+  "anzsrc:4202": {
+   "name": "Epidemiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4202"
+  },
+  "anzsrc:420202": {
+   "name": "Disease surveillance",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420202"
+  },
+  "anzsrc:420204": {
+   "name": "Epidemiological methods",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420204"
+  },
+  "anzsrc:420205": {
+   "name": "Epidemiological modelling",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420205"
+  },
+  "anzsrc:4203": {
+   "name": "Health services and systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4203"
+  },
+  "anzsrc:4204": {
+   "name": "Midwifery",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4204"
+  },
+  "anzsrc:4205": {
+   "name": "Nursing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4205"
+  },
+  "anzsrc:4206": {
+   "name": "Public health",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4206"
+  },
+  "anzsrc:420602": {
+   "name": "Health equity",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420602"
+  },
+  "anzsrc:420603": {
+   "name": "Health promotion",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420603"
+  },
+  "anzsrc:420605": {
+   "name": "Preventative health care",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420605"
+  },
+  "anzsrc:420606": {
+   "name": "Social determinants of health",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420606"
+  },
+  "anzsrc:4207": {
+   "name": "Sports science and exercise",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4207"
+  },
+  "anzsrc:420701": {
+   "name": "Biomechanics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420701"
+  },
+  "anzsrc:420702": {
+   "name": "Exercise physiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420702"
+  },
+  "anzsrc:420703": {
+   "name": "Motor control",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/420703"
+  },
+  "anzsrc:4208": {
+   "name": "Traditional, complementary and integrative medicine",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4208"
+  },
+  "anzsrc:4301": {
+   "name": "Archaeology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4301"
+  },
+  "anzsrc:430101": {
+   "name": "Archaeological science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430101"
+  },
+  "anzsrc:430102": {
+   "name": "Archaeology of Asia, Africa and the Americas",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430102"
+  },
+  "anzsrc:430104": {
+   "name": "Archaeology of Europe, the Mediterranean and the Levant",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430104"
+  },
+  "anzsrc:430107": {
+   "name": "Historical archaeology (incl. industrial archaeology)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430107"
+  },
+  "anzsrc:430108": {
+   "name": "Maritime archaeology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430108"
+  },
+  "anzsrc:4302": {
+   "name": "Heritage, archive and museum studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4302"
+  },
+  "anzsrc:4303": {
+   "name": "Historical studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4303"
+  },
+  "anzsrc:430301": {
+   "name": "Asian history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430301"
+  },
+  "anzsrc:430303": {
+   "name": "Biography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430303"
+  },
+  "anzsrc:430304": {
+   "name": "British history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430304"
+  },
+  "anzsrc:430305": {
+   "name": "Classical Greek and Roman history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430305"
+  },
+  "anzsrc:430306": {
+   "name": "Digital history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430306"
+  },
+  "anzsrc:430307": {
+   "name": "Environmental history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430307"
+  },
+  "anzsrc:430308": {
+   "name": "European history (excl. British, classical Greek and Roman)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430308"
+  },
+  "anzsrc:430309": {
+   "name": "Gender history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430309"
+  },
+  "anzsrc:430310": {
+   "name": "Global and world history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430310"
+  },
+  "anzsrc:430311": {
+   "name": "Historical studies of crime",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430311"
+  },
+  "anzsrc:430312": {
+   "name": "Histories of race",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430312"
+  },
+  "anzsrc:430313": {
+   "name": "History of empires, imperialism and colonialism",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430313"
+  },
+  "anzsrc:430314": {
+   "name": "History of religion",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430314"
+  },
+  "anzsrc:430316": {
+   "name": "International history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430316"
+  },
+  "anzsrc:430318": {
+   "name": "Middle Eastern and North African history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430318"
+  },
+  "anzsrc:430319": {
+   "name": "Migration history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430319"
+  },
+  "anzsrc:430321": {
+   "name": "North American history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430321"
+  },
+  "anzsrc:430322": {
+   "name": "Sub-Saharan African history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430322"
+  },
+  "anzsrc:430323": {
+   "name": "Transnational history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430323"
+  },
+  "anzsrc:44": {
+   "name": "Human society",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/44"
+  },
+  "anzsrc:4401": {
+   "name": "Anthropology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4401"
+  },
+  "anzsrc:440103": {
+   "name": "Biological (physical) anthropology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440103"
+  },
+  "anzsrc:4402": {
+   "name": "Criminology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4402"
+  },
+  "anzsrc:440201": {
+   "name": "Causes and prevention of crime",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440201"
+  },
+  "anzsrc:440202": {
+   "name": "Correctional theory, offender treatment and rehabilitation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440202"
+  },
+  "anzsrc:440203": {
+   "name": "Courts and sentencing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440203"
+  },
+  "anzsrc:440207": {
+   "name": "Cybercrime",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440207"
+  },
+  "anzsrc:440210": {
+   "name": "Organised crime",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440210"
+  },
+  "anzsrc:440211": {
+   "name": "Police administration, procedures and practice",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440211"
+  },
+  "anzsrc:440219": {
+   "name": "White collar crime",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440219"
+  },
+  "anzsrc:4403": {
+   "name": "Demography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4403"
+  },
+  "anzsrc:4404": {
+   "name": "Development studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4404"
+  },
+  "anzsrc:4405": {
+   "name": "Gender studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4405"
+  },
+  "anzsrc:4406": {
+   "name": "Human geography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4406"
+  },
+  "anzsrc:440603": {
+   "name": "Economic geography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440603"
+  },
+  "anzsrc:440606": {
+   "name": "Political geography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440606"
+  },
+  "anzsrc:440607": {
+   "name": "Population geography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440607"
+  },
+  "anzsrc:440612": {
+   "name": "Urban geography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440612"
+  },
+  "anzsrc:4407": {
+   "name": "Policy and administration",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4407"
+  },
+  "anzsrc:4408": {
+   "name": "Political science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4408"
+  },
+  "anzsrc:440802": {
+   "name": "Citizenship",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440802"
+  },
+  "anzsrc:440803": {
+   "name": "Comparative government and politics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440803"
+  },
+  "anzsrc:440804": {
+   "name": "Defence studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440804"
+  },
+  "anzsrc:440805": {
+   "name": "Environmental politics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440805"
+  },
+  "anzsrc:440808": {
+   "name": "International relations",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440808"
+  },
+  "anzsrc:440810": {
+   "name": "Peace studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440810"
+  },
+  "anzsrc:440811": {
+   "name": "Political theory and political philosophy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/440811"
+  },
+  "anzsrc:4409": {
+   "name": "Social work",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4409"
+  },
+  "anzsrc:4410": {
+   "name": "Sociology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4410"
+  },
+  "anzsrc:441009": {
+   "name": "Sociology of family and relationships",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/441009"
+  },
+  "anzsrc:441012": {
+   "name": "Sociology of inequalities",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/441012"
+  },
+  "anzsrc:441014": {
+   "name": "Sociology of religion",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/441014"
+  },
+  "anzsrc:45": {
+   "name": "Indigenous studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/45"
+  },
+  "anzsrc:4601": {
+   "name": "Applied computing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4601"
+  },
+  "anzsrc:460101": {
+   "name": "Applications in arts and humanities",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460101"
+  },
+  "anzsrc:460102": {
+   "name": "Applications in health",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460102"
+  },
+  "anzsrc:460103": {
+   "name": "Applications in life sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460103"
+  },
+  "anzsrc:460104": {
+   "name": "Applications in physical sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460104"
+  },
+  "anzsrc:460106": {
+   "name": "Spatial data and applications",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460106"
+  },
+  "anzsrc:4602": {
+   "name": "Artificial intelligence",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4602"
+  },
+  "anzsrc:460202": {
+   "name": "Autonomous agents and multiagent systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460202"
+  },
+  "anzsrc:460205": {
+   "name": "Intelligent robotics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460205"
+  },
+  "anzsrc:460206": {
+   "name": "Knowledge representation and reasoning",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460206"
+  },
+  "anzsrc:460208": {
+   "name": "Natural language processing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460208"
+  },
+  "anzsrc:460304": {
+   "name": "Computer vision",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460304"
+  },
+  "anzsrc:460306": {
+   "name": "Image processing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460306"
+  },
+  "anzsrc:4604": {
+   "name": "Cybersecurity and privacy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4604"
+  },
+  "anzsrc:460401": {
+   "name": "Cryptography",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460401"
+  },
+  "anzsrc:460402": {
+   "name": "Data and information privacy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460402"
+  },
+  "anzsrc:460404": {
+   "name": "Digital forensics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460404"
+  },
+  "anzsrc:460405": {
+   "name": "Hardware security",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460405"
+  },
+  "anzsrc:460406": {
+   "name": "Software and application security",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460406"
+  },
+  "anzsrc:460407": {
+   "name": "System and network security",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460407"
+  },
+  "anzsrc:4605": {
+   "name": "Data management and data science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4605"
+  },
+  "anzsrc:460502": {
+   "name": "Data mining and knowledge discovery",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460502"
+  },
+  "anzsrc:460509": {
+   "name": "Query processing and optimisation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460509"
+  },
+  "anzsrc:460510": {
+   "name": "Recommender systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460510"
+  },
+  "anzsrc:4606": {
+   "name": "Distributed computing and systems software",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4606"
+  },
+  "anzsrc:460601": {
+   "name": "Cloud computing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460601"
+  },
+  "anzsrc:460603": {
+   "name": "Cyberphysical systems and internet of things",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460603"
+  },
+  "anzsrc:460604": {
+   "name": "Dependable systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460604"
+  },
+  "anzsrc:460605": {
+   "name": "Distributed systems and algorithms",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460605"
+  },
+  "anzsrc:460606": {
+   "name": "Energy-efficient computing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460606"
+  },
+  "anzsrc:460607": {
+   "name": "High performance computing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460607"
+  },
+  "anzsrc:460609": {
+   "name": "Networking and communications",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460609"
+  },
+  "anzsrc:460610": {
+   "name": "Operating systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460610"
+  },
+  "anzsrc:4607": {
+   "name": "Graphics, augmented reality and games",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4607"
+  },
+  "anzsrc:460702": {
+   "name": "Computer graphics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460702"
+  },
+  "anzsrc:460703": {
+   "name": "Entertainment and gaming",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460703"
+  },
+  "anzsrc:460708": {
+   "name": "Virtual and mixed reality",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460708"
+  },
+  "anzsrc:4608": {
+   "name": "Human-centred computing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4608"
+  },
+  "anzsrc:460805": {
+   "name": "Fairness, accountability, transparency, trust and ethics of computer systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460805"
+  },
+  "anzsrc:460806": {
+   "name": "Human-computer interaction",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460806"
+  },
+  "anzsrc:460807": {
+   "name": "Information visualisation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/460807"
+  },
+  "anzsrc:4609": {
+   "name": "Information systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4609"
+  },
+  "anzsrc:4610": {
+   "name": "Library and information studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4610"
+  },
+  "anzsrc:461103": {
+   "name": "Deep learning",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461103"
+  },
+  "anzsrc:461104": {
+   "name": "Neural networks",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461104"
+  },
+  "anzsrc:461105": {
+   "name": "Reinforcement learning",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461105"
+  },
+  "anzsrc:461106": {
+   "name": "Semi- and unsupervised learning",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461106"
+  },
+  "anzsrc:4612": {
+   "name": "Software engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4612"
+  },
+  "anzsrc:461203": {
+   "name": "Formal methods for software",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461203"
+  },
+  "anzsrc:461204": {
+   "name": "Programming languages",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461204"
+  },
+  "anzsrc:461205": {
+   "name": "Requirements engineering",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461205"
+  },
+  "anzsrc:461206": {
+   "name": "Software architecture",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461206"
+  },
+  "anzsrc:461208": {
+   "name": "Software testing, verification and validation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461208"
+  },
+  "anzsrc:4613": {
+   "name": "Theory of computation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4613"
+  },
+  "anzsrc:461301": {
+   "name": "Coding, information theory and compression",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461301"
+  },
+  "anzsrc:461305": {
+   "name": "Data structures and algorithms",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461305"
+  },
+  "anzsrc:461307": {
+   "name": "Quantum computation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/461307"
+  },
+  "anzsrc:4701": {
+   "name": "Communication and media studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4701"
+  },
+  "anzsrc:470101": {
+   "name": "Communication studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470101"
+  },
+  "anzsrc:470102": {
+   "name": "Communication technology and digital media studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470102"
+  },
+  "anzsrc:470105": {
+   "name": "Journalism studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470105"
+  },
+  "anzsrc:470106": {
+   "name": "Media industry studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470106"
+  },
+  "anzsrc:470108": {
+   "name": "Organisational, interpersonal and intercultural communication",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470108"
+  },
+  "anzsrc:4702": {
+   "name": "Cultural studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4702"
+  },
+  "anzsrc:4703": {
+   "name": "Language studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4703"
+  },
+  "anzsrc:470321": {
+   "name": "Translation and interpretation studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470321"
+  },
+  "anzsrc:4704": {
+   "name": "Linguistics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4704"
+  },
+  "anzsrc:470401": {
+   "name": "Applied linguistics and educational linguistics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470401"
+  },
+  "anzsrc:470402": {
+   "name": "Child language acquisition",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470402"
+  },
+  "anzsrc:470403": {
+   "name": "Computational linguistics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470403"
+  },
+  "anzsrc:470404": {
+   "name": "Corpus linguistics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470404"
+  },
+  "anzsrc:470405": {
+   "name": "Discourse and pragmatics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470405"
+  },
+  "anzsrc:470406": {
+   "name": "Historical, comparative and typological linguistics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470406"
+  },
+  "anzsrc:470408": {
+   "name": "Lexicography and semantics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470408"
+  },
+  "anzsrc:470409": {
+   "name": "Linguistic structures (incl. phonology, morphology and syntax)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470409"
+  },
+  "anzsrc:470410": {
+   "name": "Phonetics and speech science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470410"
+  },
+  "anzsrc:470411": {
+   "name": "Sociolinguistics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470411"
+  },
+  "anzsrc:4705": {
+   "name": "Literary studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4705"
+  },
+  "anzsrc:470503": {
+   "name": "Book history",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470503"
+  },
+  "anzsrc:470504": {
+   "name": "British and Irish literature",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470504"
+  },
+  "anzsrc:470506": {
+   "name": "Children's literature",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470506"
+  },
+  "anzsrc:470507": {
+   "name": "Comparative and transnational literature",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470507"
+  },
+  "anzsrc:470513": {
+   "name": "Latin and classical Greek literature",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470513"
+  },
+  "anzsrc:470514": {
+   "name": "Literary theory",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470514"
+  },
+  "anzsrc:470523": {
+   "name": "North American literature",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470523"
+  },
+  "anzsrc:470525": {
+   "name": "Other European literature",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470525"
+  },
+  "anzsrc:470527": {
+   "name": "Popular and genre literature",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470527"
+  },
+  "anzsrc:470528": {
+   "name": "Print culture",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/470528"
+  },
+  "anzsrc:48": {
+   "name": "Law and legal studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/48"
+  },
+  "anzsrc:480103": {
+   "name": "Corporations and associations law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480103"
+  },
+  "anzsrc:480104": {
+   "name": "Labour law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480104"
+  },
+  "anzsrc:4803": {
+   "name": "International and comparative law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4803"
+  },
+  "anzsrc:480401": {
+   "name": "Criminal law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480401"
+  },
+  "anzsrc:480402": {
+   "name": "Family law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480402"
+  },
+  "anzsrc:480408": {
+   "name": "Law, science and technology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480408"
+  },
+  "anzsrc:480410": {
+   "name": "Legal theory, jurisprudence and legal interpretation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480410"
+  },
+  "anzsrc:480412": {
+   "name": "Medical and health law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480412"
+  },
+  "anzsrc:4805": {
+   "name": "Legal systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4805"
+  },
+  "anzsrc:480502": {
+   "name": "Civil procedure",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480502"
+  },
+  "anzsrc:480503": {
+   "name": "Criminal procedure",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480503"
+  },
+  "anzsrc:480601": {
+   "name": "Contract law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480601"
+  },
+  "anzsrc:480602": {
+   "name": "Equity and trusts law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480602"
+  },
+  "anzsrc:480603": {
+   "name": "Intellectual property law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480603"
+  },
+  "anzsrc:480604": {
+   "name": "Property law (excl. intellectual property law)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480604"
+  },
+  "anzsrc:480605": {
+   "name": "Tort law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480605"
+  },
+  "anzsrc:480701": {
+   "name": "Administrative law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480701"
+  },
+  "anzsrc:480702": {
+   "name": "Constitutional law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480702"
+  },
+  "anzsrc:480703": {
+   "name": "Domestic human rights law",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480703"
+  },
+  "anzsrc:480706": {
+   "name": "Privacy and data rights",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/480706"
+  },
+  "anzsrc:5001": {
+   "name": "Applied ethics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5001"
+  },
+  "anzsrc:500106": {
+   "name": "Medical ethics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500106"
+  },
+  "anzsrc:500201": {
+   "name": "History and philosophy of engineering and technology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500201"
+  },
+  "anzsrc:500203": {
+   "name": "History and philosophy of medicine",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500203"
+  },
+  "anzsrc:500204": {
+   "name": "History and philosophy of science",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500204"
+  },
+  "anzsrc:500207": {
+   "name": "History of ideas",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500207"
+  },
+  "anzsrc:500208": {
+   "name": "History of philosophy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500208"
+  },
+  "anzsrc:5003": {
+   "name": "Philosophy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5003"
+  },
+  "anzsrc:500301": {
+   "name": "Aesthetics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500301"
+  },
+  "anzsrc:500302": {
+   "name": "Critical theory",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500302"
+  },
+  "anzsrc:500305": {
+   "name": "Epistemology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500305"
+  },
+  "anzsrc:500306": {
+   "name": "Ethical theory",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500306"
+  },
+  "anzsrc:500308": {
+   "name": "Logic",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500308"
+  },
+  "anzsrc:500309": {
+   "name": "Metaphysics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500309"
+  },
+  "anzsrc:500310": {
+   "name": "Phenomenology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500310"
+  },
+  "anzsrc:500312": {
+   "name": "Philosophy of cognition",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500312"
+  },
+  "anzsrc:500314": {
+   "name": "Philosophy of language",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500314"
+  },
+  "anzsrc:500315": {
+   "name": "Philosophy of mind (excl. cognition)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500315"
+  },
+  "anzsrc:500316": {
+   "name": "Philosophy of religion",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500316"
+  },
+  "anzsrc:500317": {
+   "name": "Philosophy of science (excl. history and philosophy of specific fields)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500317"
+  },
+  "anzsrc:500318": {
+   "name": "Philosophy of specific cultures (incl. comparative philosophy)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500318"
+  },
+  "anzsrc:500321": {
+   "name": "Social and political philosophy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500321"
+  },
+  "anzsrc:5004": {
+   "name": "Religious studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5004"
+  },
+  "anzsrc:500401": {
+   "name": "Christian studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500401"
+  },
+  "anzsrc:500402": {
+   "name": "Comparative religious studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500402"
+  },
+  "anzsrc:500403": {
+   "name": "Islamic studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500403"
+  },
+  "anzsrc:500404": {
+   "name": "Jewish studies",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500404"
+  },
+  "anzsrc:500406": {
+   "name": "Studies in eastern religious traditions",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500406"
+  },
+  "anzsrc:500407": {
+   "name": "Studies in religious traditions (excl. Eastern, Jewish, Christian and Islamic traditions)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500407"
+  },
+  "anzsrc:5101": {
+   "name": "Astronomical sciences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5101"
+  },
+  "anzsrc:510101": {
+   "name": "Astrobiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510101"
+  },
+  "anzsrc:510102": {
+   "name": "Astronomical instrumentation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510102"
+  },
+  "anzsrc:510103": {
+   "name": "Cosmology and extragalactic astronomy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510103"
+  },
+  "anzsrc:510104": {
+   "name": "Galactic astronomy",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510104"
+  },
+  "anzsrc:510105": {
+   "name": "General relativity and gravitational waves",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510105"
+  },
+  "anzsrc:510108": {
+   "name": "Solar physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510108"
+  },
+  "anzsrc:510109": {
+   "name": "Stellar astronomy and planetary systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510109"
+  },
+  "anzsrc:510201": {
+   "name": "Atomic and molecular physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510201"
+  },
+  "anzsrc:5103": {
+   "name": "Classical physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5103"
+  },
+  "anzsrc:510301": {
+   "name": "Acoustics and acoustical devices; waves",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510301"
+  },
+  "anzsrc:510302": {
+   "name": "Classical and physical optics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510302"
+  },
+  "anzsrc:510303": {
+   "name": "Electrostatics and electrodynamics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510303"
+  },
+  "anzsrc:510304": {
+   "name": "Thermodynamics and statistical physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510304"
+  },
+  "anzsrc:5104": {
+   "name": "Condensed matter physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5104"
+  },
+  "anzsrc:510405": {
+   "name": "Soft condensed matter",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510405"
+  },
+  "anzsrc:5105": {
+   "name": "Medical and biological physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5105"
+  },
+  "anzsrc:510501": {
+   "name": "Biological physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510501"
+  },
+  "anzsrc:510502": {
+   "name": "Medical physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510502"
+  },
+  "anzsrc:5106": {
+   "name": "Nuclear and plasma physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5106"
+  },
+  "anzsrc:510601": {
+   "name": "Nuclear physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510601"
+  },
+  "anzsrc:510602": {
+   "name": "Plasma physics; fusion plasmas; electrical discharges",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510602"
+  },
+  "anzsrc:5107": {
+   "name": "Particle and high energy physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5107"
+  },
+  "anzsrc:510702": {
+   "name": "Field theory and string theory",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510702"
+  },
+  "anzsrc:510703": {
+   "name": "Particle physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510703"
+  },
+  "anzsrc:5108": {
+   "name": "Quantum physics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5108"
+  },
+  "anzsrc:510802": {
+   "name": "Foundations of quantum mechanics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510802"
+  },
+  "anzsrc:510803": {
+   "name": "Quantum information, computation and communication",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510803"
+  },
+  "anzsrc:510902": {
+   "name": "Heliophysics and space weather",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510902"
+  },
+  "anzsrc:510905": {
+   "name": "Solar system planetary science (excl. planetary geology)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510905"
+  },
+  "anzsrc:510906": {
+   "name": "Space instrumentation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510906"
+  },
+  "anzsrc:5110": {
+   "name": "Synchrotrons and accelerators",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/5110"
+  },
+  "anzsrc:519901": {
+   "name": "Complex physical systems",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/519901"
+  },
+  "anzsrc:52": {
+   "name": "Psychology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/52"
+  },
+  "anzsrc:520101": {
+   "name": "Child and adolescent development",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520101"
+  },
+  "anzsrc:520102": {
+   "name": "Educational psychology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520102"
+  },
+  "anzsrc:520103": {
+   "name": "Forensic psychology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520103"
+  },
+  "anzsrc:520104": {
+   "name": "Industrial and organisational psychology (incl. human factors)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520104"
+  },
+  "anzsrc:520105": {
+   "name": "Psychological methodology, design and analysis",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520105"
+  },
+  "anzsrc:520106": {
+   "name": "Psychology of ageing",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520106"
+  },
+  "anzsrc:520108": {
+   "name": "Testing, assessment and psychometrics",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520108"
+  },
+  "anzsrc:520202": {
+   "name": "Behavioural neuroscience",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520202"
+  },
+  "anzsrc:520203": {
+   "name": "Cognitive neuroscience",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520203"
+  },
+  "anzsrc:520206": {
+   "name": "Psychophysiology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520206"
+  },
+  "anzsrc:520207": {
+   "name": "Social and affective neuroscience",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520207"
+  },
+  "anzsrc:520302": {
+   "name": "Clinical psychology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520302"
+  },
+  "anzsrc:520303": {
+   "name": "Counselling psychology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520303"
+  },
+  "anzsrc:520401": {
+   "name": "Cognition",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520401"
+  },
+  "anzsrc:520402": {
+   "name": "Decision making",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520402"
+  },
+  "anzsrc:520403": {
+   "name": "Learning, motivation and emotion",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520403"
+  },
+  "anzsrc:520404": {
+   "name": "Memory and attention",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520404"
+  },
+  "anzsrc:520405": {
+   "name": "Psycholinguistics (incl. speech production and comprehension)",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520405"
+  },
+  "anzsrc:520406": {
+   "name": "Sensory processes, perception and performance",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520406"
+  },
+  "anzsrc:520503": {
+   "name": "Personality and individual differences",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520503"
+  },
+  "anzsrc:520505": {
+   "name": "Social psychology",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520505"
+  },
+  "ccs:Access control": {
+   "name": "Access control"
+  },
+  "ccs:Animation": {
+   "name": "Animation"
+  },
+  "ccs:Application layer protocols": {
+   "name": "Application layer protocols"
+  },
+  "ccs:Applied computing": {
+   "name": "Applied computing"
+  },
+  "ccs:Architectures": {
+   "name": "Architectures"
+  },
+  "ccs:Arithmetic and datapath circuits": {
+   "name": "Arithmetic and datapath circuits"
+  },
+  "ccs:Artificial intelligence": {
+   "name": "Artificial intelligence"
+  },
+  "ccs:Authentication": {
+   "name": "Authentication"
+  },
+  "ccs:Communication hardware, interfaces and storage": {
+   "name": "Communication hardware, interfaces and storage"
+  },
+  "ccs:Compilers": {
+   "name": "Compilers"
+  },
+  "ccs:Computability": {
+   "name": "Computability"
+  },
+  "ccs:Computational complexity and cryptography": {
+   "name": "Computational complexity and cryptography"
+  },
+  "ccs:Computer graphics": {
+   "name": "Computer graphics"
+  },
+  "ccs:Concurrent programming languages": {
+   "name": "Concurrent programming languages"
+  },
+  "ccs:Cryptography": {
+   "name": "Cryptography"
+  },
+  "ccs:Data center networks": {
+   "name": "Data center networks"
+  },
+  "ccs:Data management systems": {
+   "name": "Data management systems"
+  },
+  "ccs:Data warehouses": {
+   "name": "Data warehouses"
+  },
+  "ccs:Database design and models": {
+   "name": "Database design and models"
+  },
+  "ccs:Database transaction processing": {
+   "name": "Database transaction processing"
+  },
+  "ccs:Design and analysis of algorithms": {
+   "name": "Design and analysis of algorithms"
+  },
+  "ccs:Designing software": {
+   "name": "Designing software"
+  },
+  "ccs:Development frameworks and environments": {
+   "name": "Development frameworks and environments"
+  },
+  "ccs:Distributed storage": {
+   "name": "Distributed storage"
+  },
+  "ccs:Distributed systems security": {
+   "name": "Distributed systems security"
+  },
+  "ccs:Dynamic memory": {
+   "name": "Dynamic memory"
+  },
+  "ccs:Economics of chip design and manufacturing": {
+   "name": "Economics of chip design and manufacturing"
+  },
+  "ccs:Electronic design automation": {
+   "name": "Electronic design automation"
+  },
+  "ccs:Embedded hardware": {
+   "name": "Embedded hardware"
+  },
+  "ccs:File systems management": {
+   "name": "File systems management"
+  },
+  "ccs:Formal languages and automata theory": {
+   "name": "Formal languages and automata theory"
+  },
+  "ccs:General programming languages": {
+   "name": "General programming languages"
+  },
+  "ccs:Generative and developmental approaches": {
+   "name": "Generative and developmental approaches"
+  },
+  "ccs:Graph algorithms analysis": {
+   "name": "Graph algorithms analysis"
+  },
+  "ccs:Human computer interaction (HCI)": {
+   "name": "Human computer interaction (HCI)"
+  },
+  "ccs:Information retrieval": {
+   "name": "Information retrieval"
+  },
+  "ccs:Input / output": {
+   "name": "Input / output"
+  },
+  "ccs:Intrusion/anomaly detection and malware mitigation": {
+   "name": "Intrusion/anomaly detection and malware mitigation"
+  },
+  "ccs:Knowledge representation and reasoning": {
+   "name": "Knowledge representation and reasoning"
+  },
+  "ccs:Link-layer protocols": {
+   "name": "Link-layer protocols"
+  },
+  "ccs:Logic circuits": {
+   "name": "Logic circuits"
+  },
+  "ccs:Machine learning": {
+   "name": "Machine learning"
+  },
+  "ccs:Memory management": {
+   "name": "Memory management"
+  },
+  "ccs:Multicore architectures": {
+   "name": "Multicore architectures"
+  },
+  "ccs:Naming and addressing": {
+   "name": "Naming and addressing"
+  },
+  "ccs:Natural language processing": {
+   "name": "Natural language processing"
+  },
+  "ccs:Network architectures": {
+   "name": "Network architectures"
+  },
+  "ccs:Network performance evaluation": {
+   "name": "Network performance evaluation"
+  },
+  "ccs:Network security": {
+   "name": "Network security"
+  },
+  "ccs:Networks": {
+   "name": "Networks"
+  },
+  "ccs:Operating systems": {
+   "name": "Operating systems"
+  },
+  "ccs:Other architectures": {
+   "name": "Other architectures"
+  },
+  "ccs:Parallel computing methodologies": {
+   "name": "Parallel computing methodologies"
+  },
+  "ccs:Pipeline computing": {
+   "name": "Pipeline computing"
+  },
+  "ccs:Power estimation and optimization": {
+   "name": "Power estimation and optimization"
+  },
+  "ccs:Process management": {
+   "name": "Process management"
+  },
+  "ccs:Processors and memory architectures": {
+   "name": "Processors and memory architectures"
+  },
+  "ccs:Query languages": {
+   "name": "Query languages"
+  },
+  "ccs:Real-time operating systems": {
+   "name": "Real-time operating systems"
+  },
+  "ccs:Record storage systems": {
+   "name": "Record storage systems"
+  },
+  "ccs:Relational database model": {
+   "name": "Relational database model"
+  },
+  "ccs:Robotics": {
+   "name": "Robotics"
+  },
+  "ccs:Routing protocols": {
+   "name": "Routing protocols"
+  },
+  "ccs:Runtime environments": {
+   "name": "Runtime environments"
+  },
+  "ccs:Scheduling": {
+   "name": "Scheduling"
+  },
+  "ccs:Search methodologies": {
+   "name": "Search methodologies"
+  },
+  "ccs:Security and privacy": {
+   "name": "Security and privacy"
+  },
+  "ccs:Security in hardware": {
+   "name": "Security in hardware"
+  },
+  "ccs:Semantics": {
+   "name": "Semantics"
+  },
+  "ccs:Semiconductor memory": {
+   "name": "Semiconductor memory"
+  },
+  "ccs:Serial architectures": {
+   "name": "Serial architectures"
+  },
+  "ccs:Single instruction, multiple data": {
+   "name": "Single instruction, multiple data"
+  },
+  "ccs:Social and professional topics": {
+   "name": "Social and professional topics"
+  },
+  "ccs:Software and its engineering": {
+   "name": "Software and its engineering"
+  },
+  "ccs:Software configuration management and version control systems": {
+   "name": "Software configuration management and version control systems"
+  },
+  "ccs:Software development process management": {
+   "name": "Software development process management"
+  },
+  "ccs:Software system structures": {
+   "name": "Software system structures"
+  },
+  "ccs:Superscalar architectures": {
+   "name": "Superscalar architectures"
+  },
+  "ccs:Synchronization": {
+   "name": "Synchronization"
+  },
+  "ccs:System administration": {
+   "name": "System administration"
+  },
+  "ccs:Theory of computation": {
+   "name": "Theory of computation"
+  },
+  "ccs:Transistors": {
+   "name": "Transistors"
+  },
+  "ccs:Transport protocols": {
+   "name": "Transport protocols"
+  },
+  "ccs:VLSI design manufacturing considerations": {
+   "name": "VLSI design manufacturing considerations"
+  },
+  "ccs:VLSI packaging": {
+   "name": "VLSI packaging"
+  },
+  "ccs:Very large scale integration design": {
+   "name": "Very large scale integration design"
+  },
+  "ccs:Virtual machines": {
+   "name": "Virtual machines"
+  },
+  "ccs:Virtual memory": {
+   "name": "Virtual memory"
+  },
+  "ccs:Wireless access networks": {
+   "name": "Wireless access networks"
+  },
+  "ccs:World Wide Web": {
+   "name": "World Wide Web"
+  },
+  "jel:B1": {
+   "name": "History of Economic Thought through 1925",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=B"
+  },
+  "jel:C1": {
+   "name": "Econometric and Statistical Methods and Methodology: General",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=C"
+  },
+  "jel:C7": {
+   "name": "Game Theory and Bargaining Theory",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=C"
+  },
+  "jel:D1": {
+   "name": "Household Behavior and Family Economics",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=D"
+  },
+  "jel:D2": {
+   "name": "Production and Organizations",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=D"
+  },
+  "jel:D4": {
+   "name": "Market Structure, Pricing, and Design",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=D"
+  },
+  "jel:D6": {
+   "name": "Welfare Economics",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=D"
+  },
+  "jel:D9": {
+   "name": "Micro-Based Behavioral Economics",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=D"
+  },
+  "jel:E1": {
+   "name": "General Aggregative Models",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=E"
+  },
+  "jel:E3": {
+   "name": "Prices, Business Fluctuations, and Cycles",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=E"
+  },
+  "jel:E4": {
+   "name": "Money and Interest Rates",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=E"
+  },
+  "jel:E5": {
+   "name": "Monetary Policy, Central Banking, and the Supply of Money and Credit",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=E"
+  },
+  "jel:F1": {
+   "name": "Trade",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=F"
+  },
+  "jel:F5": {
+   "name": "International Relations, National Security, and International Political Economy",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=F"
+  },
+  "jel:G1": {
+   "name": "General Financial Markets",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=G"
+  },
+  "jel:G2": {
+   "name": "Financial Institutions and Services",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=G"
+  },
+  "jel:G3": {
+   "name": "Corporate Finance and Governance",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=G"
+  },
+  "jel:G5": {
+   "name": "Household Finance",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=G"
+  },
+  "jel:H2": {
+   "name": "Taxation, Subsidies, and Revenue",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=H"
+  },
+  "jel:I3": {
+   "name": "Welfare, Well-Being, and Poverty",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=I"
+  },
+  "jel:J3": {
+   "name": "Wages, Compensation, and Labor Costs",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=J"
+  },
+  "jel:J5": {
+   "name": "Labor–Management Relations, Trade Unions, and Collective Bargaining",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=J"
+  },
+  "jel:L1": {
+   "name": "Market Structure, Firm Strategy, and Market Performance",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=L"
+  },
+  "jel:M3": {
+   "name": "Marketing and Advertising",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=M"
+  },
+  "jel:M4": {
+   "name": "Accounting and Auditing",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=M"
+  },
+  "jel:N1": {
+   "name": "Macroeconomics and Monetary Economics",
+   "url": "https://www.aeaweb.org/jel/guide/jel.php?class=N"
+  },
+  "lcc:D": {
+   "name": "History (General)"
+  },
+  "lcc:DA": {
+   "name": "Great Britain"
+  },
+  "lcc:DC": {
+   "name": "France, Andorra, Monaco"
+  },
+  "lcc:DE": {
+   "name": "Greco-Roman World"
+  },
+  "lcc:DF": {
+   "name": "Greece"
+  },
+  "lcc:DG": {
+   "name": "Italy, Malta"
+  },
+  "lcc:DL": {
+   "name": "Northern Europe, Scandinavia"
+  },
+  "lcc:DS": {
+   "name": "Asia"
+  },
+  "lcc:DT": {
+   "name": "Africa"
+  },
+  "lcc:E-F": {
+   "name": "History of the Americas"
+  },
+  "physh:2-dimensional systems": {
+   "name": "2-dimensional systems",
+   "url": "https://doi.org/10.29172/7a86b9d8-3162-4279-9ca5-90ebad07be7c"
+  },
+  "physh:Accelerators & Beams": {
+   "name": "Accelerators & Beams",
+   "url": "https://doi.org/10.29172/c3ec1cb0-fc2e-4669-a886-a82178c6ceda"
+  },
+  "physh:Acoustics": {
+   "name": "Acoustics",
+   "url": "https://doi.org/10.29172/40a5bd01-6544-4502-8321-458c33878bf3"
+  },
+  "physh:Atomic & molecular structure": {
+   "name": "Atomic & molecular structure",
+   "url": "https://doi.org/10.29172/30e65d01-6cd5-442b-889f-ddc0c3c28157"
+  },
+  "physh:Chaos & nonlinear dynamics": {
+   "name": "Chaos & nonlinear dynamics",
+   "url": "https://doi.org/10.29172/1ec03196-e8d2-40b7-891a-fc8e4a1cbbdb"
+  },
+  "physh:Classical electromagnetism": {
+   "name": "Classical electromagnetism",
+   "url": "https://doi.org/10.29172/8359ab1d-c3e9-4d53-bf7f-702075aaa8b0"
+  },
+  "physh:Classical mechanics": {
+   "name": "Classical mechanics",
+   "url": "https://doi.org/10.29172/b43baaca-e8a9-4440-a55f-9f2a3459e510"
+  },
+  "physh:Classical optics": {
+   "name": "Classical optics",
+   "url": "https://doi.org/10.29172/42791fef-2a1a-4002-81dd-c04d56ae9618"
+  },
+  "physh:Classical statistical mechanics": {
+   "name": "Classical statistical mechanics",
+   "url": "https://doi.org/10.29172/465c2601-2756-41b3-8518-ca6f24f11411"
+  },
+  "physh:Condensed Matter, Materials & Applied Physics": {
+   "name": "Condensed Matter, Materials & Applied Physics",
+   "url": "https://doi.org/10.29172/a48f173e-6459-4642-a711-a6e731807625"
+  },
+  "physh:Cryogenics": {
+   "name": "Cryogenics",
+   "url": "https://doi.org/10.29172/22b17e02-28a0-4b88-ae3b-2520aa22cfb9"
+  },
+  "physh:Crystal structures": {
+   "name": "Crystal structures",
+   "url": "https://doi.org/10.29172/6af5be88-489f-4a50-9abf-998e8912254a"
+  },
+  "physh:Elasticity": {
+   "name": "Elasticity",
+   "url": "https://doi.org/10.29172/e085ebce-3a96-4bf8-ad67-054c2a4f7e73"
+  },
+  "physh:Electrical conductivity": {
+   "name": "Electrical conductivity",
+   "url": "https://doi.org/10.29172/21992cc9-b289-4c96-8daa-2f131e29fb0c"
+  },
+  "physh:Electromagnetic wave theory": {
+   "name": "Electromagnetic wave theory",
+   "url": "https://doi.org/10.29172/563e244d-b08e-437d-880a-3e03e3b08ca7"
+  },
+  "physh:Electronic structure": {
+   "name": "Electronic structure",
+   "url": "https://doi.org/10.29172/9e019803-f9d8-4802-b1ac-d2c035d9508f"
+  },
+  "physh:Entropy": {
+   "name": "Entropy",
+   "url": "https://doi.org/10.29172/5cbf417b-4973-4970-94eb-b0f2f418dc74"
+  },
+  "physh:Etching": {
+   "name": "Etching",
+   "url": "https://doi.org/10.29172/935c0a7f-c1a4-4b15-8fb8-0ff6481e1935"
+  },
+  "physh:Fission": {
+   "name": "Fission",
+   "url": "https://doi.org/10.29172/6080ec71-e7c6-45fd-9184-60285aafae40"
+  },
+  "physh:Fluid Dynamics": {
+   "name": "Fluid Dynamics",
+   "url": "https://doi.org/10.29172/512fd433-7b6d-4535-bb60-78f3bf431bc3"
+  },
+  "physh:Fracture": {
+   "name": "Fracture",
+   "url": "https://doi.org/10.29172/a246d7fc-29fc-400a-adad-45f2a4738994"
+  },
+  "physh:General relativity": {
+   "name": "General relativity",
+   "url": "https://doi.org/10.29172/6287ac05-d956-4c3c-9882-8ea7a798f964"
+  },
+  "physh:Gravitation, Cosmology & Astrophysics": {
+   "name": "Gravitation, Cosmology & Astrophysics",
+   "url": "https://doi.org/10.29172/0f4313da-ec73-46f5-b24f-521a1fcb6db7"
+  },
+  "physh:Gravitational waves": {
+   "name": "Gravitational waves",
+   "url": "https://doi.org/10.29172/453f63ad-c881-451c-b024-5d2b5aab7199"
+  },
+  "physh:Hamiltonian systems": {
+   "name": "Hamiltonian systems",
+   "url": "https://doi.org/10.29172/1384cf6f-6b2c-4bc6-ab8f-60f200af3eed"
+  },
+  "physh:Ion implantation": {
+   "name": "Ion implantation",
+   "url": "https://doi.org/10.29172/8e4d9f2c-45f2-4e5c-b910-33b1d819a545"
+  },
+  "physh:Kinetic theory": {
+   "name": "Kinetic theory",
+   "url": "https://doi.org/10.29172/99934578-7c4c-4b59-9edd-cd7dc8988a58"
+  },
+  "physh:Lagrangian dynamics": {
+   "name": "Lagrangian dynamics",
+   "url": "https://doi.org/10.29172/db028e42-1084-4ec9-8243-e03ccf74e026"
+  },
+  "physh:Lasers": {
+   "name": "Lasers",
+   "url": "https://doi.org/10.29172/dfb4980b-4281-4a8f-830b-8822ca3477ba"
+  },
+  "physh:Lithography": {
+   "name": "Lithography",
+   "url": "https://doi.org/10.29172/8fb12d19-b24e-4e37-b3d2-63abf78d4b4f"
+  },
+  "physh:Magnetism": {
+   "name": "Magnetism",
+   "url": "https://doi.org/10.29172/b35238d0-83c7-4412-b293-c7d42fa92c62"
+  },
+  "physh:Networks": {
+   "name": "Networks",
+   "url": "https://doi.org/10.29172/c9174048-b368-4b5b-b065-20094708fa4d"
+  },
+  "physh:Nuclear structure & decays": {
+   "name": "Nuclear structure & decays",
+   "url": "https://doi.org/10.29172/1cf75de2-e14b-41cd-b733-8f704652db33"
+  },
+  "physh:Optical microscopy": {
+   "name": "Optical microscopy",
+   "url": "https://doi.org/10.29172/a40cc113-e132-471a-bb1b-2d29d8248a64"
+  },
+  "physh:Optics & lasers": {
+   "name": "Optics & lasers",
+   "url": "https://doi.org/10.29172/23cdcd6b-ae22-4b6d-92cd-24a9a8bd0577"
+  },
+  "physh:Particles & Fields": {
+   "name": "Particles & Fields",
+   "url": "https://doi.org/10.29172/9f5c878e-b7b7-4030-bdb9-21a24ad97422"
+  },
+  "physh:Phase transitions": {
+   "name": "Phase transitions",
+   "url": "https://doi.org/10.29172/f2a9db78-1651-4a94-b66e-3e3d72056760"
+  },
+  "physh:Plasma Physics": {
+   "name": "Plasma Physics",
+   "url": "https://doi.org/10.29172/5375b253-b0a1-4ece-bb50-4c34ea7218bd"
+  },
+  "physh:Polymers & Soft Matter": {
+   "name": "Polymers & Soft Matter",
+   "url": "https://doi.org/10.29172/2bd35371-7fda-477a-8e1a-c346c797a232"
+  },
+  "physh:Quantum entanglement": {
+   "name": "Quantum entanglement",
+   "url": "https://doi.org/10.29172/5de0faa9-608e-450b-8d04-5aa4219dad8d"
+  },
+  "physh:Quantum formalism": {
+   "name": "Quantum formalism",
+   "url": "https://doi.org/10.29172/4d51cd7d-ac58-4f1e-a07d-191986546ede"
+  },
+  "physh:Quantum gravity": {
+   "name": "Quantum gravity",
+   "url": "https://doi.org/10.29172/6d5b9a32-cad0-4d9f-a837-b0f239f5cdc6"
+  },
+  "physh:Radiation detectors": {
+   "name": "Radiation detectors",
+   "url": "https://doi.org/10.29172/f27a3e9c-1897-4ee8-9270-edd2d637fe86"
+  },
+  "physh:Semiconductors": {
+   "name": "Semiconductors",
+   "url": "https://doi.org/10.29172/12721ec5-11d3-484a-9ea9-a7bea1986722"
+  },
+  "physh:Special relativity": {
+   "name": "Special relativity",
+   "url": "https://doi.org/10.29172/661293d0-1ffe-42d0-87fa-4c769446ecf8"
+  },
+  "physh:Spectroscopy": {
+   "name": "Spectroscopy",
+   "url": "https://doi.org/10.29172/d8d9518f-91ee-40ab-9529-2c3f98431a0f"
+  },
+  "physh:Superconductivity": {
+   "name": "Superconductivity",
+   "url": "https://doi.org/10.29172/ca8ddaad-441c-481c-93b3-65f46125fb93"
+  },
+  "physh:Temperature": {
+   "name": "Temperature",
+   "url": "https://doi.org/10.29172/6e0b1993-5af9-4ebe-8b3d-54134808f5ad"
+  },
+  "physh:Thermodynamics": {
+   "name": "Thermodynamics",
+   "url": "https://doi.org/10.29172/609a2adc-099f-463f-9e2a-dd85c0101044"
+  },
+  "physh:Topological phases of matter": {
+   "name": "Topological phases of matter",
+   "url": "https://doi.org/10.29172/bfe403ee-cd34-466b-b8bf-f90b4d4431fc"
+  },
+  "physh:Turbulence": {
+   "name": "Turbulence",
+   "url": "https://doi.org/10.29172/062f0300-c33d-4782-b24c-43996b0469f3"
+  },
+  "uat:Astrobiology": {
+   "name": "Astrobiology",
+   "url": "http://astrothesaurus.org/uat/74"
+  },
+  "uat:Black holes": {
+   "name": "Black holes",
+   "url": "http://astrothesaurus.org/uat/162"
+  },
+  "uat:Celestial mechanics": {
+   "name": "Celestial mechanics",
+   "url": "http://astrothesaurus.org/uat/211"
+  },
+  "uat:Cosmology": {
+   "name": "Cosmology",
+   "url": "http://astrothesaurus.org/uat/343"
+  },
+  "uat:Exoplanet astronomy": {
+   "name": "Exoplanet astronomy",
+   "url": "http://astrothesaurus.org/uat/486"
+  },
+  "uat:Galaxies": {
+   "name": "Galaxies",
+   "url": "http://astrothesaurus.org/uat/573"
+  },
+  "uat:Interstellar medium": {
+   "name": "Interstellar medium",
+   "url": "http://astrothesaurus.org/uat/847"
+  },
+  "uat:Observational astronomy": {
+   "name": "Observational astronomy",
+   "url": "http://astrothesaurus.org/uat/1145"
+  },
+  "uat:Relativistic mechanics": {
+   "name": "Relativistic mechanics",
+   "url": "http://astrothesaurus.org/uat/1391"
+  },
+  "uat:Relativity": {
+   "name": "Relativity",
+   "url": "http://astrothesaurus.org/uat/1393"
+  },
+  "uat:Solar physics": {
+   "name": "Solar physics",
+   "url": "http://astrothesaurus.org/uat/1476"
+  },
+  "uat:Solar system astronomy": {
+   "name": "Solar system astronomy",
+   "url": "http://astrothesaurus.org/uat/1529"
+  },
+  "uat:Space weather": {
+   "name": "Space weather",
+   "url": "http://astrothesaurus.org/uat/2037"
+  },
+  "uat:Stellar astronomy": {
+   "name": "Stellar astronomy",
+   "url": "http://astrothesaurus.org/uat/1583"
+  }
+ }
+}

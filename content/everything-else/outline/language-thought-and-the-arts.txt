@@ -1,0 +1,82 @@
+# language-thought-and-the-arts | Language, thought and the arts
+## philosophy | Philosophy | anzsrc:5003
+- Knowledge | anzsrc:500305 | What knowledge is; Scepticism; Justification; Perception as knowledge; Testimony; Truth
+- Reality | anzsrc:500309 | Existence; Time in philosophy; Causation; Free will; Personal identity; Possible worlds; Universals
+- Mind and consciousness | anzsrc:500315 + anzsrc:500312 | The mind-body problem; Qualia; Can machines think; Other minds; Intentionality
+- Ethics | anzsrc:500306 | Consequences; Duty; Virtue; Moral relativism; Trolley problems; Moral status of animals
+- Ethics in practice | anzsrc:5001 | Bioethics; Business ethics; Ethics of technology; Environmental ethics; War ethics; Future generations
+- Argument and logic in words | anzsrc:500308 | Valid arguments; Fallacies; Paradoxes; Informal reasoning; Thought experiments
+- Political philosophy | anzsrc:500321 | Justice; Liberty; The social contract; Equality; Authority; Property in philosophy
+- Philosophy of science | anzsrc:500317 | Induction; Falsification; Scientific revolutions; Realism; What counts as science
+- Philosophy of language | anzsrc:500314 | Meaning; Reference; Speech acts; Vagueness; Private language
+- Beauty and art | anzsrc:500301 | What art is; Taste; The sublime; Fiction and emotion; Forgeries
+- Ancient philosophy | anzsrc:500208 | Socrates; Plato; Aristotle; Stoics; Epicureans; Sceptics
+- Medieval to modern philosophy | anzsrc:500208 | Aquinas; Descartes; Hume; Kant; Hegel; Nietzsche; Wittgenstein
+- Philosophy around the world | anzsrc:500318 | Confucius; Daoism; Indian philosophy; Buddhist philosophy; African philosophy; Islamic philosophy
+- Existence and experience | anzsrc:500310 + anzsrc:500302 | Existentialism; Phenomenology; The absurd; Critical theory; Feminist philosophy
+## language | Language | anzsrc:4704
+- Sounds of speech | anzsrc:470410 | Vowels and consonants; The phonetic alphabet; Tone languages; Accents; Stress and rhythm of speech
+- Grammar | anzsrc:470409 | Parts of speech; Sentence structure; Word formation; Cases and agreement; Tense and aspect; Universal grammar
+- Meaning | anzsrc:470408 | Word meaning; Ambiguity; Metaphor; Dictionaries; Synonyms and sense
+- Language in use | anzsrc:470405 | Politeness; Implication; Conversation; Irony; Stories in talk
+- How languages change | anzsrc:470406 | Sound change; Language families; Indo-European; Borrowed words; Etymology; Language death; Rebuilding lost languages
+- Language and society | anzsrc:470411 | Dialects; Slang; Prestige and prejudice; Multilingual societies; Pidgins and creoles; Language policy
+- Writing systems | - | Alphabets; Chinese characters; Cuneiform; Syllabaries; Undeciphered scripts; Spelling; Punctuation
+- Learning a language | anzsrc:470401 + anzsrc:470402 | How children learn to speak; Second languages; Vocabulary learning; Pronunciation; Immersion
+- Languages of the world | anzsrc:4703 | English; Romance languages; Chinese; Arabic; Japanese; Hindi and Urdu; Latin; African languages; Sign languages; Invented languages
+- Translation | anzsrc:470321 | Translating literature; Interpreting; Untranslatable words; Machine translation in use; Famous translations
+- Language by computer | anzsrc:470403 + anzsrc:470404 | Corpora; Word frequency; Automatic parsing; Speech technology; Authorship detection
+## literature | Literature | anzsrc:4705
+- Novels | - | The rise of the novel; Realism in fiction; Modernist novels; Narrators; Character; Plot
+- Poetry | - | Metre and rhyme; The sonnet; Epic poems; Imagery; Free verse; Haiku
+- Drama | anzsrc:360403 | Greek tragedy; Shakespeare; Comedy; Modern plays; Reading a play
+- Myths and stories | - | Greek myths; Norse myths; Folk tales; Creation stories; Heroes; Fables; Arthurian legend
+- British and Irish literature | anzsrc:470504 | Chaucer; Milton; Jane Austen; Dickens; The Romantics; Joyce; Contemporary British writing
+- American literature | anzsrc:470523 | Melville; Whitman and Dickinson; Mark Twain; The Harlem Renaissance; Toni Morrison
+- European literature | anzsrc:470525 | Dante; Cervantes; Goethe; French novels; Tolstoy and Dostoevsky; Kafka
+- Literature of Asia, Africa and Latin America | anzsrc:470507 | The Tale of Genji; Chinese classics; Sanskrit epics; The Thousand and One Nights; African novels; Magic realism
+- Classical literature | anzsrc:470513 | Homer; Virgil; Ovid; Sappho; Greek historians
+- Genre fiction | anzsrc:470527 | Science fiction; Fantasy; Detective stories; Horror; Romance; Thrillers
+- Children's books | anzsrc:470506 | Fairy tales; Picture books; Classic children's novels; Young adult fiction; Comics and graphic novels
+- Reading and criticism | anzsrc:470514 | Close reading; Schools of criticism; Symbolism; Banned books; The canon
+- Writing | anzsrc:3602 | Story structure; Dialogue; Editing; Essays; Screenwriting; Technical writing; Getting published
+- Books as objects | anzsrc:470503 + anzsrc:470528 | Manuscripts; The printing press and books; Libraries through time; Bookbinding; Paperbacks
+## music | Music | anzsrc:3603
+- Rhythm and harmony | - | Beat and metre; Scales and modes; Intervals; Chords; Chord progressions; Counterpoint; Reading notation; Tuning systems
+- Melody and form | anzsrc:360302 | Melody; Sonata form; Songs and verses; Theme and variations; Improvisation; Composing; Orchestration
+- Instruments | - | Strings; Woodwind; Brass; Percussion; Piano and keyboards; Guitar; The voice; How instruments make sound
+- Playing and performing | anzsrc:360304 | Practising; Conducting; Ensembles; Interpretation; Stage fright; Sight-reading
+- Music history | anzsrc:360306 | Medieval and Renaissance music; Baroque; Mozart and Beethoven; Romantic music; Twentieth-century classical; Opera; Minimalism
+- Jazz, rock and pop | - | Blues; Jazz; Rock and roll; Hip-hop; Electronic music; Soul and funk; Musicals
+- Music around the world | anzsrc:360306 | Indian classical music; Gamelan; West African drumming; Flamenco; Folk music; Reggae
+- Recording and technology | anzsrc:360305 | Synthesisers; Recording studios; Mixing; Sampling; Microphones in music; Digital audio
+- Music and the mind | anzsrc:360301 | Why music moves us; Absolute pitch; Musical memory; Earworms; Music and movement
+- Learning and teaching music | anzsrc:360303 | Ear training; Learning an instrument; Music theory exams; Music for children
+## visual-arts-and-design | Visual arts and design | anzsrc:3606 + anzsrc:3303
+- Painting | anzsrc:360602 | Oil and watercolour; Perspective; Colour in painting; Composition; Portraits; Landscape painting; Murals
+- Drawing and printmaking | anzsrc:360602 | Drawing from life; Shading; Anatomy for artists; Etching and woodcut; Lithographs; Calligraphy
+- Sculpture | anzsrc:360602 | Carving; Bronze casting; Modern sculpture; Installations; Public monuments
+- Art history | anzsrc:360102 | Ancient art; Renaissance masters; Baroque art; Impressionism; Cubism; Surrealism; Abstract art; Contemporary art
+- Art around the world | anzsrc:360104 | Islamic art; Chinese painting; Japanese prints; African sculpture; Indigenous art; Indian art
+- Looking at and judging art | anzsrc:360103 + anzsrc:360101 | Reading a painting; Symbols in art; Art markets; Fakes; Conservation of paintings
+- Architecture of buildings | anzsrc:3301 | Classical orders; Gothic cathedrals; Modernism; Skyscraper design; Houses; Sustainable buildings; Landscape architecture; Interiors
+- Photography and film | anzsrc:360604 | Exposure; Lenses in photography; Lighting; Composition in photographs; Darkroom work; Famous photographers
+- Design | anzsrc:330304 | Product design; Typography; Graphic design; Fashion design; Furniture; Interaction design; Bauhaus; Design thinking
+- Crafts | anzsrc:360601 | Pottery; Woodworking; Weaving; Jewellery; Glassblowing; Origami; Knitting
+- Digital art and animation | anzsrc:360503 + anzsrc:360502 | Digital painting; 3D modelling; Generative art; Drawn animation; Visual effects; Game art
+## performing-arts-and-film | Performing arts and film | anzsrc:3604 + anzsrc:3605
+- Theatre | anzsrc:360403 | Acting; Directing; Stage design; Improvised theatre; Theatre around the world; Puppetry
+- Dance | anzsrc:360402 | Ballet; Contemporary dance; Ballroom; Street dance; Folk dance; Choreography
+- Film | anzsrc:360501 | Film language; Editing film; Cinematography; Film sound; Genres of film; Great directors; World cinema
+- Television and radio drama | anzsrc:360505 | Series storytelling; Documentary; Comedy on screen; Radio drama
+- Video games as art | anzsrc:360504 | Interactive stories; Level design; Game music; History of games
+- Comedy, circus and magic | - | Stand-up; Clowning; Circus skills; Stage magic
+## religion-and-belief | Religion and belief | anzsrc:5004
+- Christianity | anzsrc:500401 | The Bible; Early church; Catholic, Orthodox and Protestant; Saints; Christian worship; Theology
+- Islam | anzsrc:500403 | The Qur'an; The five pillars; Sunni and Shia; Islamic law; Sufism
+- Judaism | anzsrc:500404 | The Torah; Talmud; Jewish festivals; Branches of Judaism; Kabbalah
+- Hinduism, Sikhism and Jainism | anzsrc:500406 | The Vedas; Gods and avatars; The Bhagavad Gita; Sikh gurus; Jain ethics; Yoga
+- Buddhism | anzsrc:500406 | The Buddha; The four noble truths; Theravada and Mahayana; Zen; Tibetan Buddhism; Meditation
+- Religions of East Asia | anzsrc:500406 | Daoist practice; Confucian ritual; Shinto; Folk religion; Ancestors
+- Other and ancient traditions | anzsrc:500407 | Greek and Roman religion; Egyptian religion; Zoroastrianism; Traditional African religions; Paganism; Baha'i
+- Comparing and questioning religion | anzsrc:500402 + anzsrc:500316 | Arguments about God; The problem of evil; Atheism; Religious experience; Science and religion

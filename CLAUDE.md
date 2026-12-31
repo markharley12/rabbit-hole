@@ -21,8 +21,9 @@ marking, no Capacitor yet. What is where:
   pure, tested geometry; `MapView.tsx` only draws. `src/components/`: top bar and sheet.
 - **One map from two files** (31 Dec 2026; Mark: "why wouldn't maths just be a bubble on the one unified map?"): `schema/subjects.json`
   lists the files, each with its own `public/content/<id>/map.json` and `content/<id>/` folder; the app, validator and server all read it.
-  `everything-else` is the whole map: its root is home and its children are ten subjects (55 areas, written by hand, so its `totals` must
-  be kept right: the validator checks). `maths` hangs under it as the eleventh (`under`). Joined only in the app (`joinParts` in
+  `everything-else` is the whole map: its root is home and its children are ten subjects (86 areas, 737 sections, 4,060 topics), built by
+  `tools/build_subjects_map.py` (`npm run build:subjects`) from the outlines in `content/everything-else/outline/`: edit those, never the map. The arrangement
+  is ours; `matches` names the closest published category (ANZSRC 2020 for all, plus ACM CCS, PhySH, UAT, JEL, LCC; `categories.json`). Ids must never be lost: the tool refuses. `maths` hangs under it as the eleventh (`under`). Joined only in the app (`joinParts` in
   `src/subjects.ts`, `layoutWhole` in `src/map/layout.ts`: each subject is packed on its own and scaled into its bubble, so any of them
   can be made as deep as maths by adding `children`, or given a file of its own). The folder names are storage only and never shown.
   Node ids are unique across files, because an address names a node and not its file. `make`: whether the server builds courses there.

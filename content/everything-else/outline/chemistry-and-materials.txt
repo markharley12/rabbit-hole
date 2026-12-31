@@ -1,0 +1,60 @@
+# chemistry-and-materials | Chemistry and materials
+## atoms-and-bonding | Atoms and bonding | anzsrc:3402
+- Atoms and electrons | anzsrc:340704 | Atomic structure; Electron shells; Orbitals in chemistry; Isotopes in chemistry; Flame colours
+- The periodic table | anzsrc:340205 | Periodic trends; Groups and families; Noble gases; Halogens; Alkali metals; How the elements were found; Naming new elements
+- Chemical bonds | - | Ionic bonds; Covalent bonds; Metallic bonds; Electronegativity; Hydrogen bonds; Weak forces between molecules
+- Molecular shape | anzsrc:340701 | Electron-pair repulsion; Hybrid orbitals; Molecular orbitals; Polarity; Mirror-image molecules
+- Counting and measuring chemicals | - | The mole; Chemical formulas; Balancing equations; Concentration; Limiting reagents
+- States and solutions | anzsrc:340608 | Solubility; Crystals from solution; Boiling point changes; Osmosis; Supercritical fluids
+## chemical-reactions | Chemical reactions | anzsrc:3406
+- Energy in reactions | anzsrc:340602 | Exothermic and endothermic; Enthalpy; Free energy in reactions; Explosives; Calorimetry; Combustion
+- Reaction rates | anzsrc:340607 | Rate laws; Activation energy; Temperature and speed; Reaction mechanisms; Chain reactions in chemistry
+- Catalysis | anzsrc:340601 | How catalysts work; Surface catalysts; Enzymes as catalysts; Catalytic converters as chemistry; Zeolites
+- Equilibrium | - | Reversible reactions; Le Chatelier's principle; Equilibrium constants; Solubility products; The Haber process
+- Acids and bases | - | pH; Strong and weak acids; Buffers; Titration; Indicators; Acid rain chemistry
+- Oxidation and reduction | anzsrc:340604 | Oxidation numbers; Rusting; Electrochemical cells; Electrolysis; Electroplating; Batteries as chemistry
+- Light and chemistry | anzsrc:340606 | Photochemical reactions; Photography chemistry; Glow sticks; Sunscreen; Ozone chemistry
+- Surfaces and colloids | anzsrc:340603 | Soap and detergent; Emulsions; Adsorption; Foams as chemistry; Nanoparticles in liquids
+## inorganic-chemistry | Inorganic chemistry | anzsrc:3402
+- Transition metals | anzsrc:340211 | Coordination compounds; Colour of metal complexes; Crystal field theory; Ligands; Magnetism of complexes
+- Main-group elements | anzsrc:340208 | Silicon and silicates; Nitrogen and phosphorus; Sulphur; Boron; Hydrogen
+- Metals bonded to carbon | anzsrc:340209 | Organometallic catalysts; Grignard reagents; Ferrocene; Industrial organometallics
+- Rare earths and actinides | anzsrc:340203 | Lanthanides; Uranium chemistry; Magnets and phosphors; Separating rare earths
+- Solids and frameworks | anzsrc:340210 + anzsrc:340207 | Crystal growth; Perovskites; Porous frameworks; Ionic conductors; Pigments
+- Metals in living things | anzsrc:340201 | Haemoglobin and iron; Chlorophyll and magnesium; Metal enzymes; Metal poisoning
+## organic-chemistry | Organic chemistry | anzsrc:3405
+- Carbon compounds | - | Alkanes; Alkenes and alkynes; Aromatic compounds; Alcohols and ethers; Aldehydes and ketones; Acids and esters; Amines; Naming molecules
+- Organic reactions | anzsrc:340505 | Curly arrows; Substitution; Elimination; Addition; Carbonyl reactions; Radicals; Rearrangements
+- Making molecules | anzsrc:340503 | Planning a synthesis; Protecting groups; Coupling reactions; Making one mirror image; Famous total syntheses
+- Natural products | anzsrc:340502 | Scents and flavours; Alkaloids; Steroids; Dyes from nature; Poisons and venoms
+- Polymers and plastics | anzsrc:340306 | How polymers form; Polyethylene and friends; Nylon and polyester; Rubber; Biodegradable plastics; Recycling plastics
+- Medicines as molecules | anzsrc:3404 | Finding drug molecules; Shape and binding; Making aspirin; Antibiotics as molecules; Structure and activity
+- Greener chemistry | anzsrc:340504 | Safer solvents; Atom economy; Bio-based chemicals; Waste in chemical plants
+## chemistry-of-life | Chemistry of life | anzsrc:340401
+- Amino acids and proteins | anzsrc:340407 | Peptide bonds; Protein folding as chemistry; Enzyme mechanisms; Denaturing
+- Sugars and fats | anzsrc:340405 | Simple sugars; Starch and cellulose; Fatty acids; Soaps from fats; Cholesterol
+- Nucleic acids | anzsrc:340403 | Bases and backbones; The double helix as chemistry; RNA chemistry; Making DNA in the lab
+- Chemistry inside cells | - | ATP; Oxidation of food; Photosynthesis as chemistry; Vitamins as cofactors
+- Chemistry of food and drink | anzsrc:300602 | Browning reactions; Taste and smell molecules; Fermenting alcohol; Coffee and tea; Preservatives
+## analytical-chemistry | Measuring and analysing | anzsrc:3401
+- Separating mixtures | anzsrc:340109 | Paper and gas chromatography; Liquid chromatography; Electrophoresis; Distillation in the lab; Crystallising
+- Mass spectrometry | anzsrc:340105 | Ionising molecules; Mass to charge; Isotope patterns; Tandem methods; Uses in forensics
+- Spectra of molecules | anzsrc:340101 | Infrared; Nuclear magnetic resonance; Ultraviolet and visible; Atomic absorption; X-ray fluorescence
+- Finding a crystal's structure | anzsrc:340202 | X-ray crystallography; Electron crystallography; Powder patterns; Reading a crystal structure
+- Tests and sensors | anzsrc:340108 | Colour tests; Glucose meters; Breath tests; Test strips; Gas sensors
+- Forensic chemistry | anzsrc:349901 | Drug testing; Explosives residue; Ink and paint; Poison detection; Arson
+- Accuracy in the lab | anzsrc:340107 | Blanks and standards; Errors in measurement; Detection limits; Lab safety
+## theoretical-chemistry | Theory and simulation | anzsrc:3407
+- Quantum chemistry | anzsrc:340704 | Solving for molecules; Density functional theory; Potential energy surfaces; Basis sets
+- Molecular simulation | anzsrc:340703 | Molecular dynamics; Force fields; Monte Carlo in chemistry; Simulating water
+- Machine learning for molecules | anzsrc:340404 | Predicting properties; Molecule databases; Virtual screening; Generating molecules
+## materials | Materials | anzsrc:4016
+- Metals and alloys | anzsrc:401607 | Steel; Aluminium; Copper, brass and bronze; Titanium; Superalloys; Heat treatment; Corrosion; Shape-memory alloys
+- Ceramics and glass | anzsrc:401601 + anzsrc:401606 | Pottery and porcelain; How glass is made; Toughened glass; Glass-ceramics; Cement; Refractories
+- Polymers as materials | anzsrc:401609 | Thermoplastics and thermosets; Glass transition; Elastomers; Fibres; Adhesives; Coatings
+- Composites | anzsrc:401602 | Carbon fibre; Fibreglass; Laminates; Reinforced concrete; Bone and shell
+- Why materials break | physh:Fracture | Cracks; Brittle and ductile fracture; Fatigue of materials; Creep; Dislocations; Hardness; Famous failures
+- Electronic and magnetic materials | anzsrc:401605 | Insulators and dielectrics; Permanent magnets; Piezoelectric materials; Battery materials; Solar cell materials
+- Nanomaterials | anzsrc:401807 | Quantum dots; Carbon nanotubes; Graphene as a material; Nanoparticles; Self-assembly; Safety of nanomaterials
+- Wood, paper and textiles | anzsrc:401610 + anzsrc:401413 | Wood structure; Papermaking; Cotton and wool; Weaving and knitting; Dyeing; Leather
+- Studying materials | anzsrc:401810 | Electron microscopes; Tensile tests; Hardness tests; Phase diagrams of alloys; Diffraction

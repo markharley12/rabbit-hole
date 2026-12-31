@@ -1,0 +1,90 @@
+# society-and-economics | Society and economics
+## economics | Economics | anzsrc:38
+- Supply and demand | anzsrc:380304 + jel:D4 | Markets and prices; Elasticity; Surplus; Price controls; Shortages
+- Choices of people and firms | jel:D1 + jel:D2 | Utility; Budgets and choice; Costs of production; Opportunity cost; Marginal thinking
+- Competition and monopoly | anzsrc:380109 + jel:L1 | Perfect competition; Monopoly; Oligopoly; Price discrimination; Competition policy; Platforms
+- When markets fail | jel:D6 + anzsrc:380114 | Externalities; Public goods; Hidden information; The commons; Welfare and fairness
+- Games and strategy | jel:C7 | The prisoner's dilemma; Nash equilibrium; Auctions; Bargaining; Matching markets
+- National income and growth | anzsrc:380112 + jel:E1 | Growth; GDP; Productivity; Capital; Technology and growth; Business cycles; Recessions
+- Inflation and interest rates | jel:E3 + jel:E4 | Measuring inflation; Interest rates; Hyperinflation; Money supply; Deflation; Real and nominal
+- Central banks and monetary policy | jel:E5 | What central banks do; Setting rates; Quantitative easing; Inflation targets; Bank runs
+- Government budgets and tax | anzsrc:380115 + jel:H2 | Taxes; Government debt; Spending; Fiscal policy; Tax avoidance
+- Trade | anzsrc:380110 + jel:F1 | Comparative advantage; Tariffs; Exchange rates; Trade deals; Globalisation; Balance of payments
+- Work and wages | anzsrc:380111 + jel:J3 | Unemployment; Minimum wages; Unions in economics; Education and pay; Automation and jobs; Pay gaps
+- Poverty and development | anzsrc:4404 + jel:I3 | Inequality; Measuring poverty; Aid; Microfinance; Why some countries are rich; Basic income
+- Behavioural economics | anzsrc:380102 + jel:D9 | Nudging; Prospect theory; Fairness; Present bias; Experiments in economics
+- Environment and resource economics | anzsrc:380105 | Carbon taxes; Emissions trading; Valuing nature; Energy economics; Fisheries economics
+- Data and methods in economics | anzsrc:3802 + jel:C1 | Regression in economics; Natural experiments; Forecasting; Panel data; Economic statistics
+- History of economic ideas | anzsrc:380301 + jel:B1 | Adam Smith; Ricardo; Marx; Keynes; Friedman; Schools of thought
+## money-and-business | Money and business | anzsrc:35
+- Personal finance | anzsrc:350205 + jel:G5 | Budgeting; Saving; Mortgages; Pensions; Credit scores; Insurance for people
+- Banking | anzsrc:350204 + jel:G2 | How banks make money; Payments; Fractional reserves; Bank regulation; Central bank money; Digital currency
+- Investing | anzsrc:350208 + jel:G1 | Shares; Bonds; Funds; Diversification; Risk and return; Compound growth; Property
+- Markets and derivatives | anzsrc:350202 + jel:G1 | Stock exchanges; Options; Futures; Pricing risk; High-speed trading; Financial crises
+- Accounting | anzsrc:3501 + jel:M4 | Double-entry bookkeeping; Balance sheets; Profit and loss; Cash flow; Auditing; Accounting scandals
+- How companies work | anzsrc:350701 + jel:G3 | Shareholders and boards; Raising money; Mergers; Valuing a company; Bankruptcy; Kinds of company
+- Starting a business | anzsrc:350704 | Business plans; Start-up funding; Finding customers; Small business; Why start-ups fail
+- Strategy and management | anzsrc:350718 + anzsrc:350707 | Competitive advantage; Leading people; Organisational structure; Managing change; Decision making in firms
+- Marketing | anzsrc:3506 + jel:M3 | Brands; Market research; Advertising; Pricing; Consumer behaviour; Online marketing
+- Operations and projects | anzsrc:350712 + anzsrc:350713 | Supply chains; Inventory; Quality management; Project scheduling; Outsourcing
+- People at work | anzsrc:3505 + jel:J5 | Hiring; Pay and rewards; Trade unions; Remote work; Health and safety; Diversity at work
+- Innovation | anzsrc:350705 | Disruption; Research and development; Diffusion of ideas; Licensing; Standards wars
+- Property, tourism and services | anzsrc:3508 + anzsrc:3504 | Property valuation; Hotels; Travel industry; Retail; Restaurants as business
+## politics-and-government | Politics and government | anzsrc:4408
+- Political systems | anzsrc:440803 | Democracy; Monarchy; Authoritarian rule; Federal states; Presidents and parliaments; Constitutions in politics
+- Elections | - | Voting systems; Campaigns; Polling; Turnout; Boundaries and gerrymandering; Referendums
+- Parties and ideologies | anzsrc:440811 | Liberalism; Conservatism; Socialism; Nationalism; Populism; Political parties
+- UK politics | - | Parliament; The Prime Minister and Cabinet; Devolution; The civil service; Local government
+- Government at work | anzsrc:4407 | Making policy; Bureaucracy; Public services; Regulation; Lobbying; Corruption
+- International relations | anzsrc:440808 + jel:F5 | Balance of power; Diplomacy; The United Nations; The European Union in politics; Alliances; Sanctions; Treaties
+- War, peace and security | anzsrc:440804 + anzsrc:440810 | Deterrence; Nuclear weapons policy; Peacekeeping; Terrorism; Intelligence services; Civil wars
+- Protest and citizenship | anzsrc:440802 | Social movements; Civil disobedience; Citizenship and nationality; Free speech; Activism online
+- Environmental politics | anzsrc:440805 | Climate negotiations; Green parties; Energy policy; Land and water conflicts
+## law | Law | anzsrc:48
+- Legal systems | anzsrc:4805 | Common law and civil law; Sources of law; Precedent; Lawyers and judges; Access to justice
+- Courts and trials | anzsrc:480502 + anzsrc:480503 | Court structure; Evidence; Juries at trial; Appeals; Settling disputes out of court
+- Criminal law | anzsrc:480401 | Elements of a crime; Homicide; Theft and fraud; Defences; Sentencing
+- Contracts | anzsrc:480601 | Offer and acceptance; Terms; Breach and remedies; Unfair terms; Consumer rights
+- Harm and negligence | anzsrc:480605 | Duty of care; Negligence; Defamation; Nuisance; Product liability
+- Property and trusts | anzsrc:480604 + anzsrc:480602 | Owning land; Leases; Mortgages in law; Trusts; Wills and inheritance
+- Constitutions and government power | anzsrc:480702 + anzsrc:480701 | Rule of law; Separation of powers; Judicial review; Written and unwritten constitutions
+- Rights | anzsrc:480703 + anzsrc:480706 | Human rights; Data protection; Equality law; Freedom of expression in law; Police powers
+- Family law | anzsrc:480402 | Marriage and divorce; Children; Adoption; Domestic abuse law
+- Work and company law | anzsrc:480104 + anzsrc:480103 | Employment contracts; Unfair dismissal; Company duties; Insolvency; Competition law; Tax law
+- Intellectual property | anzsrc:480603 | Copyright; Patents; Trade marks; Trade secrets; Open licences
+- International law | anzsrc:4803 | Treaties in law; War crimes; Refugee law; Law of the sea; Space law; Trade law
+- Law, science and technology | anzsrc:480408 + anzsrc:480412 | Regulating technology; Online harms; Medical law; Law and artificial intelligence; Environmental law
+- What law is | anzsrc:480410 | Natural law; Positivism; Interpreting statutes; Law and morality; Law reform
+## society-and-culture | Society and culture | anzsrc:44
+- Anthropology | anzsrc:4401 | Fieldwork; Kinship; Ritual; Gift giving; Language and culture; Cultures of food
+- Sociology | anzsrc:4410 | Social theory; Institutions; Norms; Social change; Networks of people; Research with people
+- Class and inequality | anzsrc:441012 | Social class; Social mobility; Wealth; Race and ethnicity; Housing
+- Gender and family | anzsrc:4405 + anzsrc:441009 | Feminism; Masculinity; Sexuality; Changing families; Care work
+- Population | anzsrc:4403 | Birth rates; Death rates; Migration; Ageing societies; Censuses; Population forecasts
+- Religion | anzsrc:441014 | Religion in society; Secularisation; New religious movements; Religion and identity
+- Popular culture and identity | anzsrc:4702 | Fashion; Youth culture; Fandom; Nationality and identity; Globalised culture; Festivals
+- Cities and planning | anzsrc:3304 | Town planning; Public transport; Public space; Gentrification; Housing policy
+- Social care and welfare | anzsrc:4409 | Child protection; Homelessness; Community work; Charities; The welfare state
+- Indigenous peoples | anzsrc:45 | Land rights; Indigenous knowledge; Language revival; Māori culture; Aboriginal Australia; Native American nations
+## crime-and-justice | Crime and justice | anzsrc:4402
+- Why crime happens | anzsrc:440201 | Theories of crime; Measuring crime; Youth crime; Preventing crime
+- Policing | anzsrc:440211 | Police methods; Investigations; Community policing; Use of force; Surveillance
+- Punishment and prisons | anzsrc:440202 + anzsrc:440203 | Aims of punishment; Prison life; Reoffending; Restorative justice; The death penalty
+- Organised and white-collar crime | anzsrc:440210 + anzsrc:440219 | Mafias; Money laundering; Fraud; Drug trade; Trafficking
+- Cybercrime | anzsrc:440207 | Online scams; Identity theft; Hacking and the law; Dark markets
+- Forensic science | anzsrc:350306 | Fingerprints; DNA evidence; Ballistics; Crime scenes; Limits of forensic evidence
+## education | Education | anzsrc:39
+- How people learn | anzsrc:390409 | Learning theories; Retrieval practice; Motivation to learn; Misconceptions; Metacognition
+- Teaching | anzsrc:3901 | Lesson design; Explaining well; Classroom management; Feedback; Teaching reading; Teaching maths
+- Schools and stages | anzsrc:3903 | Early years; Primary schools; Secondary schools; Universities; Apprenticeships; Adult learning
+- Assessment | anzsrc:390402 | Exams; Grading; Reliability of tests; International comparisons; Learning analytics
+- Inclusion | anzsrc:390411 + anzsrc:390407 | Dyslexia; Special needs support; Gifted learners; Language learners at school
+- Education policy and history | anzsrc:3902 | School systems compared; Funding; Great educators; Education and inequality; Home education
+- Learning technology | anzsrc:390405 | Online courses; AI tutors; Educational games; Flash cards and apps; Open textbooks
+## media-and-communication | Media and communication | anzsrc:4701
+- Journalism | anzsrc:470105 | News values; Investigations by reporters; Interviewing; Press freedom; Local news; Fact checking
+- Media industries | anzsrc:470106 | Newspapers; Television; Radio and podcasts; Streaming; Who owns the media
+- Social media | anzsrc:470102 | Algorithms and feeds; Influencers; Misinformation; Online communities; Moderation
+- Propaganda and persuasion | anzsrc:470101 | Propaganda; Rhetoric in public; Public relations; Spin; Conspiracy theories
+- Talking to each other | anzsrc:470108 | Body language; Listening; Negotiation; Public speaking; Communicating across cultures
+- Libraries and information | anzsrc:4610 | Libraries; Finding sources; Judging information; Open access; Archives and records

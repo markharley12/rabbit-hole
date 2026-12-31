@@ -63,7 +63,7 @@ describe('one map', () => {
     serve()
     render(<App />)
     await title('Everything')
-    expect(screen.getByText('11 subjects · 5,032 topics')).toBeTruthy()
+    expect(screen.getByText('11 subjects · 8,870 topics')).toBeTruthy()
     expect(screen.queryByRole('group', { name: 'Which map' })).toBeNull()
     expect(await screen.findByRole('button', { name: '2 courses inside' })).toBeTruthy()
 
@@ -99,6 +99,19 @@ describe('one map', () => {
     expect([hash, 'everything-else']).toContain(window.location.hash.slice(1))
   })
 
+  it('opens a section of a subject outside maths, with its topics and its published categories', async () => {
+    serve()
+    window.location.hash = 'pipelining'
+    render(<App />)
+    await title('Pipelining')
+    expect(trail()).toEqual(['Everything', 'Computing', 'Computer architecture', 'Pipelining'])
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(screen.getByText('Forwarding and stalls')).toBeTruthy()
+    expect(screen.getByText(/Pipeline computing \(ACM CCS\)/)).toBeTruthy()
+    await goTo('operating-systems')
+    expect(screen.getByRole('link', { name: 'Operating systems' }).getAttribute('href')).toBe('https://linked.data.gov.au/def/anzsrc-for/2020/460610')
+  })
+
   it('opens an old lesson address with the progress and the review dates saved before', async () => {
     const record = { format: 1, lessons: { [lesson.id]: { at: 1, done: false, started: '2026-12-01T10:00:00.000Z', steps: {} } } }
     localStorage.setItem(`rabbit-hole:progress:${maths.id}`, JSON.stringify(record))
@@ -120,7 +133,7 @@ describe('one map', () => {
     render(<App />)
     expect(await screen.findByText('2 in the app')).toBeTruthy()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'wafers' } })
-    expect(screen.getByRole('button', { name: /Semiconductor manufacturing/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Silicon wafers/ })).toBeTruthy()
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'processor' } })
     expect(screen.queryByText(maths.title)).toBeNull()
 
@@ -143,7 +156,7 @@ describe('one map', () => {
     serve(['./content/maths/map.json'])
     render(<App />)
     await title('Everything')
-    expect(screen.getByText('10 subjects · 222 topics')).toBeTruthy()
+    expect(screen.getByText('10 subjects · 4,060 topics')).toBeTruthy()
   })
 
   it('offers to make a course only where the server may put one', async () => {

@@ -23,7 +23,8 @@ The plan is in [docs/PLAN.md](docs/PLAN.md), the roadmap in [docs/ROADMAP.md](do
 ### The map
 
 Every subject as a bubble on one map. Mathematics opens into the whole MSC2020 classification (517 sections,
-4,810 topics), one colour per branch; the other ten subjects hold 55 areas so far. Inside a subject, circles are
+4,810 topics), one colour per branch; the other ten subjects open into 86 areas, 737 sections
+and 4,060 topics, most sections naming the closest category in a published classification. Inside a subject, circles are
 sized by topic count. A circle that has a course inside is ringed. One tap zooms in and
 opens a sheet with where the node sits, its topics, the courses on it, what a course builds on and leads to,
 and outside reading links. Light and dark follow the system, or the button at the top right.
@@ -352,6 +353,12 @@ The maths part of the map is built from the [MSC2020](https://msc2020.org) Mathe
 Classification by zbMATH Open and Mathematical Reviews, under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), via the curated tree in
 the author's [TreeQuiz](https://github.com/markharley12/TreeQuiz).
+
+The other ten subjects are this project's own arrangement (`content/everything-else/outline/`). Most areas and sections
+point to the closest category in [ANZSRC 2020](https://linked.data.gov.au/def/anzsrc-for/2020) Fields of Research, by the
+Australian Bureau of Statistics and Stats NZ ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Some also name
+one in PhySH (American Physical Society, CC0), the Unified Astronomy Thesaurus (American Astronomical Society, CC BY-SA 3.0),
+the ACM Computing Classification System, the JEL codes (economics) or the Library of Congress Classification (history).
 
 The code is MIT licensed ([LICENSE](LICENSE)). The maths map data (`public/content/maths/map.json`) is derived
 from MSC2020 and stays under CC BY-NC-SA 4.0, so the repository as a whole is for non-commercial use.

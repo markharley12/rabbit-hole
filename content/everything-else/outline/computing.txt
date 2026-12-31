@@ -1,0 +1,119 @@
+# computing | Computing
+## computer-architecture | Computer architecture | ccs:Architectures + anzsrc:400903
+- Instruction sets and machine code | ccs:Serial architectures | Machine code and assembly; Reduced and complex instruction sets; x86, Arm and RISC-V; Addressing modes; Calling conventions; Vector instructions; Privilege levels
+- Inside the processor core | ccs:Arithmetic and datapath circuits | Registers; Arithmetic units; Control signals; The fetch, decode and execute cycle; Datapaths; Microcode; Floating-point units; Clocks and timing
+- Pipelining | ccs:Pipeline computing | Hazards; Forwarding and stalls; Pipeline depth; Precise exceptions; Load and store timing
+- Branch prediction and speculation | ccs:Superscalar architectures | Static and dynamic prediction; Branch target buffers; Pattern history and TAGE predictors; Misprediction cost; Speculative execution; Return address prediction
+- Out-of-order and superscalar execution | ccs:Superscalar architectures | Register renaming; Reservation stations; The reorder buffer; Instructions per cycle; Load and store queues; Very long instruction words
+- Caches | ccs:Processors and memory architectures | The memory hierarchy; Cache lines, sets and ways; Replacement policies; Write-back and write-through; Prefetching; Inclusive and exclusive caches; Cache-friendly code
+- Main memory | ccs:Dynamic memory | DRAM cells and refresh; Banks, rows and channels; Memory controllers; DDR generations; High-bandwidth memory; Error-correcting memory; Bandwidth and latency
+- Address translation hardware | ccs:Virtual memory | Page table walks; Translation lookaside buffers; Huge pages; Virtually indexed caches; Input and output memory management units
+- Multicore processors and coherence | ccs:Multicore architectures | Shared caches; MESI and other coherence protocols; Memory consistency models; Store buffers and fences; Atomic instructions; Simultaneous multithreading; Rings and meshes between cores
+- Graphics processors and accelerators | ccs:Single instruction, multiple data | GPU cores and warps; Shader execution; Tensor processors and systolic arrays; Digital signal processors; Accelerators for encryption and video; Processing in memory
+- Reconfigurable and unusual computers | ccs:Other architectures | Field-programmable gate arrays; Dataflow machines; Analogue computing; Neuromorphic chips; Optical computing; Quantum processors; Stack machines
+- Input, output and storage hardware | ccs:Communication hardware, interfaces and storage | Buses and PCI Express; Interrupt controllers; Direct memory access; Solid-state drives; Hard disks; USB; Display interfaces
+- Performance, power and reliability | ccs:Power estimation and optimization | Benchmarks; Amdahl's law; The power wall; Voltage and frequency scaling; Thermal throttling; Soft errors; Performance counters
+## operating-systems | Operating systems | anzsrc:460610 + ccs:Operating systems
+- Processes and threads | ccs:Process management | Process creation; Context switches; User and kernel threads; Signals; Communication between processes; System calls
+- Scheduling | ccs:Scheduling | Round robin and priorities; Fair scheduling; Real-time deadlines; Multicore load balancing; Priority inversion
+- Synchronisation and deadlock | ccs:Synchronization | Locks and mutexes; Semaphores; Condition variables; Deadlock and how to avoid it; Lock-free structures; Race conditions
+- Memory management | ccs:Memory management | Virtual memory; Page faults and swapping; Page replacement; Heaps and allocators; Memory-mapped files; Copy on write
+- File systems | ccs:File systems management | Files, directories and inodes; Journalling; Copy-on-write file systems; Block allocation; Caching and write-back; Flash-friendly file systems; Network file systems
+- Drivers and interrupts | ccs:Input / output | Device drivers; Interrupt handling; Polling and interrupts; Buffering; Plug and play
+- Kernels and system structure | ccs:Software system structures | Monolithic kernels and microkernels; Kernel modules; Booting; Unix and its descendants; Windows internals; Mobile operating systems
+- Virtual machines and containers | ccs:Virtual machines | Hypervisors; Hardware support for virtualisation; Containers and namespaces; Emulation; Unikernels
+- Real-time and embedded systems | ccs:Real-time operating systems | Hard and soft real time; Firmware; Watchdogs; Small real-time kernels; Safety-certified systems
+- Shells and system administration | ccs:System administration | Command lines and scripting; Users and permissions; Package management; Services and logging; Backups
+## networks-and-the-internet | Networks and the internet | ccs:Networks + anzsrc:460609
+- Network layers and architecture | ccs:Network architectures | Layering and encapsulation; Packet and circuit switching; The end-to-end principle; Network topologies; How the internet is organised
+- Links and local networks | ccs:Link-layer protocols | Ethernet; Switches and bridges; Hardware addresses; Error detection on a link; Virtual local networks; Fibre and copper access
+- Routing | ccs:Routing protocols | Packets; IP addresses and subnets; Shortest-path routing; Border Gateway Protocol; IPv6; Address translation; Multicast
+- Transport protocols | ccs:Transport protocols | TCP and UDP; Connection set-up; Retransmission; Flow control; Congestion control; QUIC; Sockets
+- Names and addresses | ccs:Naming and addressing | The domain name system; Address assignment with DHCP; Name servers and caching; Domain registration; Internationalised names
+- The web | ccs:World Wide Web | HTTP and its versions; HTML and hypertext; Browsers; Cookies and sessions; Web services; Search engines; Content delivery networks
+- Email, messaging and streaming | ccs:Application layer protocols | Email protocols; Instant messaging; Voice over the internet; Video streaming; Peer-to-peer sharing; Time synchronisation
+- Wireless networks | ccs:Wireless access networks | Wi-Fi; Bluetooth; Mobile networks from 2G to 5G; Mesh networks; Medium access; Roaming and handover; Low-power wide-area networks
+- Data centre and cloud networks | ccs:Data center networks | Leaf and spine networks; Load balancing; Software-defined networking; Remote direct memory access; Network virtualisation
+- Network performance and management | ccs:Network performance evaluation | Latency and bandwidth; Queueing and bufferbloat; Quality of service; Monitoring and measurement; Traffic engineering
+- The internet of things | anzsrc:460603 | Sensor networks; Home automation; Industrial networks; Publish and subscribe messaging; Edge computing
+## programming-and-software | Programming and software | anzsrc:4612 + ccs:Software and its engineering
+- Programming languages | anzsrc:461204 + ccs:General programming languages | Procedural languages; Object-oriented programming; Functional programming; Logic programming; Scripting languages; Systems languages; Domain-specific languages
+- Types and semantics | ccs:Semantics | Static and dynamic types; Type inference; Generics and polymorphism; Ownership and lifetimes; Closures and scope; Formal semantics
+- Compilers and interpreters | ccs:Compilers | Lexing and parsing; Syntax trees; Intermediate code; Optimisation passes; Register allocation; Code generation; Just-in-time compilation; Linking and loading
+- Runtimes and memory | ccs:Runtime environments | Stack and heap; Garbage collection; Reference counting; Virtual machines for languages; Exceptions; Foreign function calls
+- Data structures | anzsrc:461305 | Arrays and linked lists; Hash tables; Trees and heaps; Graphs in memory; Queues and stacks; Tries; Probabilistic structures
+- Concurrent programming | ccs:Concurrent programming languages | Threads and shared state; Message passing; Async and event loops; Actors; Memory models in languages; Parallel loops
+- Software design | ccs:Designing software + anzsrc:461206 | Modules and interfaces; Design patterns; Coupling and cohesion; Application programming interfaces; Layered and event-driven systems; Microservices; Refactoring
+- Requirements and process | anzsrc:461205 + ccs:Software development process management | Gathering requirements; Agile and waterfall; Estimating work; Technical debt; Team organisation; Code review
+- Testing and debugging | anzsrc:461208 | Unit and integration tests; Test-driven development; Fuzzing; Property-based testing; Debuggers; Profiling; Fault localisation
+- Proving programs correct | anzsrc:461203 | Specifications; Model checking; Hoare logic; Proof assistants; Static analysis; Verified compilers
+- Building and shipping software | ccs:Software configuration management and version control systems | Version control; Build systems; Continuous integration; Packaging and dependencies; Releases and rollbacks; Open source development; Observability
+- Web and mobile development | ccs:Development frameworks and environments | Front-end frameworks; Back-end servers; Rendering in the browser; Mobile apps; Accessibility; Offline apps
+## data-and-databases | Data and databases | anzsrc:4605 + ccs:Data management systems
+- Relational databases | ccs:Relational database model | Tables, keys and relations; Normal forms; Entity relationship models; Constraints; Views
+- Query languages | ccs:Query languages | SQL; Joins; Aggregation and grouping; Window functions; Relational algebra; Object-relational mapping
+- Indexes and query planning | anzsrc:460509 | B-trees; Hash and bitmap indexes; Join algorithms; Cost-based planning; Reading a query plan
+- Transactions | ccs:Database transaction processing | Atomicity, consistency, isolation and durability; Locking; Multiversion concurrency; Write-ahead logs; Isolation levels; Crash recovery
+- Storage engines | ccs:Record storage systems | Rows and columns; Log-structured merge trees; Buffer pools; Compression; Main-memory databases
+- Other kinds of database | ccs:Database design and models | Key-value stores; Document databases; Graph databases; Time-series databases; Vector databases; Spatial databases
+- Distributed storage | ccs:Distributed storage | Replication; Sharding; Object storage; Distributed transactions; Eventual consistency; RAID and erasure coding
+- Data pipelines and warehouses | ccs:Data warehouses | Extract, transform and load; Data lakes; Stream processing; Batch processing; Star schemas; Data quality
+- Data science and mining | anzsrc:460502 | Cleaning data; Exploratory analysis; Clustering; Association rules; Anomaly detection; Visualising data; Reproducible analysis
+- Search and recommendation | ccs:Information retrieval + anzsrc:460510 | Inverted indexes; Ranking; Web crawling; Query understanding; Collaborative filtering; Evaluating search
+- Knowledge and metadata | anzsrc:460206 | Ontologies; Knowledge graphs; The semantic web; Metadata standards; Library classification; Digital preservation
+## artificial-intelligence | Artificial intelligence | anzsrc:4602 + ccs:Artificial intelligence
+- Search and planning | ccs:Search methodologies | State-space search; Heuristics and A*; Game trees; Constraint satisfaction; Automated planning; Satisfiability solvers
+- Knowledge and reasoning | ccs:Knowledge representation and reasoning | Expert systems; Logical inference; Reasoning under uncertainty; Bayesian networks; Causal reasoning; Common sense
+- Machine learning basics | ccs:Machine learning | Supervised learning; Overfitting and regularisation; Training, validation and test sets; Decision trees and forests; Support vector machines; Nearest neighbours; Ensembles
+- Learning without labels | anzsrc:461106 | Clustering methods; Dimensionality reduction; Self-supervised learning; Representation learning; Semi-supervised learning
+- Training a neural network | anzsrc:461104 | Perceptrons and layers; Backpropagation; Optimisers and learning rates; Activation functions; Initialisation and normalisation; Dropout; Vanishing gradients
+- Deep network designs | anzsrc:461103 | Convolutional networks; Recurrent networks; Attention and transformers; Residual connections; Graph neural networks; Mixtures of experts; State-space models
+- Generative models | ccs:Generative and developmental approaches | Autoencoders; Generative adversarial networks; Diffusion models; Normalising flows; Image and video generation; Audio generation
+- Language models | ccs:Natural language processing | Tokens and embeddings; Pre-training; Fine-tuning and human feedback; Prompting and context; Retrieval; Scaling laws; Reasoning models
+- Language and speech processing | anzsrc:460208 | Machine translation; Speech recognition; Speech synthesis; Parsing; Sentiment analysis; Question answering
+- Computer vision | anzsrc:460304 | Image classification; Object detection; Segmentation; Depth and 3D reconstruction; Face recognition; Tracking; Optical character recognition
+- Reinforcement learning | anzsrc:461105 | Rewards and policies; Q-learning; Policy gradients; Exploration; Self-play and games; Learning from demonstrations
+- Agents and multi-agent systems | anzsrc:460202 | Tool use by models; Agent memory; Cooperation and negotiation; Swarms; Simulated societies
+- Running models efficiently | - | Quantisation; Distillation; Pruning; Batching and caching; Training across many machines; Models on phones
+- Evaluation and safety | anzsrc:460805 | Benchmarks and contamination; Interpretability; Alignment; Bias and fairness; Adversarial examples; Misuse; Regulation of AI
+## computer-security | Computer security | anzsrc:4604 + ccs:Security and privacy
+- Encryption in practice | anzsrc:460401 + ccs:Cryptography | Block and stream ciphers; Hash functions; Public-key encryption; Digital signatures; Key exchange; Random numbers for security; Post-quantum cryptography
+- Authentication | ccs:Authentication | Passwords and how they are stored; Multi-factor login; Passkeys; Biometrics; Single sign-on; Certificates
+- Access control | ccs:Access control | Permissions and roles; Least privilege; Sandboxing; Capabilities; Zero trust
+- Software weaknesses | anzsrc:460406 | Common attacks and defences; Buffer overflows; Injection attacks; Memory safety; Secure coding; Vulnerability disclosure; Patching
+- Malware and intrusion | ccs:Intrusion/anomaly detection and malware mitigation | Viruses and worms; Ransomware; Phishing; Botnets; Intrusion detection; Social engineering
+- Network and web security | anzsrc:460407 + ccs:Network security | TLS and secure websites; Firewalls; Virtual private networks; Denial of service; Cross-site scripting; Wi-Fi security; DNS security
+- Hardware security | anzsrc:460405 + ccs:Security in hardware | Side channels; Spectre and Meltdown; Rowhammer; Trusted execution; Secure boot; Tamper resistance
+- Privacy | anzsrc:460402 | Tracking and fingerprinting; Anonymity networks; Differential privacy; Data protection in practice; Encrypted messaging
+- Digital forensics and response | anzsrc:460404 | Preserving evidence; Disk and memory analysis; Incident response; Attributing attacks; Threat modelling; Penetration testing
+- Blockchains | ccs:Distributed systems security | Distributed ledgers; Proof of work and stake; Smart contracts; Cryptocurrencies; Attacks on blockchains
+## theory-of-computing | Theory and algorithms | anzsrc:4613 + ccs:Theory of computation
+- Algorithms and their design | ccs:Design and analysis of algorithms | Sorting and searching; Divide and conquer; Dynamic programming; Greedy methods; Randomised algorithms; Approximation; Online algorithms
+- Graph algorithms | ccs:Graph algorithms analysis | Traversals; Shortest paths; Spanning trees; Network flow; Matching; Ranking pages
+- Automata and languages | ccs:Formal languages and automata theory | Finite automata; Regular expressions; Context-free grammars; Turing machines; Cellular automata
+- Computability | ccs:Computability | The halting problem; Undecidable problems; The Church-Turing thesis; Lambda calculus; Busy beavers
+- Complexity | ccs:Computational complexity and cryptography | Big O notation; P and NP; NP-complete problems; Space complexity; Interactive proofs; Lower bounds
+- Information and compression | anzsrc:461301 | Bits and entropy; Lossless compression; Lossy compression; Error-correcting codes; Channel capacity
+- Quantum computing | anzsrc:461307 | Qubits and gates; Quantum algorithms; Quantum error correction; Quantum advantage; Quantum programming
+## distributed-and-parallel-computing | Distributed and parallel computing | anzsrc:4606
+- Parallel programming | ccs:Parallel computing methodologies | Data and task parallelism; Shared-memory programming; Message passing between machines; GPU programming; Speed-up and efficiency
+- Supercomputers | anzsrc:460607 | Clusters; Interconnects; Job scheduling; Scientific simulation codes; The TOP500 list
+- Distributed systems | anzsrc:460605 | Clocks and ordering; Consensus; Failures and partitions; The CAP theorem; Leader election; Gossip protocols
+- Cloud computing | anzsrc:460601 | Renting machines; Serverless functions; Orchestrating containers; Autoscaling; Multi-tenancy; Cloud costs
+- Dependable systems | anzsrc:460604 | Fault tolerance; Redundancy; Chaos testing; Safety-critical software; Famous software failures
+- Energy-efficient computing | anzsrc:460606 | Data centre cooling; Measuring energy per task; Battery-aware software; Carbon cost of computing
+## graphics-games-and-interaction | Graphics, games and interaction | anzsrc:4607 + anzsrc:4608
+- Computer graphics | anzsrc:460702 + ccs:Computer graphics | Rasterisation; Ray tracing; Shading and lighting; Textures; Curves and surfaces; Colour spaces; Real-time rendering
+- Animation and simulation | ccs:Animation | Keyframes; Rigging characters; Physics simulation; Fluids and cloth; Motion capture; Procedural generation
+- Image and signal processing | anzsrc:460306 | Filtering; Image compression; Video coding; Photo enhancement; Audio processing; Computational photography
+- Games | anzsrc:460703 | Game engines; Game design; Pathfinding; Multiplayer networking; Serious games
+- Virtual and augmented reality | anzsrc:460708 | Headsets; Tracking; Stereo rendering; Motion sickness; Spatial interfaces
+- Human-computer interaction | anzsrc:460806 + ccs:Human computer interaction (HCI) | Usability testing; Pointing and touch; Accessibility of interfaces; Interface design; Voice interfaces; Wearables
+- Information visualisation | anzsrc:460807 | Charts and perception; Maps from data; Interactive dashboards; Misleading graphics; Visual analytics
+## computing-in-other-fields | Computing in other fields | anzsrc:4601 + ccs:Applied computing
+- Scientific computing | anzsrc:460104 | Numerical simulation; Climate codes; Computational notebooks; Reproducibility; Research software
+- Computing in biology and health | anzsrc:460102 + anzsrc:460103 | Health records; Sequence analysis software; Medical image analysis; Drug discovery by computer
+- Mapping and location | anzsrc:460106 | Geographic information systems; Satellite positioning in software; Route finding; Remote sensing data
+- Business and information systems | anzsrc:4609 | Enterprise software; Electronic commerce; Payments systems; Process automation; Spreadsheets
+- Computing in the arts and humanities | anzsrc:460101 | Digital archives; Text analysis; Computer music; Typesetting and fonts; Digital art
+- Computing and society | ccs:Social and professional topics | Computing ethics; Digital divide; Social media effects; Open source licences; Computing education

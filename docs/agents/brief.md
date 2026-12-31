@@ -22,9 +22,9 @@ maps, or call a place "everything else": he sees neither.
 A topic with some sums in it is still not maths if the point is how the thing works.
 
 **The other subjects** are in `public/content/everything-else/map.json`: ten subjects (`computing`,
-`engineering-and-technology`...), each with a few areas, whose ids are plain words such as
-`computer-architecture`. It is small enough to Read whole. Take the area that fits; if none does, take
-the subject itself, never the whole map.
+`engineering-and-technology`...), each with areas (`computer-architecture`) and, inside those, sections with their topics (`pipelining`). Ids are
+plain words. It is large too: **search it with Grep and that exact path**, never Read it whole. Take the deepest
+one the whole course fits under: a section, else its area, else the subject itself, never the whole map.
 
 **Maths** is in `public/content/maths/map.json` (the MSC2020 classification down to sections: nodes with an
 `id` such as `15-XX` or `15Axx`, a `name`, and for a section `items`, its list of topics). It

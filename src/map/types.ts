@@ -1,4 +1,4 @@
-/** One node of `content/<field>/map.json`, as tools/build_maths_map.py writes it (or written by hand, as for everything-else). */
+/** One node of `content/<field>/map.json`, as tools/build_maths_map.py writes it or tools/build_subjects_map.py. */
 export interface MapNode {
   /** The MSC code when there is one (`15Axx`), otherwise a slug of the name. */
   id: string
@@ -12,6 +12,8 @@ export interface MapNode {
   description?: string
   url?: string
   urlTitle?: string
+  /** The closest categories in published classifications (the subjects outside maths). */
+  matches?: { in: string; name: string; url?: string }[]
   children?: MapNode[]
 }
 
@@ -20,6 +22,8 @@ export interface MapSource {
   url: string
   licence: string
   licence_url?: string
+  /** Only its category names are referred to, so there is no licence to state. */
+  cited?: boolean
   note?: string
 }
 
