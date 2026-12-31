@@ -1,5 +1,5 @@
-// Two maps in one app: the switch between them, addresses that land on the
-// right one, and courses, search and review that take both together.
+// One map made of two files: maths is a bubble beside the other subjects, every
+// old address still lands, and each course is read from its own file's folder.
 
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
@@ -42,9 +42,8 @@ const goTo = async (hash: string) => {
   })
 }
 const title = (name: string) => screen.findByRole('heading', { level: 1, name })
-// The trail above can hold a button of the same name.
-const press = (name: string) =>
-  within(screen.getByRole('group', { name: 'Which map' })).getByRole('button', { name }).getAttribute('aria-pressed')
+const trail = () =>
+  within(screen.getByRole('navigation', { name: 'Where you are' })).getAllByRole('listitem').map((li) => li.textContent)
 
 beforeEach(() => {
   window.location.hash = ''
@@ -59,43 +58,63 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('two maps', () => {
-  it('opens on maths and switches to the other and back', async () => {
+describe('one map', () => {
+  it('opens on every subject, with maths as one of them and no switch', async () => {
     serve()
     render(<App />)
-    await title('Mathematics')
-    expect([press('Maths'), press('Everything else')]).toEqual(['true', 'false'])
-
-    fireEvent.click(screen.getByRole('button', { name: 'Everything else' }))
-    await goTo(window.location.hash.slice(1))
-    expect(window.location.hash).toBe('#everything-else')
-    await title('Everything else')
-    expect(press('Everything else')).toBe('true')
-    expect(screen.getByText('10 subjects · 222 topics')).toBeTruthy()
-    expect(await screen.findByRole('button', { name: '1 course inside' })).toBeTruthy()
+    await title('Everything')
+    expect(screen.getByText('11 subjects · 5,032 topics')).toBeTruthy()
+    expect(screen.queryByRole('group', { name: 'Which map' })).toBeNull()
+    expect(await screen.findByRole('button', { name: '2 courses inside' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
-    // This map is the app's own grouping: no MSC, no TreeQuiz, no non-commercial note.
+    // The whole map credits both files it is made of.
     expect(screen.getByRole('link', { name: "Rabbit Hole's own grouping" })).toBeTruthy()
-    expect(screen.queryByText(/non-commercial/)).toBeNull()
-    expect(screen.queryByRole('link', { name: 'TreeQuiz' })).toBeNull()
+    expect(screen.getByRole('link', { name: /MSC2020/ })).toBeTruthy()
+    expect(screen.getByText(/non-commercial/)).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Maths' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Mathematics/ }))
     await goTo(window.location.hash.slice(1))
+    expect(window.location.hash).toBe('#mathematics')
     await title('Mathematics')
+    expect(screen.getByText('5 branches · 4,810 topics')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    // Its own source is credited on maths too, and the other's is not.
+    expect(screen.getByRole('link', { name: /MSC2020/ })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: "Rabbit Hole's own grouping" })).toBeNull()
   })
 
-  it('opens an address on its own map, and Home stays on that map', async () => {
+  it.each([
+    ['mathematics', 'Mathematics', ['Everything', 'Mathematics']],
+    ['everything-else', 'Everything', ['Everything']],
+    ['computer-architecture', 'Computer architecture', ['Everything', 'Computing', 'Computer architecture']],
+    ['15-XX', 'Linear and multilinear algebra; matrix theory', ['Everything', 'Mathematics', 'Algebra and number theory', 'Rings, fields and algebras', 'Linear and multilinear algebra; matrix theory']],
+  ])('opens the address #%s from before the maps were one', async (hash, name, path) => {
     serve()
-    window.location.hash = 'computer-architecture'
+    window.location.hash = hash
     render(<App />)
-    await title('Computer architecture')
-    expect(press('Everything else')).toBe('true')
+    await title(name)
+    expect(trail()).toEqual(path)
     fireEvent.click(screen.getByRole('button', { name: 'Home: the whole map' }))
-    expect(window.location.hash).toBe('#everything-else')
+    expect([hash, 'everything-else']).toContain(window.location.hash.slice(1))
   })
 
-  it('lists and searches the courses of both maps together, and opens a lesson from its own folder', async () => {
+  it('opens an old lesson address with the progress and the review dates saved before', async () => {
+    const record = { format: 1, lessons: { [lesson.id]: { at: 1, done: false, started: '2026-12-01T10:00:00.000Z', steps: {} } } }
+    localStorage.setItem(`rabbit-hole:progress:${maths.id}`, JSON.stringify(record))
+    localStorage.setItem('rabbit-hole:review', '{"kept":"as it was"}')
+    serve()
+    window.location.hash = maths.nodeId
+    render(<App />)
+    expect(await screen.findByRole('button', { name: 'Continue lesson 1' })).toBeTruthy()
+    expect(JSON.parse(localStorage.getItem(`rabbit-hole:progress:${maths.id}`)!)).toEqual(record)
+    expect(localStorage.getItem('rabbit-hole:review')).toBe('{"kept":"as it was"}')
+    await goTo(`${maths.nodeId}/learn/${maths.id}/${lesson.id}`)
+    expect((await screen.findAllByText(lesson.title)).length).toBeGreaterThan(0)
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toContain(`./content/maths/courses/${maths.id}/${lesson.id}.json`)
+  })
+
+  it('lists and searches every course together, and opens a lesson from its own folder', async () => {
     serve()
     window.location.hash = '15Axx/courses'
     render(<App />)
@@ -111,16 +130,24 @@ describe('two maps', () => {
     expect(urls).toContain(`./content/everything-else/courses/${other.id}/${lesson.id}.json`)
   })
 
-  it('still works with the maths map alone', async () => {
+  it('still works with the maths file alone', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     serve(['./content/everything-else/map.json'])
     render(<App />)
     await title('Mathematics')
-    expect(screen.queryByRole('group', { name: 'Which map' })).toBeNull()
+    expect(trail()).toEqual(['Mathematics'])
+  })
+
+  it('still works with the maths file missing', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    serve(['./content/maths/map.json'])
+    render(<App />)
+    await title('Everything')
+    expect(screen.getByText('10 subjects · 222 topics')).toBeTruthy()
   })
 
   it('offers to make a course only where the server may put one', async () => {
-    expect(SUBJECTS.map((s) => [s.id, s.make])).toEqual([['maths', true], ['everything-else', true]])
+    expect(SUBJECTS.map((s) => [s.id, s.under, s.make])).toEqual([['maths', 'everything-else', true], ['everything-else', undefined, true]])
     onTestFinished(() => void (SUBJECTS[1].make = true))
     SUBJECTS[1].make = false
     serve([], ['new-course'])

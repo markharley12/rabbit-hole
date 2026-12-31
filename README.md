@@ -1,12 +1,12 @@
 # rabbit-hole
 
-A mobile-first learning app built around a **map**. All of mathematics sits on one screen as zoomable
-circles; you tap into a subject, see what is inside it, and work through short courses written to a strict
+A mobile-first learning app built around a **map**. Eleven subjects, from computing to history,
+sit on one screen as zoomable circles, with all of mathematics as one of them; you tap into a subject, see what is inside it, and work through short courses written to a strict
 format: one small step at a time, typed answers checked on the phone, hints before answers, pictures you can
 drag. Claude Code writes the courses, either as files you commit or from inside the app by talking to it.
 
 <table><tr>
-<td align="center" valign="top"><img src="docs/screenshots/map-home.png" width="200" alt="The whole of maths"><br><sub>The whole of maths</sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/map-home.png" width="200" alt="The whole map"><br><sub>The whole map</sub></td>
 <td align="center" valign="top"><img src="docs/screenshots/map-zoomed.png" width="200" alt="Zoomed in on a section"><br><sub>Zoomed in on a section</sub></td>
 <td align="center" valign="top"><img src="docs/screenshots/lesson-widget.png" width="200" alt="A lesson screen"><br><sub>A lesson screen</sub></td>
 </tr></table>
@@ -22,13 +22,14 @@ The plan is in [docs/PLAN.md](docs/PLAN.md), the roadmap in [docs/ROADMAP.md](do
 
 ### The map
 
-All of mathematics (the MSC2020 classification: 593 nodes, 517 sections, 4,810 topics) as nested circles,
-sized by topic count, one colour per branch. A circle that has a course inside is ringed. One tap zooms in and
+Every subject as a bubble on one map. Mathematics opens into the whole MSC2020 classification (517 sections,
+4,810 topics), one colour per branch; the other ten subjects hold 55 areas so far. Inside a subject, circles are
+sized by topic count. A circle that has a course inside is ringed. One tap zooms in and
 opens a sheet with where the node sits, its topics, the courses on it, what a course builds on and leads to,
 and outside reading links. Light and dark follow the system, or the button at the top right.
 
 <table><tr>
-<td align="center" valign="top"><img src="docs/screenshots/map-home.png" width="200" alt="Home: five branches"><br><sub>Home: five branches</sub></td>
+<td align="center" valign="top"><img src="docs/screenshots/map-home.png" width="200" alt="Home: every subject"><br><sub>Home: every subject</sub></td>
 <td align="center" valign="top"><img src="docs/screenshots/node-sheet.png" width="200" alt="A node's sheet"><br><sub>A node's sheet</sub></td>
 <td align="center" valign="top"><img src="docs/screenshots/dark-map.png" width="200" alt="Dark mode"><br><sub>Dark mode</sub></td>
 </tr></table>
@@ -347,7 +348,7 @@ env -u PYTHONPATH python3 server/smoke_new_course.py --port 8791 --build
 
 ## Attribution and licence
 
-The first map is built from the [MSC2020](https://msc2020.org) Mathematics Subject
+The maths part of the map is built from the [MSC2020](https://msc2020.org) Mathematics Subject
 Classification by zbMATH Open and Mathematical Reviews, under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), via the curated tree in
 the author's [TreeQuiz](https://github.com/markharley12/TreeQuiz).

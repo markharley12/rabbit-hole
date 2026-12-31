@@ -14,7 +14,8 @@ import type { ReadingSource } from '../resources.ts'
 
 interface Props {
   node: Placed
-  document: MapDocument
+  /** The map files to credit here: all of them on the whole map, a subject's own on that subject, none elsewhere. */
+  documents: MapDocument[]
   /** The courses on this node: none, one, or several. */
   courses: Course[]
   /** Courses under each node (its own included); absent means none. */
@@ -49,13 +50,6 @@ const buildTime = new Date(__APP_BUILD__.time).toLocaleString('en-GB', {
   hour: '2-digit',
   minute: '2-digit',
 })
-
-/** What this map's leaves are called: "section" in maths, "area" elsewhere. */
-function leafNoun(node: Placed): string {
-  let leaf = node
-  while (leaf.children.length) leaf = leaf.children[0]
-  return leaf.node.rank?.toLowerCase() ?? 'part'
-}
 
 const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`
 
@@ -174,7 +168,7 @@ function CourseSection({
  * is, how big, whether there is a course); opened it lists where the node sits
  * and what is in it.
  */
-export function NodeSheet({ node, document: doc, courses, counts, open, onOpenChange, onSelect, onOpenLesson, onOpenCourses, reading, dueCount = 0, onOpenReview, allCourses, onShowCourse, onMakeCourse, onAskChange, onSeeWorks }: Props) {
+export function NodeSheet({ node, documents, courses, counts, open, onOpenChange, onSelect, onOpenLesson, onOpenCourses, reading, dueCount = 0, onOpenReview, allCourses, onShowCourse, onMakeCourse, onAskChange, onSeeWorks }: Props) {
   const inside = counts.get(node.id) ?? 0
   const course = courses.length === 1 ? courses[0] : undefined
   const drag = useRef<number | null>(null)
@@ -325,14 +319,16 @@ export function NodeSheet({ node, document: doc, courses, counts, open, onOpenCh
           </p>
         )}
 
-        {!node.parent && (
+        {documents.length > 0 && (
           <>
-            <h2>About this map</h2>
+            <h2>{node.parent ? `The map of ${data.name.toLowerCase()}` : 'About this map'}</h2>
             <p className="note">
-              {plural(doc.totals.leaves, leafNoun(node))} and {plural(doc.totals.topics, 'topic')}. A circle's size is its number of topics.
+              {node.parent
+                ? "A circle's size is its number of topics."
+                : 'Inside a subject, a circle\'s size is its number of topics. The subjects themselves are drawn closer in size than they are, so that each has room.'}
             </p>
-            {doc.sources.map((source) => (
-              <p className="note" key={source.url}>
+            {documents.flatMap((doc) => doc.sources).map((source) => (
+              <p className="note" key={source.name}>
                 <a href={source.url} target="_blank" rel="noopener noreferrer">
                   {source.name}
                 </a>
@@ -347,16 +343,23 @@ export function NodeSheet({ node, document: doc, courses, counts, open, onOpenCh
                 {/\bNC-SA\b/.test(source.licence) && ' (non-commercial, share-alike)'}. {source.note}
               </p>
             ))}
-            {doc.builtFrom && (
-              <p className="note">
-                Built from{' '}
-                <a href={doc.builtFrom.repo} target="_blank" rel="noopener noreferrer">
-                  TreeQuiz
-                </a>{' '}
-                at commit {doc.builtFrom.commit.slice(0, 7)}.
-              </p>
+            {documents.map(
+              ({ id, title, builtFrom }) =>
+                builtFrom && (
+                  <p className="note" key={id}>
+                    {title}: built from{' '}
+                    <a href={builtFrom.repo} target="_blank" rel="noopener noreferrer">
+                      TreeQuiz
+                    </a>{' '}
+                    at commit {builtFrom.commit.slice(0, 7)}.
+                  </p>
+                ),
             )}
+          </>
+        )}
 
+        {!node.parent && (
+          <>
             <h2>This version</h2>
             <p className="note">
               Built {buildTime} from commit {__APP_BUILD__.commit}. A newer build arrives the second time the app is opened after it is
