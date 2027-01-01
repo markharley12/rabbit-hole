@@ -11,7 +11,7 @@
 - Skin, hair and nails | anzsrc:320205 | Skin layers; Sweat; Wound healing; Tanning; Hair growth
 - Reproduction and pregnancy | anzsrc:3215 | The menstrual cycle; Fertilisation in people; Pregnancy; Birth; Contraception; Fertility treatment
 - Growth and ageing | anzsrc:320210 | Childhood growth; Puberty; Menopause; Ageing bodies; Longevity
-- Anatomy | - | Body regions; Organs; Reading anatomical terms; Dissection; Variation between people
+- Anatomy | lcc:QM1-695 | Body regions; Organs; Reading anatomical terms; Dissection; Variation between people
 ## disease-and-treatment | Disease and treatment | anzsrc:3202
 - Infections and vaccines | anzsrc:320211 | How infections spread; Vaccines; Antibiotics; Tuberculosis; Malaria; HIV; Sepsis; Hospital infections
 - Cancer | anzsrc:3211 | How cancer starts; Metastasis; Chemotherapy; Radiotherapy; Immunotherapy; Screening; Common cancers
@@ -34,7 +34,7 @@
 - Pain | anzsrc:320218 | Kinds of pain; Chronic pain; Migraine; Opioids; Managing pain without drugs
 - Rehabilitation and therapy | anzsrc:4201 | Physiotherapy; Occupational therapy; Speech therapy; Podiatry; Recovery after stroke
 - Traditional and complementary medicine | anzsrc:4208 | Herbal medicine; Acupuncture; Homeopathy; Testing the claims; Traditional Chinese medicine
-- Poisons and toxicology | anzsrc:321407 | Dose makes the poison; Venom; Heavy metal poisoning; Alcohol; Antidotes
+- Poisons and toxicology | anzsrc:321407 | The dose makes the poison; Venom; Heavy metal poisoning; Alcohol; Antidotes
 ## public-health | Public health and care | anzsrc:4206 + anzsrc:4202
 - Epidemiology | anzsrc:420204 | Rates and risks; Cohort studies; Confounding; Causes and correlation; Life expectancy
 - Outbreaks and pandemics | anzsrc:420202 + anzsrc:420205 | Reproduction number; Contact tracing; The 1918 influenza; COVID-19; Quarantine; Models of spread
@@ -54,7 +54,7 @@
 - Disorders of the brain | anzsrc:320905 | Alzheimer's disease; Parkinson's disease; Epilepsy; Multiple sclerosis; Concussion; Brain tumours
 - Studying the brain | anzsrc:520202 | Brain scans; Recording electrical activity; Lesion studies; Optogenetics; Brain stimulation
 - Computational neuroscience | anzsrc:320904 | Models of neurons; Neural codes; Networks of neurons; Wiring maps; Brains and AI
-- Consciousness in the brain | - | Theories of consciousness; Anaesthesia and awareness; Split brains; Disorders of consciousness
+- Consciousness in the brain | lcc:BF309-499 | Theories of consciousness; Anaesthesia and awareness; Split brains; Disorders of consciousness
 ## psychology | Psychology | anzsrc:52
 - Learning and memory | anzsrc:520403 + anzsrc:520404 | Conditioning; Working memory; Forgetting; Spaced practice; Expertise; Habits; False memories
 - Attention and perception | anzsrc:520406 | Selective attention; Multitasking; Gestalt principles; Visual illusions; Reaction time
@@ -62,7 +62,7 @@
 - Decisions and biases | anzsrc:520402 | Heuristics; Loss aversion; Overconfidence; Risk; Group decisions; Nudges
 - Development | anzsrc:520101 | Attachment; Stages of thinking; Learning to talk; Adolescence; Play; Theory of mind
 - Ageing and the life course | anzsrc:520106 | Memory and age; Wisdom; Retirement; Loneliness; Bereavement
-- Emotion | - | Basic emotions; Stress; Happiness; Anger; Regulating emotion; Facial expressions
+- Emotion | anzsrc:520403 + lcc:BF511-593 | Basic emotions; Stress; Happiness; Anger; Regulating emotion; Facial expressions
 - Personality and differences | anzsrc:520503 + anzsrc:520108 | The big five traits; Intelligence tests; Temperament; Twins and traits; Personality tests
 - Social psychology | anzsrc:520505 | Conformity; Obedience; Stereotypes; Persuasion; Groups; Attraction; Helping
 - Mental health | anzsrc:520302 + anzsrc:320221 | Depression; Anxiety; Schizophrenia; Bipolar disorder; Eating disorders; Autism and ADHD; Addiction; Trauma

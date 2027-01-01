@@ -358,7 +358,7 @@ The other ten subjects are this project's own arrangement (`content/everything-e
 point to the closest category in [ANZSRC 2020](https://linked.data.gov.au/def/anzsrc-for/2020) Fields of Research, by the
 Australian Bureau of Statistics and Stats NZ ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Some also name
 one in PhySH (American Physical Society, CC0), the Unified Astronomy Thesaurus (American Astronomical Society, CC BY-SA 3.0),
-the ACM Computing Classification System, the JEL codes (economics) or the Library of Congress Classification (history).
+the ACM Computing Classification System, the JEL codes (economics) or the Library of Congress Classification (history, and where no other has a category).
 
 The code is MIT licensed ([LICENSE](LICENSE)). The maths map data (`public/content/maths/map.json`) is derived
 from MSC2020 and stays under CC BY-NC-SA 4.0, so the repository as a whole is for non-commercial use.

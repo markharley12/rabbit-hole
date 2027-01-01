@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_NAME, MIN_TAP, WORLD, ancestry, clampView, fitView, hitTest, layoutMap, layoutWhole, pickLabels, shortCode, splitSize, wrapLabel } from './layout.ts'
+import { MIN_NAME, MIN_TAP, WORLD, ancestry, circlePaths, clampView, fitView, hitTest, layoutMap, layoutWhole, pickLabels, shortCode, splitSize, wrapLabel } from './layout.ts'
 import type { Layout, Placed, Rect } from './layout.ts'
 import type { MapNode } from './types.ts'
 
@@ -53,6 +53,31 @@ const get = (id: string) => layout.byId.get(id)!
 const PHONE = { width: 375, height: 812 }
 const AREA: Rect = { left: 0, top: 56, width: 375, height: 606 }
 const distance = (a: Placed, b: Placed) => Math.hypot(a.x - b.x, a.y - b.y)
+
+describe('circlePaths', () => {
+  const paths = circlePaths(layout)
+  const circles = paths.flatMap((path) => path.d.split('M').slice(1).map((d) => ({ path, x: 0, y: 0, r: 0, d })))
+  for (const c of circles) {
+    const [left, y, r] = c.d.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number)
+    Object.assign(c, { x: left + r, y, r })
+  }
+  const pathOf = (n: Placed) => circles.filter((c) => Math.hypot(c.x - n.x, c.y - n.y) < 1e-6 && Math.abs(c.r - n.r) < 1e-6)
+
+  it('draws every circle once, in its own colour, after the one it is in', () => {
+    expect(circles).toHaveLength(layout.all.length)
+    for (const n of layout.all) {
+      const [found, ...more] = pathOf(n)
+      expect(more).toEqual([])
+      expect(found.path.className).toContain(n.children.length ? 'inner' : 'leaf')
+      expect(found.path.className).toContain(n.branch < 0 ? 'root' : `b${n.branch}`)
+      if (n.parent) expect(paths.indexOf(pathOf(n.parent)[0].path)).toBeLessThan(paths.indexOf(found.path))
+    }
+  })
+
+  it('uses far fewer shapes than circles', () => {
+    expect(paths.length).toBeLessThan(layout.all.length / 5)
+  })
+})
 
 describe('layoutMap', () => {
   it('places every node once, parents before children', () => {

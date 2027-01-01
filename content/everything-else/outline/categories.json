@@ -66,7 +66,7 @@
     "url": "https://loc.gov/catdir/cpso/lcco/",
     "licence": "Library of Congress",
     "cited": true,
-    "note": "For history by place. Only the names of matching categories are used here, as references."
+    "note": "For history by place, and where none of the others has a category. Only the names of matching categories are used here, as references."
    }
   }
  },
@@ -198,10 +198,6 @@
   "anzsrc:310305": {
    "name": "Marine and estuarine ecology (incl. marine ichthyology)",
    "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310305"
-  },
-  "anzsrc:310306": {
-   "name": "Palaeoecology",
-   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310306"
   },
   "anzsrc:310307": {
    "name": "Population ecology",
@@ -622,10 +618,6 @@
   "anzsrc:340203": {
    "name": "F-block chemistry",
    "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340203"
-  },
-  "anzsrc:340205": {
-   "name": "Main group metal chemistry",
-   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340205"
   },
   "anzsrc:340207": {
    "name": "Metal organic frameworks",
@@ -1275,10 +1267,6 @@
    "name": "Chemical engineering",
    "url": "https://linked.data.gov.au/def/anzsrc-for/2020/4004"
   },
-  "anzsrc:400401": {
-   "name": "Carbon capture engineering (excl. sequestration)",
-   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400401"
-  },
   "anzsrc:400404": {
    "name": "Electrochemical energy storage and conversion",
    "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400404"
@@ -1639,6 +1627,10 @@
    "name": "Petroleum and reservoir engineering",
    "url": "https://linked.data.gov.au/def/anzsrc-for/2020/401907"
   },
+  "anzsrc:409902": {
+   "name": "Engineering instrumentation",
+   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/409902"
+  },
   "anzsrc:41": {
    "name": "Environmental sciences",
    "url": "https://linked.data.gov.au/def/anzsrc-for/2020/41"
@@ -1814,10 +1806,6 @@
   "anzsrc:430306": {
    "name": "Digital history",
    "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430306"
-  },
-  "anzsrc:430307": {
-   "name": "Environmental history",
-   "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430307"
   },
   "anzsrc:430308": {
    "name": "European history (excl. British, classical Greek and Roman)",
@@ -3153,35 +3141,173 @@
    "name": "Macroeconomics and Monetary Economics",
    "url": "https://www.aeaweb.org/jel/guide/jel.php?class=N"
   },
+  "lcc:BF309-499": {
+   "name": "Consciousness. Cognition",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_b.pdf"
+  },
+  "lcc:BF511-593": {
+   "name": "Affection. Feeling. Emotion",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_b.pdf"
+  },
+  "lcc:BL300-325": {
+   "name": "The myth. Comparative mythology",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_b.pdf"
+  },
   "lcc:D": {
-   "name": "History (General)"
+   "name": "History (General)",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DA": {
-   "name": "Great Britain"
+   "name": "Great Britain",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DC": {
-   "name": "France, Andorra, Monaco"
+   "name": "France, Andorra, Monaco",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DE": {
-   "name": "Greco-Roman World"
+   "name": "Greco-Roman World",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DF": {
-   "name": "Greece"
+   "name": "Greece",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DG": {
-   "name": "Italy, Malta"
+   "name": "Italy, Malta",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DL": {
-   "name": "Northern Europe, Scandinavia"
+   "name": "Northern Europe, Scandinavia",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DS": {
-   "name": "Asia"
+   "name": "Asia",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:DT": {
-   "name": "Africa"
+   "name": "Africa",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
   },
   "lcc:E-F": {
-   "name": "History of the Americas"
+   "name": "History of the Americas",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_ef.pdf"
+  },
+  "lcc:G1-922": {
+   "name": "Geography (General)",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+  },
+  "lcc:G200-336": {
+   "name": "History of discoveries, explorations, and travel",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+  },
+  "lcc:GN700-890": {
+   "name": "Prehistoric archaeology",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+  },
+  "lcc:GR1-950": {
+   "name": "Folklore",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+  },
+  "lcc:GT1-7070": {
+   "name": "Manners and customs (General)",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+  },
+  "lcc:GV1541-1561": {
+   "name": "Parlor magic and tricks",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+  },
+  "lcc:GV1800-1860": {
+   "name": "Circuses, spectacles, etc.",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+  },
+  "lcc:HC10-1085": {
+   "name": "Economic history and conditions",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_h.pdf"
+  },
+  "lcc:HN1-995": {
+   "name": "Social history and conditions. Social problems. Social reform",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_h.pdf"
+  },
+  "lcc:JF799-1177": {
+   "name": "Political rights. Political participation",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_j.pdf"
+  },
+  "lcc:JN101-1371": {
+   "name": "Great Britain",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_j.pdf"
+  },
+  "lcc:ML3469-3541": {
+   "name": "Popular music",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_m.pdf"
+  },
+  "lcc:ML459-1380": {
+   "name": "Instruments and instrumental music",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_m.pdf"
+  },
+  "lcc:MT40-67": {
+   "name": "Composition. Elements and techniques of music",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_m.pdf"
+  },
+  "lcc:PN1010-1525": {
+   "name": "Poetry",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_p.pdf"
+  },
+  "lcc:PN3311-3503": {
+   "name": "Prose. Prose fiction",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_p.pdf"
+  },
+  "lcc:PN6146.5-6231": {
+   "name": "Wit and humor",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_p.pdf"
+  },
+  "lcc:QC120-168.85": {
+   "name": "Descriptive and experimental mechanics",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:QC350-467": {
+   "name": "Optics. Light",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:QC501-766": {
+   "name": "Electricity and magnetism",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:QC750-766": {
+   "name": "Magnetism",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:QC794.95-798": {
+   "name": "Radioactivity and radioactive substances",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:QD415-436": {
+   "name": "Biochemistry",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:QH573-671": {
+   "name": "Cytology",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:QM1-695": {
+   "name": "Human anatomy",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+  },
+  "lcc:TJ163.26-163.5": {
+   "name": "Energy conservation",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_t.pdf"
+  },
+  "lcc:TK5101-6720": {
+   "name": "Telecommunication",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_t.pdf"
+  },
+  "lcc:TP1-1185": {
+   "name": "Chemical technology",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_t.pdf"
+  },
+  "lcc:U27-43": {
+   "name": "History of military science",
+   "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_u.pdf"
   },
   "physh:2-dimensional systems": {
    "name": "2-dimensional systems",
@@ -3202,6 +3328,10 @@
   "physh:Chaos & nonlinear dynamics": {
    "name": "Chaos & nonlinear dynamics",
    "url": "https://doi.org/10.29172/1ec03196-e8d2-40b7-891a-fc8e4a1cbbdb"
+  },
+  "physh:Chemical bonding": {
+   "name": "Chemical bonding",
+   "url": "https://doi.org/10.29172/7c6cdbf5-0145-41f4-b17c-5725b4146ab4"
   },
   "physh:Classical electromagnetism": {
    "name": "Classical electromagnetism",
@@ -3386,6 +3516,10 @@
   "physh:Turbulence": {
    "name": "Turbulence",
    "url": "https://doi.org/10.29172/062f0300-c33d-4782-b24c-43996b0469f3"
+  },
+  "physh:Waves and free surface flows": {
+   "name": "Waves and free surface flows",
+   "url": "https://doi.org/10.29172/0a677b11-f06d-4ced-9385-cf0bf1061a59"
   },
   "uat:Astrobiology": {
    "name": "Astrobiology",

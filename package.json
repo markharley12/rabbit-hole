@@ -17,6 +17,7 @@
     "build:subjects": "env -u PYTHONPATH python3 tools/build_subjects_map.py",
     "courses": "env -u PYTHONPATH python3 tools/validate_courses.py --publish",
     "pack": "env -u PYTHONPATH python3 tools/pack_course.py",
+    "courses:move": "env -u PYTHONPATH python3 tools/move_courses.py",
     "validate": "env -u PYTHONPATH python3 tools/validate_courses.py",
     "server": "env -u PYTHONPATH python3 server/rabbit_server.py",
     "test:server": "env -u PYTHONPATH python3 -m unittest discover -s server/tests",

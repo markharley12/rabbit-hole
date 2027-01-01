@@ -40,8 +40,10 @@ describe('App', () => {
     expect(screen.getByText('No courses yet')).toBeTruthy()
     // No button that pretends to generate one.
     expect(screen.queryByRole('button', { name: /generate/i })).toBeNull()
-    // One circle per node of the map, plus the focus ring.
-    expect(document.querySelectorAll('circle.node')).toHaveLength(MAP.totals.nodes)
+    // One circle per node of the map, in far fewer shapes.
+    const shapes = [...document.querySelectorAll('path.node')].map((path) => path.getAttribute('d')!)
+    expect(shapes.join('').match(/M/g)).toHaveLength(MAP.totals.nodes)
+    expect(shapes.length).toBeLessThan(60)
   })
 
   it('shows a section with its code, topics, ancestry and source link', async () => {

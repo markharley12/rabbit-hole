@@ -1,8 +1,8 @@
 # chemistry-and-materials | Chemistry and materials
 ## atoms-and-bonding | Atoms and bonding | anzsrc:3402
 - Atoms and electrons | anzsrc:340704 | Atomic structure; Electron shells; Orbitals in chemistry; Isotopes in chemistry; Flame colours
-- The periodic table | anzsrc:340205 | Periodic trends; Groups and families; Noble gases; Halogens; Alkali metals; How the elements were found; Naming new elements
-- Chemical bonds | - | Ionic bonds; Covalent bonds; Metallic bonds; Electronegativity; Hydrogen bonds; Weak forces between molecules
+- The periodic table | anzsrc:3402 | Periodic trends; Groups and families; Noble gases; Halogens; Alkali metals; How the elements were found; Naming new elements
+- Chemical bonds | physh:Chemical bonding | Ionic bonds; Covalent bonds; Metallic bonds; Electronegativity; Hydrogen bonds; Weak forces between molecules
 - Molecular shape | anzsrc:340701 | Electron-pair repulsion; Hybrid orbitals; Molecular orbitals; Polarity; Mirror-image molecules
 - Counting and measuring chemicals | - | The mole; Chemical formulas; Balancing equations; Concentration; Limiting reagents
 - States and solutions | anzsrc:340608 | Solubility; Crystals from solution; Boiling point changes; Osmosis; Supercritical fluids
@@ -10,8 +10,8 @@
 - Energy in reactions | anzsrc:340602 | Exothermic and endothermic; Enthalpy; Free energy in reactions; Explosives; Calorimetry; Combustion
 - Reaction rates | anzsrc:340607 | Rate laws; Activation energy; Temperature and speed; Reaction mechanisms; Chain reactions in chemistry
 - Catalysis | anzsrc:340601 | How catalysts work; Surface catalysts; Enzymes as catalysts; Catalytic converters as chemistry; Zeolites
-- Equilibrium | - | Reversible reactions; Le Chatelier's principle; Equilibrium constants; Solubility products; The Haber process
-- Acids and bases | - | pH; Strong and weak acids; Buffers; Titration; Indicators; Acid rain chemistry
+- Equilibrium | anzsrc:340602 | Reversible reactions; Le Chatelier's principle; Equilibrium constants; Solubility products; The Haber process
+- Acids and bases | anzsrc:340608 | pH; Strong and weak acids; Buffers; Titration; Indicators; Acid rain chemistry
 - Oxidation and reduction | anzsrc:340604 | Oxidation numbers; Rusting; Electrochemical cells; Electrolysis; Electroplating; Batteries as chemistry
 - Light and chemistry | anzsrc:340606 | Photochemical reactions; Photography chemistry; Glow sticks; Sunscreen; Ozone chemistry
 - Surfaces and colloids | anzsrc:340603 | Soap and detergent; Emulsions; Adsorption; Foams as chemistry; Nanoparticles in liquids
@@ -23,7 +23,7 @@
 - Solids and frameworks | anzsrc:340210 + anzsrc:340207 | Crystal growth; Perovskites; Porous frameworks; Ionic conductors; Pigments
 - Metals in living things | anzsrc:340201 | Haemoglobin and iron; Chlorophyll and magnesium; Metal enzymes; Metal poisoning
 ## organic-chemistry | Organic chemistry | anzsrc:3405
-- Carbon compounds | - | Alkanes; Alkenes and alkynes; Aromatic compounds; Alcohols and ethers; Aldehydes and ketones; Acids and esters; Amines; Naming molecules
+- Carbon compounds | anzsrc:3405 | Alkanes; Alkenes and alkynes; Aromatic compounds; Alcohols and ethers; Aldehydes and ketones; Acids and esters; Amines; Naming molecules
 - Organic reactions | anzsrc:340505 | Curly arrows; Substitution; Elimination; Addition; Carbonyl reactions; Radicals; Rearrangements
 - Making molecules | anzsrc:340503 | Planning a synthesis; Protecting groups; Coupling reactions; Making one mirror image; Famous total syntheses
 - Natural products | anzsrc:340502 | Scents and flavours; Alkaloids; Steroids; Dyes from nature; Poisons and venoms
@@ -34,7 +34,7 @@
 - Amino acids and proteins | anzsrc:340407 | Peptide bonds; Protein folding as chemistry; Enzyme mechanisms; Denaturing
 - Sugars and fats | anzsrc:340405 | Simple sugars; Starch and cellulose; Fatty acids; Soaps from fats; Cholesterol
 - Nucleic acids | anzsrc:340403 | Bases and backbones; The double helix as chemistry; RNA chemistry; Making DNA in the lab
-- Chemistry inside cells | - | ATP; Oxidation of food; Photosynthesis as chemistry; Vitamins as cofactors
+- Chemistry inside cells | lcc:QD415-436 | ATP; Oxidation of food; Photosynthesis as chemistry; Vitamins as cofactors
 - Chemistry of food and drink | anzsrc:300602 | Browning reactions; Taste and smell molecules; Fermenting alcohol; Coffee and tea; Preservatives
 ## analytical-chemistry | Measuring and analysing | anzsrc:3401
 - Separating mixtures | anzsrc:340109 | Paper and gas chromatography; Liquid chromatography; Electrophoresis; Distillation in the lab; Crystallising

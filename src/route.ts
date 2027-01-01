@@ -9,6 +9,9 @@
 // The first version had one course per node and no course id in the address,
 // #15Axx/learn/<lesson-id>. That form is saved on Mark's phone, so it still
 // parses (without a courseId) and resolveLesson finds the course for it.
+//
+// A course can move to another node (from an area to one of its sections), so an address that
+// names a course opens it wherever it now is, and the app then corrects the node.
 
 import type { Course } from './lesson/types.ts'
 
@@ -27,11 +30,11 @@ export function parseRoute(hash: string): Route {
 
 export const lessonHash = (course: Course, lessonId: string) => `${course.nodeId}/learn/${course.id}/${lessonId}`
 
-/** The course and lesson a route opens, or undefined when it names none that exist on its node. */
-export function resolveLesson(route: Route, onNode: Course[]): { course: Course; lessonId: string } | undefined {
+/** The course and lesson a route opens, or undefined when it names none that exist. */
+export function resolveLesson(route: Route, all: Course[]): { course: Course; lessonId: string } | undefined {
   const { lessonId, courseId } = route
   if (!lessonId) return undefined
   // Old form (no course id): the first course on the node that has a lesson with that id.
-  const course = onNode.find((c) => (courseId ? c.id === courseId : true) && c.lessons.some((l) => l.id === lessonId))
+  const course = all.find((c) => (courseId ? c.id === courseId : c.nodeId === route.nodeId) && c.lessons.some((l) => l.id === lessonId))
   return course && { course, lessonId }
 }

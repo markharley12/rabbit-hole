@@ -32,9 +32,9 @@
 - Property, tourism and services | anzsrc:3508 + anzsrc:3504 | Property valuation; Hotels; Travel industry; Retail; Restaurants as business
 ## politics-and-government | Politics and government | anzsrc:4408
 - Political systems | anzsrc:440803 | Democracy; Monarchy; Authoritarian rule; Federal states; Presidents and parliaments; Constitutions in politics
-- Elections | - | Voting systems; Campaigns; Polling; Turnout; Boundaries and gerrymandering; Referendums
+- Elections | lcc:JF799-1177 | Voting systems; Campaigns; Polling; Turnout; Boundaries and gerrymandering; Referendums
 - Parties and ideologies | anzsrc:440811 | Liberalism; Conservatism; Socialism; Nationalism; Populism; Political parties
-- UK politics | - | Parliament; The Prime Minister and Cabinet; Devolution; The civil service; Local government
+- UK politics | lcc:JN101-1371 | Parliament; The Prime Minister and Cabinet; Devolution; The civil service; Local government
 - Government at work | anzsrc:4407 | Making policy; Bureaucracy; Public services; Regulation; Lobbying; Corruption
 - International relations | anzsrc:440808 + jel:F5 | Balance of power; Diplomacy; The United Nations; The European Union in politics; Alliances; Sanctions; Treaties
 - War, peace and security | anzsrc:440804 + anzsrc:440810 | Deterrence; Nuclear weapons policy; Peacekeeping; Terrorism; Intelligence services; Civil wars

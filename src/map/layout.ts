@@ -148,6 +148,34 @@ export function layoutWhole(root: MapNode): Layout {
   return { root: top, all, byId: new Map(all.map((n) => [n.id, n])) }
 }
 
+/** Many circles drawn as one shape. */
+export interface CirclePath {
+  key: string
+  className: string
+  d: string
+}
+
+/**
+ * Every circle of the map in as few shapes as look the same. A browser redraws each shape on every
+ * frame of a zoom, so 1,400 separate circles stutter on a phone where a few dozen paths do not.
+ * Circles share a path when they have the same subject, depth and look: those never overlap, so their
+ * see-through fills come out as if drawn one by one. Parents come before children. Split by subject
+ * so that the ones off screen cost nothing.
+ */
+export function circlePaths(layout: Layout): CirclePath[] {
+  const paths = new Map<string, CirclePath & { depth: number; parts: string[] }>()
+  const visit = (n: Placed, subject: number) => {
+    const className = `node ${n.children.length ? 'inner' : 'leaf'} ${n.branch < 0 ? 'root' : `b${n.branch}`}`
+    const key = `${subject} ${n.depth} ${className}`
+    let path = paths.get(key)
+    if (!path) paths.set(key, (path = { key, className, d: '', depth: n.depth, parts: [] }))
+    path.parts.push(`M${n.x - n.r} ${n.y}a${n.r} ${n.r} 0 1 0 ${2 * n.r} 0a${n.r} ${n.r} 0 1 0 ${-2 * n.r} 0z`)
+    n.children.forEach((child, i) => visit(child, n.depth === 0 ? i : subject))
+  }
+  visit(layout.root, -1)
+  return [...paths.values()].sort((a, b) => a.depth - b.depth).map(({ key, className, parts }) => ({ key, className, d: parts.join('') }))
+}
+
 /** The node and everything above it, root first. */
 export function ancestry(node: Placed): Placed[] {
   const path: Placed[] = []

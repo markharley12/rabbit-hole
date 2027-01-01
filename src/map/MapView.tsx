@@ -1,11 +1,11 @@
-// The map as SVG: every circle once, inside one transformed group, with the
+// The map as SVG: every circle once, drawn in a few dozen paths inside one transformed group, with the
 // labels drawn on top in screen pixels so text stays the same size at any zoom.
 // All the rules (layout, taps, labels, view maths) are in layout.ts and
 // gestures.ts; this file only draws and listens.
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import { clampView, fitView, hitTest, pickLabels } from './layout.ts'
+import { circlePaths, clampView, fitView, hitTest, pickLabels } from './layout.ts'
 import type { Layout, Rect, View } from './layout.ts'
 import { easeInOut, interpolateView, panBy, pinch, toWorld, zoomAbout } from './gestures.ts'
 import type { Point } from './gestures.ts'
@@ -30,14 +30,8 @@ const MOVE_MS = 480
 const Circles = memo(function Circles({ layout }: { layout: Layout }) {
   return (
     <>
-      {layout.all.map((n) => (
-        <circle
-          key={n.id}
-          cx={n.x}
-          cy={n.y}
-          r={n.r}
-          className={`node ${n.children.length ? 'inner' : 'leaf'} ${n.branch < 0 ? 'root' : `b${n.branch}`}`}
-        />
+      {circlePaths(layout).map(({ key, className, d }) => (
+        <path key={key} className={className} d={d} />
       ))}
     </>
   )

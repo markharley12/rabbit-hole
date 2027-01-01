@@ -63,6 +63,11 @@ describe('resolveLesson', () => {
     expect(resolveLesson({ nodeId: '15Axx', lessonId: 'nope' }, [a, b])).toBeUndefined()
   })
 
+  it('opens a named course that has moved to another node, but not by lesson alone', () => {
+    expect(resolveLesson({ nodeId: 'elsewhere', courseId: 'b', lessonId: 'two' }, [a, b])?.course.id).toBe('b')
+    expect(resolveLesson({ nodeId: 'elsewhere', lessonId: 'two' }, [a, b])).toBeUndefined()
+  })
+
   it('has nothing to open without a lesson or a course', () => {
     expect(resolveLesson({ nodeId: '15Axx' }, [a])).toBeUndefined()
     expect(resolveLesson({ nodeId: '15Axx', lessonId: 'one' }, [])).toBeUndefined()

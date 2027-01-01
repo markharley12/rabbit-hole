@@ -55,7 +55,7 @@
    "url": "https://loc.gov/catdir/cpso/lcco/",
    "licence": "Library of Congress",
    "cited": true,
-   "note": "For history by place. Only the names of matching categories are used here, as references."
+   "note": "For history by place, and where none of the others has a category. Only the names of matching categories are used here, as references."
   }
  ],
  "root": {
@@ -3438,9 +3438,9 @@
         "rank": "Section",
         "matches": [
          {
-          "in": "ANZSRC 400401",
-          "name": "Carbon capture engineering (excl. sequestration)",
-          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400401"
+          "in": "LCC TJ163.26-163.5",
+          "name": "Energy conservation",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_t.pdf"
          }
         ],
         "items": [
@@ -3927,6 +3927,13 @@
         "id": "telephones-radio-and-television",
         "name": "Telephones, radio and television",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC TK5101-6720",
+          "name": "Telecommunication",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_t.pdf"
+         }
+        ],
         "items": [
          "The telephone network",
          "Radio receivers",
@@ -4030,6 +4037,13 @@
         "id": "industrial-chemicals",
         "name": "Industrial chemicals",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC TP1-1185",
+          "name": "Chemical technology",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_t.pdf"
+         }
+        ],
         "items": [
          "Ammonia and fertiliser",
          "Sulphuric acid",
@@ -4096,7 +4110,7 @@
          "Mines",
          "Ore processing",
          "Smelting",
-         "Electrolysis of aluminium",
+         "Aluminium by electrolysis",
          "Steelmaking",
          "Rare earths",
          "Recycling metals"
@@ -4410,6 +4424,13 @@
         "id": "measurement-and-standards",
         "name": "Measurement and standards",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 409902",
+          "name": "Engineering instrumentation",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/409902"
+         }
+        ],
         "items": [
          "Units and the SI",
          "Calibration",
@@ -4466,6 +4487,13 @@
         "id": "describing-motion",
         "name": "Describing motion",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC120-168.85",
+          "name": "Descriptive and experimental mechanics",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Speed, velocity and acceleration",
          "Projectiles",
@@ -4499,6 +4527,13 @@
         "id": "energy-and-work",
         "name": "Energy and work",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC120-168.85",
+          "name": "Descriptive and experimental mechanics",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Kinetic and potential energy",
          "Conservation of energy",
@@ -4511,6 +4546,13 @@
         "id": "rotation",
         "name": "Rotation",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC120-168.85",
+          "name": "Descriptive and experimental mechanics",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Torque",
          "Moment of inertia",
@@ -4544,6 +4586,13 @@
         "id": "oscillations",
         "name": "Oscillations",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC120-168.85",
+          "name": "Descriptive and experimental mechanics",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Pendulums",
          "Damping",
@@ -4790,6 +4839,13 @@
         "id": "fluids-at-rest",
         "name": "Fluids at rest",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC120-168.85",
+          "name": "Descriptive and experimental mechanics",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Pressure and depth",
          "Buoyancy",
@@ -4839,6 +4895,13 @@
         "id": "waves-in-fluids",
         "name": "Waves in fluids",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "PhySH",
+          "name": "Waves and free surface flows",
+          "url": "https://doi.org/10.29172/0a677b11-f06d-4ced-9385-cf0bf1061a59"
+         }
+        ],
         "items": [
          "Water waves",
          "Shock waves",
@@ -4915,6 +4978,13 @@
         "id": "waves-in-general",
         "name": "Waves in general",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 510301",
+          "name": "Acoustics and acoustical devices; waves",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/510301"
+         }
+        ],
         "items": [
          "Wavelength and frequency",
          "Superposition",
@@ -4990,6 +5060,13 @@
         "id": "colour",
         "name": "Colour",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC350-467",
+          "name": "Optics. Light",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "The spectrum",
          "Mixing colours",
@@ -5112,6 +5189,13 @@
         "id": "magnets-and-magnetic-fields",
         "name": "Magnets and magnetic fields",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC750-766",
+          "name": "Magnetism",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Bar magnets",
          "Fields around wires",
@@ -5123,6 +5207,13 @@
         "id": "induction",
         "name": "Induction",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC501-766",
+          "name": "Electricity and magnetism",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Faraday's law",
          "Lenz's law",
@@ -5574,6 +5665,13 @@
         "id": "radioactivity",
         "name": "Radioactivity",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QC794.95-798",
+          "name": "Radioactivity and radioactive substances",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Alpha, beta and gamma",
          "Half-life",
@@ -6111,6 +6209,13 @@
         "id": "physics-of-imaging-the-body",
         "name": "Physics of imaging the body",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 400304",
+          "name": "Biomedical imaging",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/400304"
+         }
+        ],
         "items": [
          "Magnetic resonance",
          "Ultrasound physics",
@@ -6164,9 +6269,9 @@
         "rank": "Section",
         "matches": [
          {
-          "in": "ANZSRC 340205",
-          "name": "Main group metal chemistry",
-          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340205"
+          "in": "ANZSRC 3402",
+          "name": "Inorganic chemistry",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3402"
          }
         ],
         "items": [
@@ -6183,6 +6288,13 @@
         "id": "chemical-bonds",
         "name": "Chemical bonds",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "PhySH",
+          "name": "Chemical bonding",
+          "url": "https://doi.org/10.29172/7c6cdbf5-0145-41f4-b17c-5725b4146ab4"
+         }
+        ],
         "items": [
          "Ionic bonds",
          "Covalent bonds",
@@ -6318,6 +6430,13 @@
         "id": "equilibrium",
         "name": "Equilibrium",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 340602",
+          "name": "Chemical thermodynamics and energetics",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340602"
+         }
+        ],
         "items": [
          "Reversible reactions",
          "Le Chatelier's principle",
@@ -6330,6 +6449,13 @@
         "id": "acids-and-bases",
         "name": "Acids and bases",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 340608",
+          "name": "Solution chemistry",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/340608"
+         }
+        ],
         "items": [
          "pH",
          "Strong and weak acids",
@@ -6545,6 +6671,13 @@
         "id": "carbon-compounds",
         "name": "Carbon compounds",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 3405",
+          "name": "Organic chemistry",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3405"
+         }
+        ],
         "items": [
          "Alkanes",
          "Alkenes and alkynes",
@@ -6745,6 +6878,13 @@
         "id": "chemistry-inside-cells",
         "name": "Chemistry inside cells",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QD415-436",
+          "name": "Biochemistry",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "ATP",
          "Oxidation of food",
@@ -7264,8 +7404,7 @@
          "Magma",
          "Granite and basalt",
          "Marble and slate",
-         "Pressure and heat",
-         "Meteorites"
+         "Pressure and heat"
         ]
        },
        {
@@ -7389,6 +7528,7 @@
         ],
         "items": [
          "Craters",
+         "Meteorites",
          "Moon rocks",
          "Volcanoes on Io",
          "Mars geology"
@@ -8219,6 +8359,13 @@
         "id": "regions-of-the-world",
         "name": "Regions of the world",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC G1-922",
+          "name": "Geography (General)",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+         }
+        ],
         "items": [
          "Africa",
          "Asia",
@@ -8291,6 +8438,13 @@
         "id": "parts-of-a-cell",
         "name": "Parts of a cell",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QH573-671",
+          "name": "Cytology",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "The nucleus",
          "Mitochondria",
@@ -8501,6 +8655,13 @@
         "id": "inheritance",
         "name": "Inheritance",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 3105",
+          "name": "Genetics",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/3105"
+         }
+        ],
         "items": [
          "Mendel's laws",
          "Dominant and recessive",
@@ -8711,9 +8872,9 @@
         "rank": "Section",
         "matches": [
          {
-          "in": "ANZSRC 310306",
-          "name": "Palaeoecology",
-          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310306"
+          "in": "ANZSRC 370506",
+          "name": "Palaeontology (incl. palynology)",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/370506"
          }
         ],
         "items": [
@@ -9004,8 +9165,7 @@
          "Conifers",
          "Flowering plants",
          "Trees",
-         "Carnivorous plants",
-         "Algae"
+         "Carnivorous plants"
         ]
        },
        {
@@ -9235,7 +9395,7 @@
          "Biomes",
          "Islands and species number",
          "Wallace's line",
-         "Glacial refuges"
+         "Glacial refugia"
         ]
        }
       ]
@@ -9341,6 +9501,7 @@
         ],
         "items": [
          "Amoebae",
+         "Algae",
          "Plankton cells",
          "Slime moulds",
          "Malaria parasites"
@@ -9350,6 +9511,13 @@
         "id": "the-microbiome",
         "name": "The microbiome",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 310703",
+          "name": "Microbial ecology",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/310703"
+         }
+        ],
         "items": [
          "Gut microbes",
          "Skin microbes",
@@ -9595,7 +9763,7 @@
         ],
         "items": [
          "Cloning genes",
-         "Cutting enzymes",
+         "Restriction enzymes",
          "Vectors",
          "DNA synthesis",
          "Protein engineering"
@@ -9615,7 +9783,7 @@
         "items": [
          "Bioreactors",
          "Purifying proteins",
-         "Vaccines production",
+         "Vaccine production",
          "Cultured meat"
         ]
        },
@@ -9914,6 +10082,13 @@
         "id": "anatomy",
         "name": "Anatomy",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC QM1-695",
+          "name": "Human anatomy",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_q.pdf"
+         }
+        ],
         "items": [
          "Body regions",
          "Organs",
@@ -10371,7 +10546,7 @@
          }
         ],
         "items": [
-         "Dose makes the poison",
+         "The dose makes the poison",
          "Venom",
          "Heavy metal poisoning",
          "Alcohol",
@@ -10760,6 +10935,13 @@
         "id": "consciousness-in-the-brain",
         "name": "Consciousness in the brain",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC BF309-499",
+          "name": "Consciousness. Cognition",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_b.pdf"
+         }
+        ],
         "items": [
          "Theories of consciousness",
          "Anaesthesia and awareness",
@@ -10915,6 +11097,18 @@
         "id": "emotion",
         "name": "Emotion",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 520403",
+          "name": "Learning, motivation and emotion",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/520403"
+         },
+         {
+          "in": "LCC BF511-593",
+          "name": "Affection. Feeling. Emotion",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_b.pdf"
+         }
+        ],
         "items": [
          "Basic emotions",
          "Stress",
@@ -11308,6 +11502,13 @@
         "id": "the-stone-age",
         "name": "The Stone Age",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC GN700-890",
+          "name": "Prehistoric archaeology",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+         }
+        ],
         "items": [
          "Stone tools",
          "Hunter-gatherers",
@@ -11320,6 +11521,13 @@
         "id": "farming-and-first-villages",
         "name": "Farming and first villages",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC GN700-890",
+          "name": "Prehistoric archaeology",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+         }
+        ],
         "items": [
          "The Neolithic revolution",
          "Domesticating animals",
@@ -11442,7 +11650,8 @@
        },
        {
         "in": "LCC DE",
-        "name": "Greco-Roman World"
+        "name": "Greco-Roman World",
+        "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
        }
       ],
       "children": [
@@ -11453,11 +11662,13 @@
         "matches": [
          {
           "in": "LCC DS",
-          "name": "Asia"
+          "name": "Asia",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          },
          {
           "in": "LCC DT",
-          "name": "Africa"
+          "name": "Africa",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11477,7 +11688,8 @@
         "matches": [
          {
           "in": "LCC DS",
-          "name": "Asia"
+          "name": "Asia",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11495,7 +11707,8 @@
         "matches": [
          {
           "in": "LCC DF",
-          "name": "Greece"
+          "name": "Greece",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11515,7 +11728,8 @@
         "matches": [
          {
           "in": "LCC DG",
-          "name": "Italy, Malta"
+          "name": "Italy, Malta",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11535,7 +11749,8 @@
         "matches": [
          {
           "in": "LCC DS",
-          "name": "Asia"
+          "name": "Asia",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11555,7 +11770,8 @@
         "matches": [
          {
           "in": "LCC DT",
-          "name": "Africa"
+          "name": "Africa",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11573,7 +11789,8 @@
         "matches": [
          {
           "in": "LCC E-F",
-          "name": "History of the Americas"
+          "name": "History of the Americas",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_ef.pdf"
          }
         ],
         "items": [
@@ -11593,7 +11810,8 @@
       "matches": [
        {
         "in": "LCC D",
-        "name": "History (General)"
+        "name": "History (General)",
+        "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
        }
       ],
       "children": [
@@ -11609,7 +11827,8 @@
          },
          {
           "in": "LCC D",
-          "name": "History (General)"
+          "name": "History (General)",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11634,7 +11853,8 @@
          },
          {
           "in": "LCC DA",
-          "name": "Great Britain"
+          "name": "Great Britain",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11653,7 +11873,8 @@
         "matches": [
          {
           "in": "LCC DL",
-          "name": "Northern Europe, Scandinavia"
+          "name": "Northern Europe, Scandinavia",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11670,14 +11891,15 @@
         "matches": [
          {
           "in": "LCC DF",
-          "name": "Greece"
+          "name": "Greece",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
          "Justinian",
          "Constantinople",
          "Icons",
-         "The fall of 1453",
+         "The fall of Constantinople",
          "Orthodox Christianity"
         ]
        },
@@ -11708,7 +11930,8 @@
         "matches": [
          {
           "in": "LCC DS",
-          "name": "Asia"
+          "name": "Asia",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11731,7 +11954,8 @@
          },
          {
           "in": "LCC DS",
-          "name": "Asia"
+          "name": "Asia",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11755,7 +11979,8 @@
          },
          {
           "in": "LCC DT",
-          "name": "Africa"
+          "name": "Africa",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11773,7 +11998,8 @@
         "matches": [
          {
           "in": "LCC E-F",
-          "name": "History of the Americas"
+          "name": "History of the Americas",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_ef.pdf"
          }
         ],
         "items": [
@@ -11811,7 +12037,8 @@
       "matches": [
        {
         "in": "LCC D",
-        "name": "History (General)"
+        "name": "History (General)",
+        "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
        }
       ],
       "children": [
@@ -11822,7 +12049,8 @@
         "matches": [
          {
           "in": "LCC DG",
-          "name": "Italy, Malta"
+          "name": "Italy, Malta",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11860,7 +12088,8 @@
         "matches": [
          {
           "in": "LCC DA",
-          "name": "Great Britain"
+          "name": "Great Britain",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -11869,7 +12098,7 @@
          "The English Civil War",
          "Cromwell",
          "The Restoration",
-         "The Act of Union"
+         "The Acts of Union"
         ]
        },
        {
@@ -11996,7 +12225,8 @@
       "matches": [
        {
         "in": "LCC D",
-        "name": "History (General)"
+        "name": "History (General)",
+        "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
        }
       ],
       "children": [
@@ -12007,7 +12237,8 @@
         "matches": [
          {
           "in": "LCC DC",
-          "name": "France, Andorra, Monaco"
+          "name": "France, Andorra, Monaco",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -12023,6 +12254,13 @@
         "id": "the-industrial-revolution",
         "name": "The Industrial Revolution",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC HC10-1085",
+          "name": "Economic history and conditions",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_h.pdf"
+         }
+        ],
         "items": [
          "Steam and coal",
          "Factories",
@@ -12064,7 +12302,8 @@
          },
          {
           "in": "LCC E-F",
-          "name": "History of the Americas"
+          "name": "History of the Americas",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_ef.pdf"
          }
         ],
         "items": [
@@ -12083,7 +12322,8 @@
         "matches": [
          {
           "in": "LCC D",
-          "name": "History (General)"
+          "name": "History (General)",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -12101,7 +12341,8 @@
         "matches": [
          {
           "in": "LCC D",
-          "name": "History (General)"
+          "name": "History (General)",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -12119,7 +12360,8 @@
         "matches": [
          {
           "in": "LCC D",
-          "name": "History (General)"
+          "name": "History (General)",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_d.pdf"
          }
         ],
         "items": [
@@ -12250,9 +12492,14 @@
         "rank": "Section",
         "matches": [
          {
-          "in": "ANZSRC 430307",
-          "name": "Environmental history",
-          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/430307"
+          "in": "LCC HN1-995",
+          "name": "Social history and conditions. Social problems. Social reform",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_h.pdf"
+         },
+         {
+          "in": "LCC GT1-7070",
+          "name": "Manners and customs (General)",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
          }
         ],
         "items": [
@@ -12287,6 +12534,13 @@
         "id": "war-and-strategy",
         "name": "War and strategy",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC U27-43",
+          "name": "History of military science",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_u.pdf"
+         }
+        ],
         "items": [
          "Ancient battles",
          "Sieges",
@@ -12424,6 +12678,13 @@
         "id": "science-before-1500",
         "name": "Science before 1500",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 500204",
+          "name": "History and philosophy of science",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500204"
+         }
+        ],
         "items": [
          "Greek astronomy",
          "Archimedes",
@@ -12517,6 +12778,13 @@
         "id": "the-history-of-mathematics",
         "name": "The history of mathematics",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "ANZSRC 500204",
+          "name": "History and philosophy of science",
+          "url": "https://linked.data.gov.au/def/anzsrc-for/2020/500204"
+         }
+        ],
         "items": [
          "Numerals",
          "Euclid",
@@ -12550,6 +12818,13 @@
         "id": "exploration-and-measurement",
         "name": "Exploration and measurement",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC G200-336",
+          "name": "History of discoveries, explorations, and travel",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+         }
+        ],
         "items": [
          "Longitude",
          "Polar exploration",
@@ -13319,6 +13594,13 @@
         "id": "elections",
         "name": "Elections",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC JF799-1177",
+          "name": "Political rights. Political participation",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_j.pdf"
+         }
+        ],
         "items": [
          "Voting systems",
          "Campaigns",
@@ -13352,6 +13634,13 @@
         "id": "uk-politics",
         "name": "UK politics",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC JN101-1371",
+          "name": "Great Britain",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_j.pdf"
+         }
+        ],
         "items": [
          "Parliament",
          "The Prime Minister and Cabinet",
@@ -14971,6 +15260,13 @@
         "id": "novels",
         "name": "Novels",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC PN3311-3503",
+          "name": "Prose. Prose fiction",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_p.pdf"
+         }
+        ],
         "items": [
          "The rise of the novel",
          "Realism in fiction",
@@ -14984,6 +15280,13 @@
         "id": "poetry",
         "name": "Poetry",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC PN1010-1525",
+          "name": "Poetry",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_p.pdf"
+         }
+        ],
         "items": [
          "Metre and rhyme",
          "The sonnet",
@@ -15016,6 +15319,18 @@
         "id": "myths-and-stories",
         "name": "Myths and stories",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC GR1-950",
+          "name": "Folklore",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+         },
+         {
+          "in": "LCC BL300-325",
+          "name": "The myth. Comparative mythology",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_b.pdf"
+         }
+        ],
         "items": [
          "Greek myths",
          "Norse myths",
@@ -15246,6 +15561,13 @@
         "id": "rhythm-and-harmony",
         "name": "Rhythm and harmony",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC MT40-67",
+          "name": "Composition. Elements and techniques of music",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_m.pdf"
+         }
+        ],
         "items": [
          "Beat and metre",
          "Scales and modes",
@@ -15282,6 +15604,13 @@
         "id": "instruments",
         "name": "Instruments",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC ML459-1380",
+          "name": "Instruments and instrumental music",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_m.pdf"
+         }
+        ],
         "items": [
          "Strings",
          "Woodwind",
@@ -15338,6 +15667,13 @@
         "id": "jazz-rock-and-pop",
         "name": "Jazz, rock and pop",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC ML3469-3541",
+          "name": "Popular music",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_m.pdf"
+         }
+        ],
         "items": [
          "Blues",
          "Jazz",
@@ -15800,6 +16136,23 @@
         "id": "comedy-circus-and-magic",
         "name": "Comedy, circus and magic",
         "rank": "Section",
+        "matches": [
+         {
+          "in": "LCC PN6146.5-6231",
+          "name": "Wit and humor",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_p.pdf"
+         },
+         {
+          "in": "LCC GV1800-1860",
+          "name": "Circuses, spectacles, etc.",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+         },
+         {
+          "in": "LCC GV1541-1561",
+          "name": "Parlor magic and tricks",
+          "url": "https://www.loc.gov/aba/cataloging/classification/lcco/lcco_g.pdf"
+         }
+        ],
         "items": [
          "Stand-up",
          "Clowning",

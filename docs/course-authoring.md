@@ -32,7 +32,9 @@ content/maths/courses/<course-id>/
 
 Pick the **deepest map node the whole course fits under**. Search `map.json` by name, MSC
 code and topic (`items`). If the course spans two sections of one subject, hang it on the
-subject. Say in `course.json`'s `summary` what it covers in plain words, with both the short
+subject (outside maths: several sections of one area, hang it on the area). A course that is mainly about one section goes on
+that section, even if a lesson touches a neighbour. A course can be moved later: `npm run courses:move` lists the ones made on
+this PC and moves them, and progress, review dates and old lesson addresses follow, because they go by the course's id. Say in `course.json`'s `summary` what it covers in plain words, with both the short
 and the long form of a name ("singular value decomposition (SVD)") so search finds either.
 Never edit `map.json`.
 

@@ -26,6 +26,8 @@ marking, no Capacitor yet. What is where:
   is ours; `matches` names the closest published category (ANZSRC 2020 for all, plus ACM CCS, PhySH, UAT, JEL, LCC; `categories.json`). Ids must never be lost: the tool refuses. `maths` hangs under it as the eleventh (`under`). Joined only in the app (`joinParts` in
   `src/subjects.ts`, `layoutWhole` in `src/map/layout.ts`: each subject is packed on its own and scaled into its bubble, so any of them
   can be made as deep as maths by adding `children`, or given a file of its own). The folder names are storage only and never shown.
+  The map is drawn as a few dozen paths, not a circle per node (`circlePaths` in `layout.ts`), so that zooming stays smooth on a phone.
+  Courses can move to another node: `npm run courses:move` (`tools/move_courses.py`) lists the PC's own and moves them; progress goes by course id, and `resolveLesson` opens old addresses.
   Node ids are unique across files, because an address names a node and not its file. `make`: whether the server builds courses there.
 - **Course format.** `schema/` (course, lesson, widget catalogue). A lesson is screens; the
   main one is a `step` (define, why, prompt, answer, three hints, check-it-yourself, one

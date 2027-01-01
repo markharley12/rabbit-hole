@@ -2,13 +2,13 @@
 ## geology | Geology | anzsrc:3705
 - Plate tectonics | anzsrc:370511 | Continental drift; Spreading ridges; Subduction; Mountain building; Faults and folds; Supercontinents; Hot spots
 - Rocks and minerals | anzsrc:370505 | Identifying minerals; Gemstones; Crystal systems; The rock cycle; Ores
-- Igneous and metamorphic rocks | anzsrc:370503 | Magma; Granite and basalt; Marble and slate; Pressure and heat; Meteorites
+- Igneous and metamorphic rocks | anzsrc:370503 | Magma; Granite and basalt; Marble and slate; Pressure and heat
 - Sedimentary rocks | anzsrc:370509 | Sandstone and limestone; Layers and beds; Deltas and rivers in rock; Coal; Fossil fuels in rock
 - Volcanoes and earthquakes | anzsrc:370512 + anzsrc:370609 | Kinds of volcano; Eruptions; Lava; Fault slip; Measuring earthquakes; Prediction; Supervolcanoes
 - The age of the Earth | anzsrc:370502 + anzsrc:370510 | Radiometric dating; Geological time; Reading rock layers; The oldest rocks; The Anthropocene
 - Fossils and ancient life | anzsrc:370506 | How fossils form; Dinosaurs; Trilobites; Mass extinctions; Pollen records; Trace fossils
 - Resources underground | anzsrc:370508 | Ore deposits; Oil and gas traps; Critical minerals; Exploration; Gem mining
-- Geology of other worlds | anzsrc:370507 | Craters; Moon rocks; Volcanoes on Io; Mars geology
+- Geology of other worlds | anzsrc:370507 | Craters; Meteorites; Moon rocks; Volcanoes on Io; Mars geology
 ## inside-the-earth | Inside the Earth | anzsrc:3706 + anzsrc:3703
 - Core, mantle and crust | anzsrc:370604 | Layers of the Earth; Mantle convection; The inner core; Heat from inside; Isostasy
 - Seismic waves | anzsrc:370609 | P and S waves; Shadow zones; Seismic tomography; Reflection surveys
@@ -51,6 +51,6 @@
 - Landscapes | anzsrc:3709 | Reading a landscape; Mountains; Plains and plateaus; Islands; Wetlands
 - Cities and population | anzsrc:440612 + anzsrc:440607 | Growth of cities; Megacities; Migration in geography; Density; Urban form; Suburbs
 - Countries and borders | anzsrc:440606 | Borders; Capitals; Disputed territory; Microstates; Naming places
-- Regions of the world | - | Africa; Asia; Europe; The Americas; Oceania; The polar regions
+- Regions of the world | lcc:G1-922 | Africa; Asia; Europe; The Americas; Oceania; The polar regions
 - Geography of work and trade | anzsrc:440603 | Industry location; Resource regions; Trade routes today; Rural areas; Tourism geography
 - Watching the Earth from space | anzsrc:401304 | Satellite images; Land cover; Radar mapping; Spectral bands; Tracking change
