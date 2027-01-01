@@ -160,6 +160,8 @@ describe('So far', () => {
   it('writes nothing to the device', async () => {
     seed(finished(['c']))
     await mount('two')
+    // The lesson itself notes that it was opened, just after it shows; that is not the tool's doing.
+    await flush()
     const before = JSON.stringify(Object.entries(localStorage).sort())
     open()
     await flush()
