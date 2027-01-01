@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_NAME, MIN_TAP, WORLD, ancestry, circlePaths, clampView, fitView, hitTest, layoutMap, layoutWhole, pickLabels, shortCode, splitSize, wrapLabel } from './layout.ts'
-import type { Layout, Placed, Rect } from './layout.ts'
+import { LINE, MIN_NAME, MIN_TAP, WORLD, ancestry, circlePaths, clampView, fitView, hitTest, layoutMap, layoutWhole, pickLabels, pinAt, pinned, shortCode, splitSize, wrapLabel } from './layout.ts'
+import type { Label, Layout, Placed, Rect } from './layout.ts'
 import type { MapNode } from './types.ts'
 
 const section = (id: string, name: string, topics: number): MapNode => ({
@@ -76,6 +76,34 @@ describe('circlePaths', () => {
 
   it('uses far fewer shapes than circles', () => {
     expect(paths.length).toBeLessThan(layout.all.length / 5)
+  })
+})
+
+describe('pinAt', () => {
+  const label = (lines: number): Label => ({ id: 'a', x: 50, y: 50, kind: 'name', lines: Array<string>(lines).fill('Word'), fontSize: 10.5, leaf: true })
+
+  it('keeps clear of the name at every size that has one', () => {
+    for (let r = 13; r <= 120; r += 1)
+      for (const lines of [1, 2, 3]) {
+        const pin = pinAt(50, 50, r, label(lines))
+        if (r <= 30) expect(pin.y + pin.ring).toBeLessThan(50 - (lines * 10.5 * LINE) / 2)
+        expect(pin.y).toBeLessThanOrEqual(50 - r)
+      }
+  })
+
+  it('marks the named circle once for all the courses inside it, and a course on its own circle once that is named', () => {
+    const at = (id: string) => pickLabels(layout, fitView(get(id), AREA), PHONE, AREA)
+    const ids = ['15Axx', '15Bxx', 'missing']
+    const out = pinned(layout, ids, at('mathematics'))
+    expect(out.map((p) => p.node.id)).toEqual(['algebra'])
+    expect(out[0].label?.id).toBe('algebra')
+    expect(pinned(layout, ids, at('15-XX')).map((p) => p.node.id)).toEqual(['15Axx', '15Bxx'])
+    // On a circle that is opened up, its own course still shows.
+    expect(pinned(layout, ['15-XX'], at('15-XX')).map((p) => p.node.id)).toEqual(['15-XX'])
+  })
+
+  it('sits in the middle of a circle too small for a name', () => {
+    expect(pinAt(50, 50, 10)).toEqual({ x: 50, y: 50, ring: 6 })
   })
 })
 

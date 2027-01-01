@@ -170,7 +170,11 @@ function CourseSection({
  */
 export function NodeSheet({ node, documents, courses, counts, open, onOpenChange, onSelect, onOpenLesson, onOpenCourses, reading, dueCount = 0, onOpenReview, allCourses, onShowCourse, onMakeCourse, onAskChange, onSeeWorks }: Props) {
   const inside = counts.get(node.id) ?? 0
+  // Courses further down, in this node's own sections.
+  const deeper = Math.max(0, inside - courses.length)
   const course = courses.length === 1 ? courses[0] : undefined
+  // The one course here takes the header only when it is the only one in here at all.
+  const only = deeper === 0 ? course : undefined
   const drag = useRef<number | null>(null)
   const { node: data } = node
   const leaf = node.children.length === 0
@@ -210,12 +214,12 @@ export function NodeSheet({ node, documents, courses, counts, open, onOpenChange
         <h1 className="title">{data.name}</h1>
         <p className="meta">
           <span>{size}</span>
-          {course ? (
-            <CourseButton course={course} onOpenLesson={onOpenLesson} />
-          ) : courses.length > 1 ? (
+          {only ? (
+            <CourseButton course={only} onOpenLesson={onOpenLesson} />
+          ) : courses.length > 0 ? (
             // Each course has its own button below; here one tap shows them.
             <button className="course-count" onClick={() => onOpenChange(true)}>
-              {plural(courses.length, 'course')} here
+              {deeper ? `${plural(inside, 'course')} inside` : `${plural(courses.length, 'course')} here`}
             </button>
           ) : inside > 0 ? (
             // A count is not the thing itself: show where they are rather than pretend to start one.
@@ -282,9 +286,21 @@ export function NodeSheet({ node, documents, courses, counts, open, onOpenChange
           </>
         )}
 
-        <h2>{courses.length > 1 ? 'Courses' : leaf || course ? 'Course' : 'Courses'}</h2>
+        <h2>{courses.length > 1 ? 'Courses' : leaf || only ? 'Course' : 'Courses'}</h2>
         {courses.length > 0 ? (
-          courses.map((c) => <CourseSection key={c.id} course={c} withButton={courses.length > 1} onOpenLesson={onOpenLesson} allCourses={allCourses} onShowCourse={onShowCourse} onAskChange={onAskChange} onSeeWorks={onSeeWorks} />)
+          <>
+            {deeper > 0 && (
+              <p className="note">
+                {courses.length} on all of it, and {deeper} on its {many}.{' '}
+                <button className="link" onClick={onOpenCourses}>
+                  See them in Courses
+                </button>
+              </p>
+            )}
+            {courses.map((c) => (
+              <CourseSection key={c.id} course={c} withButton={!only} onOpenLesson={onOpenLesson} allCourses={allCourses} onShowCourse={onShowCourse} onAskChange={onAskChange} onSeeWorks={onSeeWorks} />
+            ))}
+          </>
         ) : inside > 0 ? (
           <p className="note">
             {plural(inside, 'course')} in here.{' '}

@@ -146,6 +146,22 @@ describe('one map', () => {
     expect(await screen.findByRole('button', { name: '1 course inside' })).toBeTruthy()
   })
 
+  it('counts the courses in the sections of an area that has courses of its own', async () => {
+    const index = './content/everything-else/courses/index.json'
+    const on = (id: string, nodeId: string): Course => ({ ...other, id, nodeId, title: id })
+    onTestFinished(() => void (files[index] = { format: 1, courses: [other] }))
+    for (const [own, total] of [[1, 3], [2, 4]]) {
+      files[index] = { format: 1, courses: [...[on('a', 'computer-architecture'), on('b', 'computer-architecture')].slice(0, own), on('c', 'pipelining'), on('d', 'caches')] }
+      serve()
+      window.location.hash = 'computer-architecture'
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: `${total} courses inside` }))
+      expect(screen.getByText(new RegExp(`${own} on all of it, and 2 on its sections`))).toBeTruthy()
+      expect(screen.getAllByRole('button', { name: 'Start course' })).toHaveLength(own)
+      cleanup()
+    }
+  })
+
   it('lists and searches every course together, and opens a lesson from its own folder', async () => {
     serve()
     window.location.hash = '15Axx/courses'
