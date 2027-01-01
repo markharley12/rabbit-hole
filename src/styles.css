@@ -2873,6 +2873,24 @@ a {
 :is(.w-chance-rows, .w-keys) .tone-pink { --tone: var(--b6); }
 :is(.w-chance-rows, .w-keys) .tone-brown { --tone: var(--b7); }
 :is(.w-chance-rows, .w-keys) .tone-grey { --tone: var(--muted); }
+/* The lookup widget: the requests in a strip, over the table they change. */
+.lookup { --good: var(--b2); --bad: var(--b1); }
+.w-lookup-run { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; padding: 0; list-style: none; font: 13px/1.2 ui-monospace, monospace; }
+.w-lookup-run li { min-width: 30px; padding: 4px 5px 2px; border: 1px solid var(--line); border-radius: 6px; text-align: center; }
+.w-lookup-run small { display: block; min-height: 15px; }
+.w-lookup-run li[aria-current] { border-color: var(--b0); box-shadow: inset 0 -3px 0 var(--b0); }
+.lookup .good { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, var(--surface)); }
+.lookup .bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--surface)); }
+.w-lookup-table { display: grid; gap: 6px; margin-bottom: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.w-lookup-table.guesses { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.w-lookup-table > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.w-lookup-table > div > small { min-width: 46px; color: var(--muted); font-size: 12px; }
+.w-lookup-table span { flex: 1 1 64px; padding: 7px 4px; border: 1px solid var(--line); border-radius: 6px; text-align: center; }
+.w-lookup-table span small { color: var(--muted); }
+.w-lookup-say { min-height: 84px; margin: 8px 0; font-size: 15px; }
+.w-lookup-do { display: flex; gap: 8px; margin-bottom: 8px; }
+.w-lookup-do .small-button { flex: 1; min-height: 44px; }
+
 /* The cores widget: a column for each core, over the memory they share. */
 .w-cores { display: grid; gap: 8px; }
 .w-cores section { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }

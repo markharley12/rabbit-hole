@@ -135,6 +135,7 @@ A picture goes in the `widget` of a step, text, choice or order screen, or of a 
 | What something sounds like: two notes that blend, beat or grate | `notes` |
 | What a circuit of gates does as he flips its inputs: gates, adders, a bit of memory | `logic` |
 | What the order of steps can do when cores or threads share memory; who holds a cache line | `cores` |
+| What a cache, a TLB or a branch predictor holds after each request, and which requests miss | `lookup` |
 | Which bars of a frame are pulled and which pushed, as the load moves | `truss` |
 | Numbers he can move: a fit, a matrix, a descent, a spread | the maths widgets |
 
@@ -258,6 +259,18 @@ that he hunts for them all: the validator tries every order and refuses a wrong 
 with two cores (10 with three), or it wraps. It does the running, so ask what running does not hand over: the fewest steps to a bad ending, which line to make
 atomic, how many trips a given order costs. Cells with the same `line` show false sharing. A thread is a core here: name them "Thread A" where that is
 the point. Real cores also reorder loads, and their caches differ (MOESI, MESIF): say so where it matters. Examples: `tools/tests/fixtures/cores.json`.
+
+### lookup
+
+A small table of hardware, asked one request at a time. Before each he calls it: hit or miss (`keeps: "blocks"`, a cache or a TLB), or a right or a wrong
+guess (`keeps: "guesses"`, a branch predictor). Then the table changes, with a sentence for what happened. `tables` holds up to four designs to try on
+the same run (1 way against 2, no history against two outcomes): the whole-run counts stay on the screen, so he can compare them. With `blocks`, a block
+goes to set (number mod `sets`) and the one used longest ago makes room; give `block` in bytes when `run` holds addresses, and `item` names a page or a
+line. With `guesses`, entry (`at` XOR the last `history` outcomes) mod `entries` holds a counter of `bits` bits, and its top bit is the guess. Give each
+table its `count`: the validator counts too, and refuses a wrong one. Keep a run to 8 to 16 requests. It does the running, so ask what running does not
+hand over: which request would be the first to miss with one way fewer, why two lines fight, which pattern no counter learns, a run that
+defeats the better table. Real parts differ (replacement that is only nearly longest-ago, tags, several history lengths): say so where it matters. Examples:
+`tools/tests/fixtures/lookup.json`.
 
 ### truss
 
