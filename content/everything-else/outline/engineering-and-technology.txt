@@ -1,0 +1,109 @@
+# engineering-and-technology | Engineering and technology
+## electronics | Electronics | anzsrc:4009 + anzsrc:4008
+- Circuits and components | anzsrc:400802 | Resistors, capacitors and inductors; Voltage, current and power; Kirchhoff's laws; Alternating current; Filters; Circuit simulation; Printed circuit boards
+- Semiconductor devices | ccs:Transistors | Diodes; Bipolar transistors; Field-effect transistors; FinFETs and gate-all-around transistors; Power transistors; Light-emitting diodes; Memory cells
+- Digital logic | anzsrc:400902 + ccs:Logic circuits | Transistors and logic gates; Combinational circuits; Flip-flops and registers; State machines; Adders and multipliers; Clocking and metastability
+- Analogue electronics | anzsrc:400901 | Amplifiers and signals; Operational amplifiers; Feedback in circuits; Oscillators; Noise; Converting between analogue and digital
+- Power electronics | anzsrc:400911 | Power supplies; Switching converters; Inverters; Motor drives; Battery charging; Wide-bandgap devices
+- Radio-frequency electronics | anzsrc:400913 | Impedance matching; Mixers; Phase-locked loops; Radar circuits; Transmission lines
+- Sensors | anzsrc:400906 | Temperature and pressure sensors; Accelerometers and gyroscopes; Image sensors; Microphones; Chemical sensors; Sensor calibration
+- Test and measurement | anzsrc:400905 | Oscilloscopes; Multimeters; Logic analysers; Spectrum analysers; Electromagnetic interference
+- Photonics and optoelectronics | anzsrc:400909 | Lasers in electronics; Photodetectors; Displays; Optical fibres in devices; Silicon photonics
+- Embedded electronics | ccs:Embedded hardware | Microcontrollers; Systems on a chip; Serial buses; Hobby electronics; Hardware debugging
+## semiconductor-manufacturing | Semiconductor manufacturing | anzsrc:400908 + ccs:Very large scale integration design
+- Silicon wafers | anzsrc:401604 | Purifying silicon; Growing crystals; Slicing and polishing; Epitaxy; Wafer defects; Silicon on insulator
+- Lithography | anzsrc:401805 + physh:Lithography | Photomasks and resists; Deep ultraviolet; Extreme ultraviolet; Multiple patterning; Overlay and alignment; Resolution limits
+- Etching and deposition | physh:Etching | Plasma etching; Chemical vapour deposition; Atomic layer deposition; Sputtering; Chemical mechanical polishing; Wet cleaning
+- Doping | physh:Ion implantation | Ion implantation in practice; Diffusion; Annealing; Wells and junctions; Strain engineering
+- Process nodes | ccs:VLSI design manufacturing considerations | What a node name means; Transistor generations; Interconnect and copper wiring; Backside power; Scaling limits; Moore's law
+- Memory manufacturing | ccs:Semiconductor memory | DRAM capacitors; 3D NAND flash; Stacked memory; New memory types
+- Chip design | ccs:Electronic design automation | Hardware description languages; Logic synthesis; Placement and routing; Timing closure; Verification; Standard cells
+- Testing and packaging | ccs:VLSI packaging | Wafer probing; Yield and defects; Wire bonding and flip chips; Chiplets; Through-silicon vias; Heat spreaders
+- Compound and other semiconductors | anzsrc:401603 | Gallium nitride; Silicon carbide; Gallium arsenide; Organic semiconductors; Two-dimensional materials
+- Factories and supply | ccs:Economics of chip design and manufacturing | Clean rooms; Fab equipment; Foundries; Water, gas and chemicals; Cost of a chip; The global supply chain
+- Micromachines | anzsrc:401705 | MEMS sensors; Micro-mirrors; Inkjet heads; Lab on a chip
+## mechanical-engineering | Mechanical engineering | anzsrc:4017
+- Mechanisms and machines | anzsrc:401702 | Levers, pulleys and gears; Linkages; Cams; Bearings; Clutches and brakes; Vibration; Clocks and watches
+- Stress and strength | anzsrc:401707 | Stress and strain in parts; Bending and torsion; Fatigue; Buckling; Finite element analysis; Factors of safety
+- Engines | anzsrc:400201 | Petrol and diesel engines; Steam engines; Gas turbines; Turbochargers; Stirling engines; Engine efficiency
+- Heating and cooling | anzsrc:4012 | Refrigerators; Heat pumps; Heat exchangers; Insulation; Air conditioning; Boilers
+- Fluids and flow machines | anzsrc:401207 | Pumps; Compressors; Pipes and pressure loss; Hydraulics; Pneumatics; Turbulence; Computational fluid dynamics
+- Friction, wear and lubrication | anzsrc:401708 | Friction in machines; Lubricants; Wear; Seals; Surface finish
+- Manufacturing methods | anzsrc:4014 | Machining; Casting and forging; Welding and joining; Injection moulding; 3D printing; Sheet metal; Computer-controlled tools
+- Production and quality | anzsrc:401404 | Assembly lines; Lean production; Tolerances and gauges; Statistical quality control; Interchangeable parts; Automation
+- Design and drawing | anzsrc:401001 | Engineering drawings; Computer-aided design; Prototyping; Failure analysis; Design for repair
+- Sound and noise | anzsrc:401701 | Noise control; Mufflers; Loudspeakers; Ultrasound machines
+## civil-engineering | Civil engineering and structures | anzsrc:4005
+- Structures and loads | anzsrc:400510 | Beams, columns and trusses; Arches; Tension structures; Load paths; Wind loads; Structural failure
+- Bridges | anzsrc:400508 | Beam and truss bridges; Arch bridges; Suspension bridges; Cable-stayed bridges; Moving bridges; Bridge collapses
+- Buildings and foundations | anzsrc:400504 | Skyscrapers; Foundations; Prefabrication; Demolition; Lifts; Building services
+- Construction materials | anzsrc:400505 | Concrete and cement; Structural steel; Timber engineering; Brick and stone; Asphalt; Glass in buildings
+- Soil and rock engineering | anzsrc:400502 | Soil strength; Slopes and landslides; Retaining walls; Ground improvement; Settlement
+- Water and drainage | anzsrc:400513 | Dams; Canals and locks; Water supply; Sewers; Flood defences; Irrigation; Coastal protection
+- Roads and tunnels | anzsrc:400512 | Road design; Tunnelling machines; Junctions and traffic flow; Pavements; Railway track; Airports
+- Earthquakes and fire | anzsrc:400506 + anzsrc:400507 | Seismic design; Base isolation; Dampers; Fire resistance; Evacuation
+- Surveying and mapping | anzsrc:401306 | Levelling; Total stations; Satellite surveying; Laser scanning; Photogrammetry
+- Construction management | anzsrc:330202 | Project planning; Cost estimating; Building information models; Site safety; Building codes
+## energy-technology | Energy technology | anzsrc:400803 + anzsrc:401703
+- Power stations | anzsrc:400803 | Coal and gas plants; Steam turbines; Generators; Combined cycles; Cooling towers; Emissions control
+- Solar and wind power | anzsrc:400808 | Solar cells; Solar farms; Wind turbines; Offshore wind; Concentrated solar power; Variability
+- Water, tide and ground heat | anzsrc:400803 | Hydropower; Pumped storage; Tidal power; Wave power; Geothermal plants
+- Nuclear reactors | anzsrc:401906 | Fission reactors; Fuel and enrichment; Reactor safety; Nuclear waste; Small modular reactors; Fusion reactors; Decommissioning
+- The electricity grid | anzsrc:400805 | Transformers; High-voltage transmission; Grid frequency; Balancing supply and demand; Blackouts; Smart meters; Direct-current links
+- Batteries and storage | anzsrc:400404 | Lithium-ion batteries; Lead-acid batteries; Solid-state batteries; Flow batteries; Battery ageing; Supercapacitors; Flywheels
+- Fuels and hydrogen | anzsrc:401907 | Oil and gas; Refining; Biofuels; Hydrogen; Fuel cells; Synthetic fuels
+- Electrical machines | anzsrc:400806 | Induction motors; Synchronous machines; Brushless motors; Generators in detail; Transformers in detail
+- Saving energy | anzsrc:400401 | Energy efficiency; Heat recovery; Carbon capture; Lighting; Building energy use
+## transport-and-aerospace | Transport and aerospace | anzsrc:4001 + anzsrc:4002
+- Cars and road vehicles | anzsrc:4002 | Gearboxes and drivetrains; Suspension and steering; Tyres and brakes; Electric cars; Crash safety; Self-driving cars; Bicycles
+- Railways | anzsrc:350907 | Locomotives; High-speed trains; Signalling; Wheels and rails; Magnetic levitation; Metros
+- Aircraft and flight | anzsrc:400103 | Lift and drag; Wings and control surfaces; Stability; Supersonic flight; Helicopters; Drones; Gliders
+- Aircraft engines and structures | anzsrc:400102 | Jet engines; Propellers; Airframes; Composite aircraft; Avionics; Landing gear
+- Air traffic and safety | anzsrc:350901 | Air traffic control; Navigation in flight; Accident investigation; Airworthiness; Airline operations
+- Ships | anzsrc:401502 | Buoyancy and stability; Hull design; Ship propulsion; Submarines; Sailing; Container shipping; Icebreakers
+- Rockets and launch | anzsrc:400107 | Rocket engines; Staging; The rocket equation; Re-entry; Reusable rockets
+- Spacecraft and orbits | anzsrc:400107 | Satellites; Orbital manoeuvres; Spacecraft power; Attitude control; Life support; Space stations; Interplanetary probes
+- Logistics and supply | anzsrc:350903 | Containers; Warehouses; Last-mile delivery; Ports; Supply chains in transport
+## robotics-and-control | Robotics and control | anzsrc:4007 + ccs:Robotics
+- Feedback control in machines | anzsrc:400705 | Thermostats and on-off control; PID controllers; Stability and tuning; State-space control; Kalman filters; Model predictive control
+- Motors and actuators | anzsrc:400708 | Servo motors; Stepper motors; Hydraulic actuators; Soft actuators; Gear reduction; Encoders
+- Robot arms and movement | anzsrc:400707 | Kinematics of arms; Grasping; Trajectory planning; Legged robots; Force control; Industrial robots
+- Navigation | anzsrc:400703 | Localisation; Mapping while moving; Path planning; Inertial navigation; Lidar and radar; Obstacle avoidance
+- Kinds of robot | anzsrc:400706 + anzsrc:400709 | Surgical robots; Household robots; Underwater robots; Space robots; Farm robots; Exoskeletons
+- Automation | anzsrc:400702 | Programmable logic controllers; Process control; Machine vision in factories; Building automation; Safety interlocks
+- Robot learning and behaviour | anzsrc:460205 | Learning to move; Simulation for robots; Human and robot teamwork; Swarm robotics; Robot software
+## communications-engineering | Communications engineering | anzsrc:4006
+- Signals and modulation | anzsrc:400607 | Sampling; Fourier analysis of signals; Amplitude and frequency modulation; Digital modulation; Spread spectrum; Digital filters
+- Antennas and radio waves | anzsrc:400601 | Dipoles; Dishes and arrays; Beamforming; Radio propagation; The radio spectrum; Broadcasting
+- Mobile and wireless systems | anzsrc:400608 | Cellular networks; Multiple antennas; Base stations; Channel coding in radio; Near-field communication
+- Optical fibre | anzsrc:400605 | Total internal reflection; Fibre losses; Optical amplifiers; Wavelength multiplexing; Undersea cables
+- Satellite communications | anzsrc:400606 | Geostationary satellites; Low-orbit constellations; Ground stations; Link budgets; Deep-space communication
+- Telephones, radio and television | - | The telephone network; Radio receivers; Television systems; Recording sound; Recording video
+- Positioning and radar | anzsrc:401305 | How GPS works; Radar; Sonar; Radio navigation; Atomic clocks in navigation
+## chemical-and-process-engineering | Chemical and process engineering | anzsrc:4004
+- Chemical reactors | anzsrc:400408 | Batch and continuous reactors; Catalysts in industry; Scale-up; Reactor safety in plants; Mixing
+- Separation | anzsrc:400409 | Distillation; Filtration; Membranes; Crystallisation; Extraction; Drying
+- Process design and control | anzsrc:400407 | Flow diagrams; Mass and energy balances; Process simulation; Hazard analysis; Industrial accidents
+- Industrial chemicals | - | Ammonia and fertiliser; Sulphuric acid; Petrochemicals; Plastics production; Paints and dyes
+- Water treatment | anzsrc:400411 + anzsrc:400410 | Drinking water; Sewage treatment; Desalination; Disinfection; Sludge
+- Food processing | anzsrc:400405 | Pasteurisation; Freezing and drying; Fermentation in industry; Packaging; Milling
+- Mining and metal extraction | anzsrc:4019 | Mines; Ore processing; Smelting; Electrolysis of aluminium; Steelmaking; Rare earths; Recycling metals
+## biomedical-engineering | Biomedical engineering | anzsrc:4003
+- Medical imaging machines | anzsrc:400304 | X-ray machines; CT scanners; MRI scanners; Ultrasound scanners; PET scanners; Endoscopes
+- Medical devices | anzsrc:400308 | Pacemakers; Pulse oximeters; Ventilators; Dialysis machines; Insulin pumps; Hearing aids
+- Implants and biomaterials | anzsrc:400302 | Joint replacements; Stents; Dental implants; Materials the body accepts; Contact lenses
+- Body mechanics | anzsrc:400303 | Gait; Forces in joints; Blood flow; Impact injuries; Sports equipment
+- Tissue engineering | anzsrc:400311 | Scaffolds; Bioprinting; Organs on chips; Artificial skin
+- Neural engineering | anzsrc:400309 | Brain-computer interfaces; Cochlear implants; Deep brain stimulation; Nerve recording
+- Prosthetics and rehabilitation | anzsrc:400310 | Artificial limbs; Wheelchairs; Assistive technology; Exoskeletons for walking
+## environmental-engineering | Environmental engineering | anzsrc:4011
+- Waste and recycling | anzsrc:401106 | Landfill; Sorting and recycling; Incineration; Composting; Electronic waste; Hazardous waste
+- Air quality control | anzsrc:401101 | Scrubbers and filters; Catalytic converters; Indoor air; Dispersion of smoke; Dust
+- Cleaning up land and water | anzsrc:410503 | Contaminated land; Oil spills; Groundwater treatment; Treatment with microbes
+- Life cycles and sustainability | anzsrc:401105 | Life cycle assessment in practice; Circular economy; Carbon footprints; Environmental impact assessment
+- Changing the climate on purpose | anzsrc:401103 | Removing carbon dioxide; Reflecting sunlight; Enhanced weathering; Risks of geoengineering
+## engineering-practice | Engineering practice | anzsrc:4010
+- Systems engineering | anzsrc:401006 | Requirements and trade-offs; Interfaces between systems; Integration and test; Complex projects
+- Safety and risk | anzsrc:401005 | Fault trees; Reliability figures; Human error; Learning from disasters; Safety cases
+- Measurement and standards | - | Units and the SI; Calibration; Uncertainty of measurement; Standards bodies; Precision machines
+- Ethics and the profession | anzsrc:401003 | Professional duty; Whistleblowing; Engineering failures and ethics; Patents for engineers

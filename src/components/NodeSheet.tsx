@@ -311,6 +311,27 @@ export function NodeSheet({ node, documents, courses, counts, open, onOpenChange
           </>
         )}
 
+        {data.matches && (
+          <>
+            <h2>In published classifications</h2>
+            <ul className="topics">
+              {data.matches.map((match) => (
+                <li key={`${match.in} ${match.name}`}>
+                  {match.url ? (
+                    <a href={match.url} target="_blank" rel="noopener noreferrer">
+                      {match.name}
+                    </a>
+                  ) : (
+                    match.name
+                  )}{' '}
+                  ({match.in})
+                </li>
+              ))}
+            </ul>
+            <p className="note small">The closest categories, not exact equivalents.</p>
+          </>
+        )}
+
         {data.url && (
           <p className="note">
             <a href={data.url} target="_blank" rel="noopener noreferrer">
@@ -332,13 +353,19 @@ export function NodeSheet({ node, documents, courses, counts, open, onOpenChange
                 <a href={source.url} target="_blank" rel="noopener noreferrer">
                   {source.name}
                 </a>
-                , licensed{' '}
-                {source.licence_url ? (
-                  <a href={source.licence_url} target="_blank" rel="noopener noreferrer">
-                    {source.licence}
-                  </a>
+                {source.cited ? (
+                  `, ${source.licence}`
                 ) : (
-                  source.licence
+                  <>
+                    , licensed{' '}
+                    {source.licence_url ? (
+                      <a href={source.licence_url} target="_blank" rel="noopener noreferrer">
+                        {source.licence}
+                      </a>
+                    ) : (
+                      source.licence
+                    )}
+                  </>
                 )}
                 {/\bNC-SA\b/.test(source.licence) && ' (non-commercial, share-alike)'}. {source.note}
               </p>

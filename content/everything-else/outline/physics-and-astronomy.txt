@@ -1,0 +1,89 @@
+# physics-and-astronomy | Physics and astronomy
+## motion-and-forces | Motion and forces | anzsrc:5103 + physh:Classical mechanics
+- Describing motion | - | Speed, velocity and acceleration; Projectiles; Frames of reference; Relative motion; Graphs of motion
+- Forces and Newton's laws | physh:Classical mechanics | Forces and momentum; Friction; Tension and springs; Collisions; Circular motion; Air resistance; Terminal velocity
+- Energy and work | - | Kinetic and potential energy; Conservation of energy; Power; Simple machines; Efficiency
+- Rotation | - | Torque; Moment of inertia; Angular momentum; Gyroscopes; Tops; Rolling
+- Gravity and orbits | uat:Celestial mechanics | Newton's law of gravity; Kepler's laws; Tides; Escape speed; Three-body problems; Lagrange points
+- Oscillations | - | Pendulums; Damping; Resonance; Coupled oscillators; Springs and masses
+- Lagrangian and Hamiltonian mechanics | physh:Hamiltonian systems + physh:Lagrangian dynamics | Least action; Generalised coordinates; Symmetry and conservation; Phase space
+- Chaos | physh:Chaos & nonlinear dynamics | Sensitivity to starting conditions; The double pendulum; Attractors; Bifurcations; Predictability
+- Solids under force | physh:Elasticity | Stress and strain; Elastic and plastic behaviour; Fracture; Granular matter
+## heat-and-matter | Heat and matter | anzsrc:510304 + physh:Thermodynamics
+- Temperature and heat | physh:Temperature | Thermometers; Heat capacity; Conduction; Convection; Thermal radiation; Thermal expansion
+- Laws of thermodynamics | physh:Thermodynamics | Internal energy; Heat engines; Carnot's limit; Free energy; Absolute zero
+- Gases, liquids and solids | physh:Kinetic theory | The ideal gas law; Kinetic theory of gases; Pressure; Brownian motion; Diffusion in matter; Surface tension
+- Entropy | physh:Entropy | The second law; Entropy and disorder; The arrow of time; Maxwell's demon; Information and entropy
+- Phase changes | physh:Phase transitions | Melting and boiling; Latent heat; Phase diagrams; Critical points; Supercooling; Magnetic transitions
+- Statistical mechanics | physh:Classical statistical mechanics | Microstates; The Boltzmann distribution; Partition functions; Quantum statistics; Fluctuations
+- Very low temperatures | physh:Cryogenics | Liquid helium; Laser cooling; Dilution refrigerators; Superfluids; Bose-Einstein condensates
+## fluids-and-complex-systems | Fluids and complex systems | physh:Fluid Dynamics + anzsrc:519901
+- Fluids at rest | - | Pressure and depth; Buoyancy; Capillary action; Barometers
+- Flowing fluids | physh:Fluid Dynamics | Bernoulli's principle; Viscosity; Laminar flow; Boundary layers; Vortices; Drag
+- Turbulence | physh:Turbulence | Reynolds number; Eddies and energy cascades; Mixing in flows; Modelling turbulence
+- Waves in fluids | - | Water waves; Shock waves; Solitons; Internal waves; Tsunamis as waves
+- Soft matter | physh:Polymers & Soft Matter + anzsrc:510405 | Foams; Gels; Liquid crystals; Colloids; Polymers as matter; Honey and ketchup
+- Networks and collective behaviour | physh:Networks | Flocks; Traffic jams; Synchronisation; Self-organisation; Sandpiles and avalanches; Epidemics on networks
+## waves-and-light | Waves, sound and light | physh:Optics & lasers + anzsrc:510301
+- Waves in general | - | Wavelength and frequency; Superposition; Interference; Standing waves; Diffraction; The Doppler effect
+- Sound | physh:Acoustics | Pitch and loudness; Speed of sound; Echoes; Room acoustics; Ultrasound; Musical sound; Sonic booms
+- Optics and lenses | physh:Classical optics | Reflection; Refraction; Lenses and mirrors; The eye as optics; Telescopes and microscopes; Fibre optics; Aberrations
+- Wave optics | anzsrc:510302 | Double slits; Thin films; Diffraction gratings; Polarisation; Holograms; Coherence
+- Colour | - | The spectrum; Mixing colours; Rainbows; Why the sky is blue; Pigments and structural colour
+- Lasers | physh:Lasers | Stimulated emission; Laser cavities; Pulsed lasers; Laser uses; Nonlinear optics
+- Spectroscopy | physh:Spectroscopy | Emission and absorption lines; Fluorescence; Raman scattering; Infrared spectra; X-ray spectra
+- Imaging with light | physh:Optical microscopy | Resolution; Phase contrast; Super-resolution; Adaptive optics; Tomography
+## electricity-and-magnetism | Electricity and magnetism | anzsrc:510303
+- Charge and electric fields | anzsrc:510303 | Coulomb's law; Electric potential; Gauss's law; Capacitance; Static electricity; Lightning as charge
+- Electric current | physh:Electrical conductivity | Resistance; Drift of electrons; Circuits as physics; Superconductors as conductors; Current in liquids and gases
+- Magnets and magnetic fields | - | Bar magnets; Fields around wires; Force on a moving charge; The Earth's field
+- Induction | - | Faraday's law; Lenz's law; Generators and motors as physics; Inductance; Eddy currents
+- Maxwell's equations | physh:Classical electromagnetism | The four equations; Displacement current; Fields and potentials; Energy in fields
+- Electromagnetic waves | physh:Electromagnetic wave theory | The electromagnetic spectrum; Radio waves; Microwaves; X-rays and gamma rays; Waveguides; Radiation from moving charges
+## condensed-matter | Solids and condensed matter | anzsrc:5104 + physh:Condensed Matter, Materials & Applied Physics
+- Crystals | physh:Crystal structures | Lattices; X-ray diffraction; Defects; Phonons; Quasicrystals; Glasses
+- Electrons in solids | physh:Electronic structure | Energy bands; Metals and insulators; The Fermi level; The Hall effect; Effective mass
+- Semiconductor physics | physh:Semiconductors | Electrons and holes; Doping as physics; The p-n junction; Excitons; Quantum wells and dots
+- Magnetism in materials | physh:Magnetism | Ferromagnets; Domains; Antiferromagnets; Spintronics; Hysteresis; Spin glasses
+- Superconductivity | physh:Superconductivity | Zero resistance; The Meissner effect; Cooper pairs; High-temperature superconductors; Josephson junctions
+- Surfaces and thin materials | physh:2-dimensional systems | Graphene; Surface states; Scanning tunnelling microscopes; Nanotubes; Twisted layers
+- Topological matter | physh:Topological phases of matter | The quantum Hall effect; Topological insulators; Edge states; Anyons
+## quantum-and-particle-physics | Quantum and particle physics | anzsrc:5108 + anzsrc:5107
+- Quantum beginnings | anzsrc:5108 | Wave and particle behaviour; Blackbody radiation; The photoelectric effect; Matter waves; The uncertainty principle
+- The Schrödinger equation | physh:Quantum formalism | Wave functions; Particles in a box; Tunnelling; The harmonic oscillator; Spin; Operators and measurement
+- Atoms and energy levels | anzsrc:510201 + physh:Atomic & molecular structure | The hydrogen atom; Orbitals; Fine structure; The Pauli principle; Molecules as quantum objects; Atomic clocks
+- Entanglement and foundations | anzsrc:510802 + physh:Quantum entanglement | Entangled pairs; Bell's theorem; Interpretations; Decoherence; Schrödinger's cat; Delayed choice
+- Quantum information | anzsrc:510803 | Qubits as physics; Teleportation; Quantum cryptography; Quantum sensing; Building quantum computers
+- Particles and forces | anzsrc:510703 | Quarks and leptons; The Higgs boson; The strong force; The weak force; Antimatter; Neutrinos
+- Quantum fields | anzsrc:510702 | Virtual particles; Feynman diagrams; Quantum electrodynamics; Gauge symmetry; Renormalisation
+- Beyond the standard model | physh:Particles & Fields | Dark matter candidates; Supersymmetry; Grand unification; String theory; Matter and antimatter imbalance
+- Accelerators and detectors | anzsrc:5110 + physh:Accelerators & Beams | Cyclotrons; Synchrotrons; Colliders; Bubble chambers; Particle detectors; Synchrotron light
+## nuclear-and-plasma-physics | Nuclear and plasma physics | anzsrc:5106
+- The nucleus | anzsrc:510601 + physh:Nuclear structure & decays | Protons and neutrons; Binding energy; Isotopes; The shell model; Superheavy elements
+- Radioactivity | - | Alpha, beta and gamma; Half-life; Decay chains; Radiation dose; Natural radioactivity; Radiocarbon as physics
+- Fission and fusion | physh:Fission | Chain reactions; Critical mass; Fusion in stars; Fusion on Earth; Nuclear weapons physics
+- Plasmas | anzsrc:510602 + physh:Plasma Physics | What a plasma is; Magnetic confinement; Inertial confinement; Plasma waves; Glow discharges
+- Radiation and matter | physh:Radiation detectors | Shielding; Geiger counters; Cloud chambers; Cherenkov light; Radiation damage
+## relativity | Relativity | uat:Relativity + physh:Gravitation, Cosmology & Astrophysics
+- Special relativity | physh:Special relativity | Time and moving clocks; The speed of light; Length contraction; Simultaneity; Spacetime diagrams; The twin paradox
+- Mass and energy | uat:Relativistic mechanics | E = mc²; Relativistic momentum; Rest mass; Pair production
+- General relativity | physh:General relativity | Curved spacetime; The equivalence principle; Einstein's equations; Bending of light; Gravitational time dilation; Mercury's orbit
+- Gravitational waves | anzsrc:510105 + physh:Gravitational waves | Ripples in spacetime; Laser interferometers; Merging black holes; Pulsar timing
+- Quantum gravity | physh:Quantum gravity | Hawking radiation; Loop quantum gravity; Holography; The Planck scale
+## astronomy-and-space | Astronomy and space | anzsrc:5101
+- The solar system | uat:Solar system astronomy + anzsrc:510905 | The rocky planets; The giant planets; Moons; Asteroids; Comets; Dwarf planets; How planets form; Eclipses
+- The Sun | uat:Solar physics + anzsrc:510108 | Sunspots; Solar flares; The solar wind; Inside the Sun; The solar cycle; Solar neutrinos
+- Space weather and near-Earth space | uat:Space weather + anzsrc:510902 | Auroras; Magnetospheres; Radiation belts; Space debris; Asteroid impacts
+- Stars | uat:Stellar astronomy + anzsrc:510109 | Star birth; The main sequence; Red giants; White dwarfs; Supernovae; Neutron stars and pulsars; Binary stars; Star clusters
+- Planets around other stars | uat:Exoplanet astronomy | Finding exoplanets; Transits; Radial velocities; Habitable zones; Exoplanet atmospheres
+- Between the stars | uat:Interstellar medium | Nebulae; Dust and gas; Molecular clouds; Cosmic rays; Elements made in stars
+- Galaxies | uat:Galaxies + anzsrc:510104 | The Milky Way; Spiral and elliptical galaxies; Galaxy clusters; Colliding galaxies; Active galaxies and quasars
+- Black holes | uat:Black holes | Event horizons; Accretion discs; Supermassive black holes; Imaging a black hole; Spaghettification
+- The history of the universe | uat:Cosmology + anzsrc:510103 | The Big Bang; Cosmic inflation; The cosmic microwave background; Dark matter; Dark energy; The expanding universe; The fate of the universe
+- Telescopes and observing | uat:Observational astronomy + anzsrc:510102 | Optical telescopes; Radio telescopes; Space telescopes; Measuring distance; Star charts; Stargazing
+- Life elsewhere | anzsrc:510101 + uat:Astrobiology | Conditions for life; Mars; Icy moons; Biosignatures; Searching for signals; The Fermi paradox
+- Space exploration | anzsrc:510906 | Crewed spaceflight; The Moon landings; Planetary rovers; Voyager and deep space; Living in space
+## biological-and-medical-physics | Biological and medical physics | anzsrc:5105
+- Physics of living things | anzsrc:510501 | Molecular motors; Membranes as physics; Nerve signals as physics; Scaling with size; How animals fly and swim
+- Radiation in medicine | anzsrc:510502 | Radiotherapy physics; X-ray contrast; Nuclear medicine; Dose planning
+- Physics of imaging the body | - | Magnetic resonance; Ultrasound physics; Tomographic reconstruction; Optical imaging of tissue

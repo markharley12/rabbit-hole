@@ -1,0 +1,77 @@
+# life-sciences | Life sciences
+## cells-and-molecules | Cells and molecules | anzsrc:3101
+- Parts of a cell | - | The nucleus; Mitochondria; Membranes; The cytoskeleton; Ribosomes; Chloroplasts; Simple and complex cells
+- Proteins and enzymes | anzsrc:310106 + anzsrc:310112 | Protein folding; Enzyme action; Protein shapes; Misfolded proteins; Structure prediction
+- How cells get energy | anzsrc:310103 | Respiration; Glycolysis; The electron transport chain; Photosynthesis; Fermentation in cells; ATP synthase
+- Cell division | anzsrc:310102 | Mitosis; The cell cycle; Programmed cell death; Ageing cells; Stem cells
+- Crossing the membrane | anzsrc:310110 | Diffusion and osmosis; Ion channels; Pumps; Vesicles; Receptors
+- Cell signalling | anzsrc:310111 | Hormones and cells; Signalling cascades; Second messengers; Growth factors; Cells sticking together
+- Moving proteins around | anzsrc:310108 | The Golgi apparatus; Protein sorting; Motor proteins; Secretion
+- Laboratory methods | anzsrc:310101 | Microscopy; Gel electrophoresis; PCR; Cell culture; Cryo-electron microscopy; Flow cytometry
+- Systems and synthetic biology | anzsrc:310114 + anzsrc:310113 | Gene circuits; Biological networks; Minimal cells; Engineered microbes
+## genetics | Genetics | anzsrc:3105
+- DNA and genes | anzsrc:310508 | The double helix; Chromosomes; Copying DNA; Mutations; DNA repair; Junk DNA
+- Inheritance | - | Mendel's laws; Dominant and recessive; Sex-linked traits; Meiosis; Family trees; Blood groups
+- Gene expression | anzsrc:310505 | Transcription; Translation; The genetic code; Splicing; Switching genes on and off
+- Epigenetics | anzsrc:310504 | DNA methylation; Histones; Imprinting; X inactivation; Environment and genes
+- Genes and development | anzsrc:310503 | Body plans; Hox genes; Embryo patterns; Sex determination
+- Genomics | anzsrc:310509 | Sequencing; The Human Genome Project; Comparing genomes; Reading ancient DNA; Metagenomes
+- Genes in populations | anzsrc:310207 | Genetic drift; Heritability; Genome-wide studies; Human ancestry; Inbreeding
+- Genetic disease | anzsrc:320213 | Single-gene disorders; Chromosome disorders; Genetic testing; Cancer genes
+- Gene editing | - | CRISPR; Gene therapy; Genetically modified organisms; Gene drives; Ethics of editing
+- Biology by computer | anzsrc:3102 | Sequence alignment; Building family trees by computer; Protein databases; Single-cell data
+## evolution | Evolution | anzsrc:3104
+- Natural selection | anzsrc:310403 | Variation and fitness; Adaptation; Sexual selection; Kin selection; Evolution in action; Antibiotic resistance as evolution
+- Common ancestry | anzsrc:310410 | The tree of life; Homology; Molecular clocks; Building trees; Vestigial parts
+- Fossils | anzsrc:310306 | The fossil record; Transitional fossils; The Cambrian explosion; Dating fossils; Mass extinction and recovery
+- How species form | anzsrc:310412 | Isolation; Hybrids; Adaptive radiation; Island species; What a species is
+- The origin of life | - | Early Earth; RNA first; The last common ancestor; The first cells; Origin of complex cells
+- Human evolution | anzsrc:440103 | Early hominins; Neanderthals; Out of Africa; Walking upright; Brain size; Recent human evolution
+- Evolving together | anzsrc:310407 | Arms races; Mimicry; Pollinators and flowers; Symbiosis; Parasites
+- Evolution and development | anzsrc:310404 | Limbs from fins; Eyes; Shared toolkit genes; Heterochrony
+- Life histories | anzsrc:310408 | Lifespan; Breeding strategies; Body size; Why we age
+## animals-and-plants | Animals and plants | anzsrc:3109 + anzsrc:3108
+- Classification | anzsrc:310401 | Naming species; Kingdoms and domains; Identification keys; DNA barcodes; Museums and specimens
+- Animal behaviour | anzsrc:310901 | Instinct and learning; Migration of animals; Courtship; Animal communication; Social insects; Tool use
+- How animal bodies work | anzsrc:310910 | Breathing in animals; Temperature control; Animal senses; Digestion in animals; Movement; Hibernation
+- Vertebrates | anzsrc:310914 | Fish; Amphibians; Reptiles; Birds; Mammals; Whales; Primates
+- Invertebrates | anzsrc:310913 | Insects; Spiders; Molluscs; Crustaceans; Worms; Corals and jellyfish
+- Plant biology | anzsrc:310806 | Roots, stems and leaves; Water transport; Photosynthesis in plants; Plant hormones; Tropisms; Plant defences
+- Plant reproduction | anzsrc:310804 | Flowers; Pollination; Seeds; Seed dispersal; Cloning in plants
+- Kinds of plant | anzsrc:310411 | Mosses and ferns; Conifers; Flowering plants; Trees; Carnivorous plants; Algae
+- Fungi | anzsrc:310705 | Mushrooms; Yeasts; Moulds; Lichens; Root fungi; Fungal disease
+- Growing from egg to adult | anzsrc:310903 | Fertilisation; Embryos; Metamorphosis; Regeneration; Parental care
+## ecology | Ecology | anzsrc:3103
+- Populations | anzsrc:310307 | Population growth; Predators and prey; Carrying capacity; Counting animals; Invasive species
+- Food webs | anzsrc:310302 | Energy through food chains; Keystone species; Competition; Niches; Decomposers
+- Ecosystems | anzsrc:410203 | Nutrient cycles in ecosystems; Succession; Biodiversity; Ecosystem services; Disturbance
+- Life on land | anzsrc:310308 | Tropical forests; Grasslands; Deserts and life; Tundra; Temperate woods; Urban wildlife
+- Life in water | anzsrc:310305 + anzsrc:310304 | Coral reefs; The deep sea; Kelp forests; Ponds and lakes; Estuaries; Open ocean
+- Behaviour and environment | anzsrc:310301 | Foraging; Territory; Group living; Signals; Camouflage
+- Conservation | anzsrc:410401 | Endangered species; Reserves; Captive breeding; Reintroduction; Poaching; Extinction rates
+- Ecology in a changing climate | anzsrc:410102 | Shifting ranges; Bleaching; Timing of seasons; Fire and ecosystems
+- Where species live | anzsrc:310402 | Biomes; Islands and species number; Wallace's line; Glacial refuges
+## microbes | Microbes | anzsrc:3107
+- Bacteria | anzsrc:310701 | Bacterial cells; Growth; Biofilms; Spores; Bacterial motion; Useful bacteria
+- Viruses | anzsrc:310706 | How viruses copy; Viruses that infect bacteria; Influenza; Coronaviruses; Retroviruses; Are viruses alive
+- Archaea and extreme life | anzsrc:310703 | Archaea; Life in hot springs; Life in salt and acid; Deep underground life
+- Microbial genetics | anzsrc:310704 | Plasmids; Gene swapping; Antibiotic resistance; Bacterial immune systems
+- Protists and single-celled life | anzsrc:310801 | Amoebae; Plankton cells; Slime moulds; Malaria parasites
+- The microbiome | - | Gut microbes; Skin microbes; Soil microbes; Plant microbiomes
+- Microbes in food and industry | anzsrc:310605 + anzsrc:310603 | Bread and beer; Yoghurt and cheese; Making insulin; Treating sewage; Biofuel microbes
+## agriculture-and-farming | Agriculture and farming | anzsrc:30
+- Growing crops | anzsrc:3004 | Wheat, rice and maize; Rotation; Fertilisers; Irrigating crops; Weeds; Harvest and storage
+- Breeding plants and animals | anzsrc:300406 | Domestication; Selective breeding; Hybrid crops; The Green Revolution; Seed banks
+- Pests and diseases of crops | anzsrc:310805 | Insects on crops; Blights and rusts; Pesticide use; Biological control
+- Livestock | anzsrc:3003 | Cattle; Sheep and goats; Poultry; Pigs; Grazing; Animal welfare
+- Horticulture and gardens | anzsrc:3008 | Fruit; Vegetables; Greenhouses; Grafting; Growing without soil; Vineyards; Gardening
+- Forestry | anzsrc:3007 | Timber trees; Forest management; Agroforestry; Forest fires; Forest health
+- Fishing and fish farming | anzsrc:3005 | Fish stocks; Fishing methods; Aquaculture; Overfishing; Shellfish
+- Veterinary medicine | anzsrc:3009 | Pets; Farm animal disease; Diseases shared with people; Animal surgery
+- Farming and land | anzsrc:3002 | Soil care; Organic farming; Precision farming; Farm economics; Food security
+## biotechnology | Biotechnology | anzsrc:3106
+- Genetic engineering tools | anzsrc:310606 | Cloning genes; Cutting enzymes; Vectors; DNA synthesis; Protein engineering
+- Bioprocessing | anzsrc:310602 | Bioreactors; Purifying proteins; Vaccines production; Cultured meat
+- Enzymes at work | anzsrc:310601 | Washing powder enzymes; Enzymes in food; Directed evolution; Biosensors
+- Biotechnology in farming | anzsrc:3001 | Modified crops; Marker-assisted breeding; Livestock cloning; Regulation of modified crops
+- Biotechnology for the environment | anzsrc:4103 | Bioremediation; Bioplastics; Biogas; Biomining

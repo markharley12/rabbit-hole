@@ -1,0 +1,56 @@
+# earth-and-climate | Earth and climate
+## geology | Geology | anzsrc:3705
+- Plate tectonics | anzsrc:370511 | Continental drift; Spreading ridges; Subduction; Mountain building; Faults and folds; Supercontinents; Hot spots
+- Rocks and minerals | anzsrc:370505 | Identifying minerals; Gemstones; Crystal systems; The rock cycle; Ores
+- Igneous and metamorphic rocks | anzsrc:370503 | Magma; Granite and basalt; Marble and slate; Pressure and heat; Meteorites
+- Sedimentary rocks | anzsrc:370509 | Sandstone and limestone; Layers and beds; Deltas and rivers in rock; Coal; Fossil fuels in rock
+- Volcanoes and earthquakes | anzsrc:370512 + anzsrc:370609 | Kinds of volcano; Eruptions; Lava; Fault slip; Measuring earthquakes; Prediction; Supervolcanoes
+- The age of the Earth | anzsrc:370502 + anzsrc:370510 | Radiometric dating; Geological time; Reading rock layers; The oldest rocks; The Anthropocene
+- Fossils and ancient life | anzsrc:370506 | How fossils form; Dinosaurs; Trilobites; Mass extinctions; Pollen records; Trace fossils
+- Resources underground | anzsrc:370508 | Ore deposits; Oil and gas traps; Critical minerals; Exploration; Gem mining
+- Geology of other worlds | anzsrc:370507 | Craters; Moon rocks; Volcanoes on Io; Mars geology
+## inside-the-earth | Inside the Earth | anzsrc:3706 + anzsrc:3703
+- Core, mantle and crust | anzsrc:370604 | Layers of the Earth; Mantle convection; The inner core; Heat from inside; Isostasy
+- Seismic waves | anzsrc:370609 | P and S waves; Shadow zones; Seismic tomography; Reflection surveys
+- The Earth's magnetic field | anzsrc:370607 | The geodynamo; Pole reversals; Magnetic stripes; Compass drift
+- Shape and gravity | anzsrc:370603 + anzsrc:370606 | The geoid; Sea level reference; Gravity maps; Measuring continents moving
+- Chemistry of the Earth | anzsrc:370302 + anzsrc:370303 | Where elements are; Isotope clues; Weathering chemistry; The carbon in rocks
+- Surveying below ground | anzsrc:370601 | Ground-penetrating radar; Electrical surveys; Boreholes; Well logs
+## weather-and-climate | Weather and climate | anzsrc:3701 + anzsrc:3702
+- The atmosphere | anzsrc:370104 | Layers of the air; Air pressure; Composition of air; The ozone layer; Aerosols; Airglow
+- Winds and circulation | anzsrc:370105 | The Coriolis effect; Jet streams; Trade winds; Monsoons; Sea breezes; Highs and lows
+- Clouds and rain | anzsrc:370107 | Kinds of cloud; How rain forms; Snow and hail; Fog; Lightning in storms; Humidity
+- Forecasting | anzsrc:370108 | Weather fronts; Weather models; Weather balloons and radar; Ensembles; Limits of forecasts; Reading a weather map
+- Severe weather | anzsrc:370101 | Hurricanes; Tornadoes; Heatwaves; Blizzards; Droughts; Thunderstorms
+- The greenhouse effect | anzsrc:370203 + anzsrc:370106 | Energy balance; Carbon dioxide; Methane; Water vapour feedback; Albedo
+- Climate change | anzsrc:370201 | Evidence of warming; Attribution; Climate sensitivity; Tipping points; Sea level rise; Emission scenarios
+- Climates of the past | anzsrc:370904 | Ice ages; Ice cores; Tree rings; Orbital cycles; The Little Ice Age; Snowball Earth
+- Climates of the world | anzsrc:370202 | Climate zones; Deserts; El Niño; Microclimates; City heat
+- Responding to climate change | anzsrc:4101 | Cutting emissions; Adapting; Carbon budgets; Climate agreements; Carbon storage in nature
+## oceans-and-water | Oceans and water | anzsrc:3708 + anzsrc:3707
+- Currents and tides | anzsrc:370803 | The Gulf Stream; Deep circulation; Tides as they happen; Waves at sea; Tsunamis; Upwelling
+- Ocean chemistry and life | anzsrc:370802 + anzsrc:370801 | Why the sea is salty; Ocean acidification; Plankton; Oxygen in the sea; Hydrothermal vents
+- The sea floor | anzsrc:370504 | Mid-ocean ridges; Trenches; Sediments; Mapping the sea floor; Coral atolls
+- Rivers | anzsrc:370704 | Drainage basins; Floods; Meanders; Deltas; Lakes; Dams and rivers
+- The water cycle | anzsrc:370702 | Evaporation and rain; Runoff; Soil moisture; Water budgets; Fresh water on Earth
+- Groundwater | anzsrc:370703 | Aquifers; Wells and springs; Caves; Depletion; Contamination
+- Ice and glaciers | anzsrc:370902 | Glaciers; Ice sheets; Sea ice; Permafrost; Icebergs; Avalanches
+## landscapes-and-hazards | Landscapes and hazards | anzsrc:3709
+- Shaping the land | anzsrc:370901 | Weathering; Erosion; Valleys; Coasts; Dunes; Karst
+- Ice Age landscapes | anzsrc:370905 | U-shaped valleys; Moraines; Raised beaches; Loess
+- Natural hazards | anzsrc:370903 | Landslides; Flood risk; Wildfires; Volcanic risk; Warning systems; Risk maps
+- Soils | anzsrc:4106 | How soil forms; Soil types; Soil life; Nutrients; Soil erosion; Carbon in soil
+## environment-and-pollution | Environment and pollution | anzsrc:41
+- Air pollution | anzsrc:370102 | Smog; Particulates; Acid rain; Indoor pollution; Measuring air quality
+- Water pollution | anzsrc:410504 | Nutrient runoff; Plastics in water; Heavy metals; Sewage; Oil in the sea
+- Cycles of the elements | anzsrc:410501 | The carbon cycle; The nitrogen cycle; The phosphorus cycle; Planetary boundaries
+- Managing the environment | anzsrc:4104 | Protected areas; Restoration; Environmental monitoring; Natural resources; Rewilding
+- Noise, light and chemicals | anzsrc:410502 + anzsrc:410201 | Noise pollution; Light pollution; Pesticides; Forever chemicals; Radioactive contamination
+## geography | Geography | anzsrc:4406
+- Maps and navigation | anzsrc:401301 | Map projections; Latitude and longitude; Compass and stars; Contours; Digital maps; History of maps
+- Landscapes | anzsrc:3709 | Reading a landscape; Mountains; Plains and plateaus; Islands; Wetlands
+- Cities and population | anzsrc:440612 + anzsrc:440607 | Growth of cities; Megacities; Migration in geography; Density; Urban form; Suburbs
+- Countries and borders | anzsrc:440606 | Borders; Capitals; Disputed territory; Microstates; Naming places
+- Regions of the world | - | Africa; Asia; Europe; The Americas; Oceania; The polar regions
+- Geography of work and trade | anzsrc:440603 | Industry location; Resource regions; Trade routes today; Rural areas; Tourism geography
+- Watching the Earth from space | anzsrc:401304 | Satellite images; Land cover; Radar mapping; Spectral bands; Tracking change

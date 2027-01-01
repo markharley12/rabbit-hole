@@ -37,7 +37,7 @@ and the long form of a name ("singular value decomposition (SVD)") so search fin
 Never edit `map.json`.
 
 The app shows one map, kept in the files that `schema/subjects.json` lists: maths has its own, the other subjects share
-`everything-else`. A course goes in the folder of the file its node is in: `content/<file's id>/courses/`. This contract is written for maths; section 14 says what is different where `subjects.json` has `facts: true`.
+`everything-else` (subjects, areas, sections). A course goes in the folder of the file its node is in: `content/<file's id>/courses/`. This contract is written for maths; section 14 says what is different where `subjects.json` has `facts: true`.
 
 ## 3. Before writing: research and sources
 

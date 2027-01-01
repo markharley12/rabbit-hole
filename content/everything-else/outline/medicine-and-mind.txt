@@ -1,0 +1,82 @@
+# medicine-and-mind | Medicine and mind
+## the-human-body | The human body | anzsrc:3208
+- Heart and circulation | anzsrc:320101 | The heartbeat; Blood pressure; Arteries and veins; Electrical signals in the heart; Circulation in exercise
+- Blood | anzsrc:320102 | Red cells; White cells; Clotting; Blood types; Bone marrow; Anaemia
+- Lungs and breathing | anzsrc:320103 | Gas exchange; Control of breathing; Lung volumes; High altitude; Diving; Speech and breath
+- The immune system | anzsrc:3204 | Innate immunity; Antibodies; T cells; Immune memory; Allergy; Autoimmunity; Transplants
+- Digestion | anzsrc:320209 | Stomach acid; Absorption; The liver; Gut movement; Gut microbes and health
+- Hormones | anzsrc:320208 | Insulin and blood sugar; The thyroid; Stress hormones; Sex hormones; Growth hormone; The pituitary
+- Bones, joints and muscles | anzsrc:320216 | Bone growth; How muscles contract; Joints; Tendons and ligaments; Posture; Fracture healing
+- Kidneys and fluid balance | anzsrc:320214 | Filtering blood; Urine; Salt and water; Acid balance; Dehydration
+- Skin, hair and nails | anzsrc:320205 | Skin layers; Sweat; Wound healing; Tanning; Hair growth
+- Reproduction and pregnancy | anzsrc:3215 | The menstrual cycle; Fertilisation in people; Pregnancy; Birth; Contraception; Fertility treatment
+- Growth and ageing | anzsrc:320210 | Childhood growth; Puberty; Menopause; Ageing bodies; Longevity
+- Anatomy | - | Body regions; Organs; Reading anatomical terms; Dissection; Variation between people
+## disease-and-treatment | Disease and treatment | anzsrc:3202
+- Infections and vaccines | anzsrc:320211 | How infections spread; Vaccines; Antibiotics; Tuberculosis; Malaria; HIV; Sepsis; Hospital infections
+- Cancer | anzsrc:3211 | How cancer starts; Metastasis; Chemotherapy; Radiotherapy; Immunotherapy; Screening; Common cancers
+- Heart disease and stroke | anzsrc:320101 | Heart attacks; Atherosclerosis; Heart failure; Irregular heartbeats; Stroke; Prevention
+- Diabetes and metabolic disease | anzsrc:320507 | Type 1 and type 2 diabetes; Obesity; Metabolic syndrome; Gout; Inherited metabolic disease
+- Immune and joint disease | anzsrc:320223 | Rheumatoid arthritis; Lupus; Asthma; Inflammatory bowel disease; Osteoarthritis
+- How medicines work | anzsrc:321401 | Receptors and drugs; Dose and response; Side effects; Placebos; Drug interactions; Painkillers
+- Developing medicines | anzsrc:321405 | Drug discovery; Clinical trials; Approval; Pills and injections; Biological medicines; Generics
+- Finding out what is wrong | anzsrc:320220 | History and examination; Blood tests; Biopsies; Test accuracy; Differential diagnosis
+- Medical imaging | anzsrc:320222 | X-rays; CT; MRI; Ultrasound; Nuclear scans; Reading a scan
+- Surgery and anaesthesia | anzsrc:320226 + anzsrc:320201 | How operations work; Keyhole surgery; Anaesthetics; Transplant surgery; Sterile technique; Plastic surgery
+- Emergency care | anzsrc:320207 + anzsrc:320212 | First aid; Resuscitation; Trauma; Shock; Intensive care units; Poisoning
+- Genetic and advanced treatments | anzsrc:320601 + anzsrc:320606 | Gene therapy in patients; Stem cell treatment; Cell therapy; Personalised medicine
+## branches-of-medicine | Branches of medicine | anzsrc:32
+- Children's medicine | anzsrc:3213 | Newborns; Childhood illness; Vaccination schedules; Development checks
+- Eyes | anzsrc:3212 | How the eye works; Glasses; Cataracts; Glaucoma; Colour blindness; Laser eye surgery
+- Ears, nose and throat | anzsrc:320217 | Hearing loss; Balance; Tinnitus; Tonsils; Voice
+- Teeth | anzsrc:3203 | Tooth decay; Gums; Braces; Fillings and crowns; Wisdom teeth
+- Obstetrics and midwifery | anzsrc:321502 + anzsrc:4204 | Antenatal care; Labour; Caesarean birth; After birth
+- Pain | anzsrc:320218 | Kinds of pain; Chronic pain; Migraine; Opioids; Managing pain without drugs
+- Rehabilitation and therapy | anzsrc:4201 | Physiotherapy; Occupational therapy; Speech therapy; Podiatry; Recovery after stroke
+- Traditional and complementary medicine | anzsrc:4208 | Herbal medicine; Acupuncture; Homeopathy; Testing the claims; Traditional Chinese medicine
+- Poisons and toxicology | anzsrc:321407 | Dose makes the poison; Venom; Heavy metal poisoning; Alcohol; Antidotes
+## public-health | Public health and care | anzsrc:4206 + anzsrc:4202
+- Epidemiology | anzsrc:420204 | Rates and risks; Cohort studies; Confounding; Causes and correlation; Life expectancy
+- Outbreaks and pandemics | anzsrc:420202 + anzsrc:420205 | Reproduction number; Contact tracing; The 1918 influenza; COVID-19; Quarantine; Models of spread
+- Health for everyone | anzsrc:420606 + anzsrc:420602 | Poverty and health; Clean water; Smoking; Global health; Health inequality
+- Prevention and promotion | anzsrc:420605 + anzsrc:420603 | Screening programmes; Injury prevention; Healthy behaviour; Workplace health; Road safety
+- Health systems | anzsrc:4203 | General practice; Hospitals; Paying for health care; Digital health; Patient safety; Waiting lists
+- Nursing and care | anzsrc:4205 | Nursing practice; Care of older people; Palliative care; Carers; Disability support
+- Medical ethics and evidence | anzsrc:500106 | Consent; Evidence-based medicine; Systematic reviews; End-of-life decisions; Research ethics
+## the-brain | The brain | anzsrc:3209
+- Neurons | anzsrc:320902 | Action potentials; Synapses; Neurotransmitters; Glia; Myelin; Plasticity
+- Parts of the brain | anzsrc:320903 | The cortex; The hippocampus; The cerebellum; The brainstem; Left and right; Brain networks
+- Senses and perception | anzsrc:320907 | Vision; Hearing; Touch; Smell and taste; Balance and body sense; Illusions; Joining the senses
+- Movement | anzsrc:420703 | The motor cortex; Reflexes; The basal ganglia; Coordination; Learning a skill
+- Sleep | anzsrc:520206 | Sleep stages; Body clocks; Dreams; Insomnia; Sleep loss
+- Memory in the brain | anzsrc:520203 | Making memories; Working memory in the brain; Amnesia; Memory during sleep; Place cells
+- Emotion and reward in the brain | anzsrc:520207 | Fear; Dopamine; Addiction in the brain; Empathy; Decisions in the brain
+- Disorders of the brain | anzsrc:320905 | Alzheimer's disease; Parkinson's disease; Epilepsy; Multiple sclerosis; Concussion; Brain tumours
+- Studying the brain | anzsrc:520202 | Brain scans; Recording electrical activity; Lesion studies; Optogenetics; Brain stimulation
+- Computational neuroscience | anzsrc:320904 | Models of neurons; Neural codes; Networks of neurons; Wiring maps; Brains and AI
+- Consciousness in the brain | - | Theories of consciousness; Anaesthesia and awareness; Split brains; Disorders of consciousness
+## psychology | Psychology | anzsrc:52
+- Learning and memory | anzsrc:520403 + anzsrc:520404 | Conditioning; Working memory; Forgetting; Spaced practice; Expertise; Habits; False memories
+- Attention and perception | anzsrc:520406 | Selective attention; Multitasking; Gestalt principles; Visual illusions; Reaction time
+- Thinking and language | anzsrc:520401 + anzsrc:520405 | Problem solving; Concepts; Reasoning; Reading; Bilingual minds; Creativity; Intelligence
+- Decisions and biases | anzsrc:520402 | Heuristics; Loss aversion; Overconfidence; Risk; Group decisions; Nudges
+- Development | anzsrc:520101 | Attachment; Stages of thinking; Learning to talk; Adolescence; Play; Theory of mind
+- Ageing and the life course | anzsrc:520106 | Memory and age; Wisdom; Retirement; Loneliness; Bereavement
+- Emotion | - | Basic emotions; Stress; Happiness; Anger; Regulating emotion; Facial expressions
+- Personality and differences | anzsrc:520503 + anzsrc:520108 | The big five traits; Intelligence tests; Temperament; Twins and traits; Personality tests
+- Social psychology | anzsrc:520505 | Conformity; Obedience; Stereotypes; Persuasion; Groups; Attraction; Helping
+- Mental health | anzsrc:520302 + anzsrc:320221 | Depression; Anxiety; Schizophrenia; Bipolar disorder; Eating disorders; Autism and ADHD; Addiction; Trauma
+- Therapy | anzsrc:520303 | Cognitive behavioural therapy; Psychoanalysis; Medication for mental health; Mindfulness; What works in therapy
+- Psychology at work and school | anzsrc:520104 + anzsrc:520102 | Motivation at work; Human factors; Learning in class; Teams; Burnout
+- Psychology and crime | anzsrc:520103 | Eyewitness memory; Lie detection; Offender profiling; Juries
+- Research methods | anzsrc:520105 | Experiments; Surveys; The replication crisis; Statistics in psychology; Ethics of experiments
+## food-and-fitness | Food and fitness | anzsrc:3210 + anzsrc:4207
+- Nutrition | anzsrc:321004 | Carbohydrates, fats and protein; Vitamins; Minerals; Fibre; Energy balance; Reading a label
+- Diets and health | anzsrc:321005 + anzsrc:321001 | Weight loss; Mediterranean diet; Vegetarian and vegan diets; Food allergies; Malnutrition; Fasting
+- Cooking and food science | anzsrc:3006 | Heat and cooking; Baking; Eggs; Emulsions in cooking; Fermented foods; Seasoning; Knife skills
+- Food safety and storage | anzsrc:300605 | Food poisoning; Refrigeration; Canning; Use-by dates; Additives
+- Drinks | anzsrc:300601 | Coffee; Tea; Wine; Beer; Spirits
+- Exercise and training | anzsrc:420702 | Aerobic fitness; Strength training; Flexibility; Recovery; Overtraining; Training plans; VO2 max
+- How the body moves in sport | anzsrc:420701 | Running technique; Throwing; Swimming strokes; Jumping; Cycling position
+- Sports medicine | anzsrc:320225 + anzsrc:321006 | Sports injuries; Sports nutrition; Doping; Concussion in sport; Hydration
+- Sport and games | anzsrc:350405 | Football; Athletics; The Olympics; Climbing; Rules and tactics; Sports analytics
