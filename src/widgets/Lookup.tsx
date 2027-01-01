@@ -30,6 +30,9 @@ export function Lookup({ params }: { params: LookupParams }) {
   const { ways = 1, sets = 1, bits = 2, history = 0 } = table
   const across = blocks ? ways : 1
   const groups = Array.from({ length: now.slots.length / across }, (_, g) => now.slots.slice(g * across, (g + 1) * across))
+  // A big table would fill a phone: then only the entries this run uses are shown.
+  const used = new Set(rows.map((r) => r.slot))
+  const shown = groups.map((_, g) => g).filter((g) => blocks || groups.length <= 8 || used.has(g))
   const count = (n: number) => (blocks ? `${n} ${n === 1 ? 'miss' : 'misses'}` : `${n} wrong`)
   return (
     <div className="widget-body lookup" role="group" aria-label={alt}>
@@ -49,10 +52,10 @@ export function Lookup({ params }: { params: LookupParams }) {
         ))}
       </ol>
       <div className={blocks ? 'w-lookup-table' : 'w-lookup-table guesses'}>
-        {groups.map((group, g) => (
+        {shown.map((g) => (
           <div key={g} role="group" aria-label={blocks ? (sets > 1 ? `Set ${g}` : 'The table') : `Entry ${g}`}>
             {(sets > 1 || !blocks) && <small>{blocks ? `set ${g}` : `entry ${g}`}</small>}
-            {group.map((slot, w) => (
+            {groups[g].map((slot, w) => (
               <span key={w} className={last && last.slot === g * across + w ? (last.ok ? 'good' : 'bad') : undefined}>
                 {slot.holds === null ? <small>empty</small> : blocks ? `${item} ${slot.holds}` : <><strong>{binary(slot.holds, bits)}</strong> {slot.holds >= 2 ** (bits - 1) ? 'taken' : 'not taken'}</>}
               </span>
@@ -60,6 +63,7 @@ export function Lookup({ params }: { params: LookupParams }) {
           </div>
         ))}
       </div>
+      {shown.length < groups.length && <p className="w-box-hint">The other {groups.length - shown.length} of its {groups.length} entries are not used in this run.</p>}
       {history > 0 && <p className="w-box-hint">Last {history === 1 ? 'outcome' : `${history} outcomes`}, newest on the right (1 = taken): <strong>{binary(now.history, history)}</strong></p>}
       <p className="w-lookup-say" aria-live="polite">
         {last ? last.say : blocks ? 'Will the first request hit or miss? Say, then see.' : 'Will the first guess be right or wrong? Say, then see.'}

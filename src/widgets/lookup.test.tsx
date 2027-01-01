@@ -50,4 +50,9 @@ describe('the lookup widget', () => {
     expect(screen.getByText(/so the guess is not taken. The branch is taken: wrong. The entry goes to 10/)).toBeTruthy()
     expect(screen.getByText(/newest on the right/).textContent).toMatch(/: 1$/)
   })
+  it('leaves the entries a run never uses out of a big table', () => {
+    render(<Lookup params={{ ...fixture.history, tables: [{ name: 'x', entries: 16, start: 1, history: 1 }] }} />)
+    expect(screen.getAllByRole('group', { name: /^Entry/ })).toHaveLength(2)
+    expect(screen.getByText(/The other 14 of its 16 entries/)).toBeTruthy()
+  })
 })
