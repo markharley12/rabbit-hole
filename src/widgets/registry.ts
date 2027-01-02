@@ -21,6 +21,8 @@ import { LineFitter } from './LineFitter.tsx'
 import type { LineFitterParams } from './LineFitter.tsx'
 import { Logic } from './Logic.tsx'
 import type { LogicParams } from './Logic.tsx'
+import { Lookup } from './Lookup.tsx'
+import type { LookupParams } from './Lookup.tsx'
 import { Network } from './Network.tsx'
 import type { NetworkParams } from './Network.tsx'
 import { Notes } from './Notes.tsx'
@@ -47,6 +49,7 @@ export const registry: Record<string, AnyWidget> = {
   drawing: Drawing satisfies (props: { params: DrawingParams }) => ReactNode,
   graph: Graph satisfies (props: { params: GraphParams }) => ReactNode,
   logic: Logic satisfies (props: { params: LogicParams }) => ReactNode,
+  lookup: Lookup satisfies (props: { params: LookupParams }) => ReactNode,
   network: Network satisfies (props: { params: NetworkParams }) => ReactNode,
   chance: Chance satisfies (props: { params: ChanceParams }) => ReactNode,
   notes: Notes satisfies (props: { params: NotesParams }) => ReactNode,

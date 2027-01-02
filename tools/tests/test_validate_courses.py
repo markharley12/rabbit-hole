@@ -1350,6 +1350,41 @@ class CoresWidget(unittest.TestCase):
                 self.assertIn(said, self.errors("counter", **changes))
 
 
+class LookupWidget(unittest.TestCase):
+    """The lookup widget: its misses and wrong guesses are counted here as the app counts them."""
+
+    def setUp(self):
+        self.widgets = vc.validators(ROOT / "schema")[-1]
+        self.fixture = json.loads((ROOT / "tools/tests/fixtures/lookup.json").read_text())
+
+    def errors(self, name, **changes):
+        report = vc.Report()
+        vc.check_widget({"name": "lookup", "params": {**self.fixture[name], **changes}}, "here", self.widgets, report)
+        return " | ".join(map(str, report.errors))
+
+    def test_examples_pass(self):
+        for name in self.fixture:
+            with self.subTest(name=name):
+                self.assertEqual(self.errors(name), "")
+
+    def test_what_would_not_work(self):
+        for name, said, changes in (
+            ("conflict", "count is 6, not 5", {"tables": [{"name": "x", "sets": 4, "ways": 1, "count": 5}]}),
+            ("conflict", "'AT' is not a number", {"run": "0 AT"}),
+            ("conflict", "give ways", {"tables": [{"name": "x", "sets": 4}]}),
+            ("conflict", "at most 16 fit", {"tables": [{"name": "x", "sets": 8, "ways": 4}]}),
+            ("conflict", "means nothing", {"tables": [{"name": "x", "ways": 1, "bits": 2}]}),
+            ("conflict", "same name", {"tables": [{"name": "x", "ways": 1}, {"name": "x", "ways": 2}]}),
+            ("conflict", "at most 24", {"run": " ".join("1" * 25)}),
+            ("loop", "'3' is not a branch", {"run": "AT 3"}),
+            ("loop", "list each branch", {"run": "AT BT"}),
+            ("loop", "does not fit in 1 bits", {"tables": [{"name": "x", "entries": 1, "bits": 1, "start": 2}]}),
+            ("loop", "means nothing", {"item": "page"}),
+        ):
+            with self.subTest(said=said):
+                self.assertIn(said, self.errors(name, **changes))
+
+
 class Drawings(unittest.TestCase):
     """The drawing widget: the writer cannot see it, so the validator must."""
 
