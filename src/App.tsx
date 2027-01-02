@@ -165,6 +165,14 @@ export default function App() {
     [screen],
   )
 
+  // An address saved before its course moved on the map: put the new one in its place, so that
+  // closing the lesson lands on the course.
+  useEffect(() => {
+    const old = parseRoute(hash)
+    const found = resolveLesson(old, courseList)
+    if (found && found.course.nodeId !== old.nodeId) window.location.replace(`#${lessonHash(found.course, found.lessonId)}`)
+  }, [hash, courseList])
+
   if (loaded.state === 'loading') return <p className="status">Loading the map…</p>
   if (!layout || !focus || !here) {
     return (
@@ -178,7 +186,7 @@ export default function App() {
   const { subject } = here
   const canMakeHere = canMakeCourses && subject.make
   const onNode = courses.get(focus.id) ?? []
-  const opened = resolveLesson(route, onNode)
+  const opened = resolveLesson(route, courseList)
   const menuOpen = !!route.menu
   const reviewOpen = !!route.review
   const newCourseOpen = !!route.newCourse

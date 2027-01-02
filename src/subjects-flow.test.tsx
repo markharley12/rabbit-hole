@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import App from './App.tsx'
 import { forgetCachedProgress } from './lesson/progress-store.ts'
 import type { Course } from './lesson/types.ts'
@@ -125,6 +125,41 @@ describe('one map', () => {
     await goTo(`${maths.nodeId}/learn/${maths.id}/${lesson.id}`)
     expect((await screen.findAllByText(lesson.title)).length).toBeGreaterThan(0)
     expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toContain(`./content/maths/courses/${maths.id}/${lesson.id}.json`)
+  })
+
+  it('opens a lesson at the address it had before its course moved to a section, with its progress', async () => {
+    const moved: Course = { ...other, nodeId: 'pipelining' }
+    files['./content/everything-else/courses/index.json'] = { format: 1, courses: [moved] }
+    onTestFinished(() => void (files['./content/everything-else/courses/index.json'] = { format: 1, courses: [other] }))
+    const record = { format: 1, lessons: { [lesson.id]: { at: 1, done: false, started: '2026-12-01T10:00:00.000Z', steps: {} } } }
+    localStorage.setItem(`rabbit-hole:progress:${moved.id}`, JSON.stringify(record))
+    serve()
+    window.location.hash = `computer-architecture/learn/${moved.id}/${lesson.id}`
+    render(<App />)
+    expect((await screen.findAllByText(lesson.title)).length).toBeGreaterThan(0)
+    await waitFor(() => expect(window.location.hash).toBe(`#pipelining/learn/${moved.id}/${lesson.id}`))
+    await goTo('pipelining')
+    await title('Pipelining')
+    expect(await screen.findByRole('button', { name: 'Continue lesson 1' })).toBeTruthy()
+    // The area it was on still counts it.
+    await goTo('computer-architecture')
+    expect(await screen.findByRole('button', { name: '1 course inside' })).toBeTruthy()
+  })
+
+  it('counts the courses in the sections of an area that has courses of its own', async () => {
+    const index = './content/everything-else/courses/index.json'
+    const on = (id: string, nodeId: string): Course => ({ ...other, id, nodeId, title: id })
+    onTestFinished(() => void (files[index] = { format: 1, courses: [other] }))
+    for (const [own, total] of [[1, 3], [2, 4]]) {
+      files[index] = { format: 1, courses: [...[on('a', 'computer-architecture'), on('b', 'computer-architecture')].slice(0, own), on('c', 'pipelining'), on('d', 'caches')] }
+      serve()
+      window.location.hash = 'computer-architecture'
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: `${total} courses inside` }))
+      expect(screen.getByText(new RegExp(`${own} on all of it, and 2 on its sections`))).toBeTruthy()
+      expect(screen.getAllByRole('button', { name: 'Start course' })).toHaveLength(own)
+      cleanup()
+    }
   })
 
   it('lists and searches every course together, and opens a lesson from its own folder', async () => {

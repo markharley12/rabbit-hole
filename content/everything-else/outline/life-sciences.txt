@@ -1,6 +1,6 @@
 # life-sciences | Life sciences
 ## cells-and-molecules | Cells and molecules | anzsrc:3101
-- Parts of a cell | - | The nucleus; Mitochondria; Membranes; The cytoskeleton; Ribosomes; Chloroplasts; Simple and complex cells
+- Parts of a cell | lcc:QH573-671 | The nucleus; Mitochondria; Membranes; The cytoskeleton; Ribosomes; Chloroplasts; Simple and complex cells
 - Proteins and enzymes | anzsrc:310106 + anzsrc:310112 | Protein folding; Enzyme action; Protein shapes; Misfolded proteins; Structure prediction
 - How cells get energy | anzsrc:310103 | Respiration; Glycolysis; The electron transport chain; Photosynthesis; Fermentation in cells; ATP synthase
 - Cell division | anzsrc:310102 | Mitosis; The cell cycle; Programmed cell death; Ageing cells; Stem cells
@@ -11,7 +11,7 @@
 - Systems and synthetic biology | anzsrc:310114 + anzsrc:310113 | Gene circuits; Biological networks; Minimal cells; Engineered microbes
 ## genetics | Genetics | anzsrc:3105
 - DNA and genes | anzsrc:310508 | The double helix; Chromosomes; Copying DNA; Mutations; DNA repair; Junk DNA
-- Inheritance | - | Mendel's laws; Dominant and recessive; Sex-linked traits; Meiosis; Family trees; Blood groups
+- Inheritance | anzsrc:3105 | Mendel's laws; Dominant and recessive; Sex-linked traits; Meiosis; Family trees; Blood groups
 - Gene expression | anzsrc:310505 | Transcription; Translation; The genetic code; Splicing; Switching genes on and off
 - Epigenetics | anzsrc:310504 | DNA methylation; Histones; Imprinting; X inactivation; Environment and genes
 - Genes and development | anzsrc:310503 | Body plans; Hox genes; Embryo patterns; Sex determination
@@ -23,7 +23,7 @@
 ## evolution | Evolution | anzsrc:3104
 - Natural selection | anzsrc:310403 | Variation and fitness; Adaptation; Sexual selection; Kin selection; Evolution in action; Antibiotic resistance as evolution
 - Common ancestry | anzsrc:310410 | The tree of life; Homology; Molecular clocks; Building trees; Vestigial parts
-- Fossils | anzsrc:310306 | The fossil record; Transitional fossils; The Cambrian explosion; Dating fossils; Mass extinction and recovery
+- Fossils | anzsrc:370506 | The fossil record; Transitional fossils; The Cambrian explosion; Dating fossils; Mass extinction and recovery
 - How species form | anzsrc:310412 | Isolation; Hybrids; Adaptive radiation; Island species; What a species is
 - The origin of life | - | Early Earth; RNA first; The last common ancestor; The first cells; Origin of complex cells
 - Human evolution | anzsrc:440103 | Early hominins; Neanderthals; Out of Africa; Walking upright; Brain size; Recent human evolution
@@ -38,7 +38,7 @@
 - Invertebrates | anzsrc:310913 | Insects; Spiders; Molluscs; Crustaceans; Worms; Corals and jellyfish
 - Plant biology | anzsrc:310806 | Roots, stems and leaves; Water transport; Photosynthesis in plants; Plant hormones; Tropisms; Plant defences
 - Plant reproduction | anzsrc:310804 | Flowers; Pollination; Seeds; Seed dispersal; Cloning in plants
-- Kinds of plant | anzsrc:310411 | Mosses and ferns; Conifers; Flowering plants; Trees; Carnivorous plants; Algae
+- Kinds of plant | anzsrc:310411 | Mosses and ferns; Conifers; Flowering plants; Trees; Carnivorous plants
 - Fungi | anzsrc:310705 | Mushrooms; Yeasts; Moulds; Lichens; Root fungi; Fungal disease
 - Growing from egg to adult | anzsrc:310903 | Fertilisation; Embryos; Metamorphosis; Regeneration; Parental care
 ## ecology | Ecology | anzsrc:3103
@@ -50,14 +50,14 @@
 - Behaviour and environment | anzsrc:310301 | Foraging; Territory; Group living; Signals; Camouflage
 - Conservation | anzsrc:410401 | Endangered species; Reserves; Captive breeding; Reintroduction; Poaching; Extinction rates
 - Ecology in a changing climate | anzsrc:410102 | Shifting ranges; Bleaching; Timing of seasons; Fire and ecosystems
-- Where species live | anzsrc:310402 | Biomes; Islands and species number; Wallace's line; Glacial refuges
+- Where species live | anzsrc:310402 | Biomes; Islands and species number; Wallace's line; Glacial refugia
 ## microbes | Microbes | anzsrc:3107
 - Bacteria | anzsrc:310701 | Bacterial cells; Growth; Biofilms; Spores; Bacterial motion; Useful bacteria
 - Viruses | anzsrc:310706 | How viruses copy; Viruses that infect bacteria; Influenza; Coronaviruses; Retroviruses; Are viruses alive
 - Archaea and extreme life | anzsrc:310703 | Archaea; Life in hot springs; Life in salt and acid; Deep underground life
 - Microbial genetics | anzsrc:310704 | Plasmids; Gene swapping; Antibiotic resistance; Bacterial immune systems
-- Protists and single-celled life | anzsrc:310801 | Amoebae; Plankton cells; Slime moulds; Malaria parasites
-- The microbiome | - | Gut microbes; Skin microbes; Soil microbes; Plant microbiomes
+- Protists and single-celled life | anzsrc:310801 | Amoebae; Algae; Plankton cells; Slime moulds; Malaria parasites
+- The microbiome | anzsrc:310703 | Gut microbes; Skin microbes; Soil microbes; Plant microbiomes
 - Microbes in food and industry | anzsrc:310605 + anzsrc:310603 | Bread and beer; Yoghurt and cheese; Making insulin; Treating sewage; Biofuel microbes
 ## agriculture-and-farming | Agriculture and farming | anzsrc:30
 - Growing crops | anzsrc:3004 | Wheat, rice and maize; Rotation; Fertilisers; Irrigating crops; Weeds; Harvest and storage
@@ -70,8 +70,8 @@
 - Veterinary medicine | anzsrc:3009 | Pets; Farm animal disease; Diseases shared with people; Animal surgery
 - Farming and land | anzsrc:3002 | Soil care; Organic farming; Precision farming; Farm economics; Food security
 ## biotechnology | Biotechnology | anzsrc:3106
-- Genetic engineering tools | anzsrc:310606 | Cloning genes; Cutting enzymes; Vectors; DNA synthesis; Protein engineering
-- Bioprocessing | anzsrc:310602 | Bioreactors; Purifying proteins; Vaccines production; Cultured meat
+- Genetic engineering tools | anzsrc:310606 | Cloning genes; Restriction enzymes; Vectors; DNA synthesis; Protein engineering
+- Bioprocessing | anzsrc:310602 | Bioreactors; Purifying proteins; Vaccine production; Cultured meat
 - Enzymes at work | anzsrc:310601 | Washing powder enzymes; Enzymes in food; Directed evolution; Biosensors
 - Biotechnology in farming | anzsrc:3001 | Modified crops; Marker-assisted breeding; Livestock cloning; Regulation of modified crops
 - Biotechnology for the environment | anzsrc:4103 | Bioremediation; Bioplastics; Biogas; Biomining

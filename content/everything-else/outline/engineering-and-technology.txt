@@ -53,7 +53,7 @@
 - Batteries and storage | anzsrc:400404 | Lithium-ion batteries; Lead-acid batteries; Solid-state batteries; Flow batteries; Battery ageing; Supercapacitors; Flywheels
 - Fuels and hydrogen | anzsrc:401907 | Oil and gas; Refining; Biofuels; Hydrogen; Fuel cells; Synthetic fuels
 - Electrical machines | anzsrc:400806 | Induction motors; Synchronous machines; Brushless motors; Generators in detail; Transformers in detail
-- Saving energy | anzsrc:400401 | Energy efficiency; Heat recovery; Carbon capture; Lighting; Building energy use
+- Saving energy | lcc:TJ163.26-163.5 | Energy efficiency; Heat recovery; Carbon capture; Lighting; Building energy use
 ## transport-and-aerospace | Transport and aerospace | anzsrc:4001 + anzsrc:4002
 - Cars and road vehicles | anzsrc:4002 | Gearboxes and drivetrains; Suspension and steering; Tyres and brakes; Electric cars; Crash safety; Self-driving cars; Bicycles
 - Railways | anzsrc:350907 | Locomotives; High-speed trains; Signalling; Wheels and rails; Magnetic levitation; Metros
@@ -78,16 +78,16 @@
 - Mobile and wireless systems | anzsrc:400608 | Cellular networks; Multiple antennas; Base stations; Channel coding in radio; Near-field communication
 - Optical fibre | anzsrc:400605 | Total internal reflection; Fibre losses; Optical amplifiers; Wavelength multiplexing; Undersea cables
 - Satellite communications | anzsrc:400606 | Geostationary satellites; Low-orbit constellations; Ground stations; Link budgets; Deep-space communication
-- Telephones, radio and television | - | The telephone network; Radio receivers; Television systems; Recording sound; Recording video
+- Telephones, radio and television | lcc:TK5101-6720 | The telephone network; Radio receivers; Television systems; Recording sound; Recording video
 - Positioning and radar | anzsrc:401305 | How GPS works; Radar; Sonar; Radio navigation; Atomic clocks in navigation
 ## chemical-and-process-engineering | Chemical and process engineering | anzsrc:4004
 - Chemical reactors | anzsrc:400408 | Batch and continuous reactors; Catalysts in industry; Scale-up; Reactor safety in plants; Mixing
 - Separation | anzsrc:400409 | Distillation; Filtration; Membranes; Crystallisation; Extraction; Drying
 - Process design and control | anzsrc:400407 | Flow diagrams; Mass and energy balances; Process simulation; Hazard analysis; Industrial accidents
-- Industrial chemicals | - | Ammonia and fertiliser; Sulphuric acid; Petrochemicals; Plastics production; Paints and dyes
+- Industrial chemicals | lcc:TP1-1185 | Ammonia and fertiliser; Sulphuric acid; Petrochemicals; Plastics production; Paints and dyes
 - Water treatment | anzsrc:400411 + anzsrc:400410 | Drinking water; Sewage treatment; Desalination; Disinfection; Sludge
 - Food processing | anzsrc:400405 | Pasteurisation; Freezing and drying; Fermentation in industry; Packaging; Milling
-- Mining and metal extraction | anzsrc:4019 | Mines; Ore processing; Smelting; Electrolysis of aluminium; Steelmaking; Rare earths; Recycling metals
+- Mining and metal extraction | anzsrc:4019 | Mines; Ore processing; Smelting; Aluminium by electrolysis; Steelmaking; Rare earths; Recycling metals
 ## biomedical-engineering | Biomedical engineering | anzsrc:4003
 - Medical imaging machines | anzsrc:400304 | X-ray machines; CT scanners; MRI scanners; Ultrasound scanners; PET scanners; Endoscopes
 - Medical devices | anzsrc:400308 | Pacemakers; Pulse oximeters; Ventilators; Dialysis machines; Insulin pumps; Hearing aids
@@ -105,5 +105,5 @@
 ## engineering-practice | Engineering practice | anzsrc:4010
 - Systems engineering | anzsrc:401006 | Requirements and trade-offs; Interfaces between systems; Integration and test; Complex projects
 - Safety and risk | anzsrc:401005 | Fault trees; Reliability figures; Human error; Learning from disasters; Safety cases
-- Measurement and standards | - | Units and the SI; Calibration; Uncertainty of measurement; Standards bodies; Precision machines
+- Measurement and standards | anzsrc:409902 | Units and the SI; Calibration; Uncertainty of measurement; Standards bodies; Precision machines
 - Ethics and the profession | anzsrc:401003 | Professional duty; Whistleblowing; Engineering failures and ethics; Patents for engineers

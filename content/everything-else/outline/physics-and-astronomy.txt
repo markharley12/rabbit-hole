@@ -1,11 +1,11 @@
 # physics-and-astronomy | Physics and astronomy
 ## motion-and-forces | Motion and forces | anzsrc:5103 + physh:Classical mechanics
-- Describing motion | - | Speed, velocity and acceleration; Projectiles; Frames of reference; Relative motion; Graphs of motion
+- Describing motion | lcc:QC120-168.85 | Speed, velocity and acceleration; Projectiles; Frames of reference; Relative motion; Graphs of motion
 - Forces and Newton's laws | physh:Classical mechanics | Forces and momentum; Friction; Tension and springs; Collisions; Circular motion; Air resistance; Terminal velocity
-- Energy and work | - | Kinetic and potential energy; Conservation of energy; Power; Simple machines; Efficiency
-- Rotation | - | Torque; Moment of inertia; Angular momentum; Gyroscopes; Tops; Rolling
+- Energy and work | lcc:QC120-168.85 | Kinetic and potential energy; Conservation of energy; Power; Simple machines; Efficiency
+- Rotation | lcc:QC120-168.85 | Torque; Moment of inertia; Angular momentum; Gyroscopes; Tops; Rolling
 - Gravity and orbits | uat:Celestial mechanics | Newton's law of gravity; Kepler's laws; Tides; Escape speed; Three-body problems; Lagrange points
-- Oscillations | - | Pendulums; Damping; Resonance; Coupled oscillators; Springs and masses
+- Oscillations | lcc:QC120-168.85 | Pendulums; Damping; Resonance; Coupled oscillators; Springs and masses
 - Lagrangian and Hamiltonian mechanics | physh:Hamiltonian systems + physh:Lagrangian dynamics | Least action; Generalised coordinates; Symmetry and conservation; Phase space
 - Chaos | physh:Chaos & nonlinear dynamics | Sensitivity to starting conditions; The double pendulum; Attractors; Bifurcations; Predictability
 - Solids under force | physh:Elasticity | Stress and strain; Elastic and plastic behaviour; Fracture; Granular matter
@@ -18,26 +18,26 @@
 - Statistical mechanics | physh:Classical statistical mechanics | Microstates; The Boltzmann distribution; Partition functions; Quantum statistics; Fluctuations
 - Very low temperatures | physh:Cryogenics | Liquid helium; Laser cooling; Dilution refrigerators; Superfluids; Bose-Einstein condensates
 ## fluids-and-complex-systems | Fluids and complex systems | physh:Fluid Dynamics + anzsrc:519901
-- Fluids at rest | - | Pressure and depth; Buoyancy; Capillary action; Barometers
+- Fluids at rest | lcc:QC120-168.85 | Pressure and depth; Buoyancy; Capillary action; Barometers
 - Flowing fluids | physh:Fluid Dynamics | Bernoulli's principle; Viscosity; Laminar flow; Boundary layers; Vortices; Drag
 - Turbulence | physh:Turbulence | Reynolds number; Eddies and energy cascades; Mixing in flows; Modelling turbulence
-- Waves in fluids | - | Water waves; Shock waves; Solitons; Internal waves; Tsunamis as waves
+- Waves in fluids | physh:Waves and free surface flows | Water waves; Shock waves; Solitons; Internal waves; Tsunamis as waves
 - Soft matter | physh:Polymers & Soft Matter + anzsrc:510405 | Foams; Gels; Liquid crystals; Colloids; Polymers as matter; Honey and ketchup
 - Networks and collective behaviour | physh:Networks | Flocks; Traffic jams; Synchronisation; Self-organisation; Sandpiles and avalanches; Epidemics on networks
 ## waves-and-light | Waves, sound and light | physh:Optics & lasers + anzsrc:510301
-- Waves in general | - | Wavelength and frequency; Superposition; Interference; Standing waves; Diffraction; The Doppler effect
+- Waves in general | anzsrc:510301 | Wavelength and frequency; Superposition; Interference; Standing waves; Diffraction; The Doppler effect
 - Sound | physh:Acoustics | Pitch and loudness; Speed of sound; Echoes; Room acoustics; Ultrasound; Musical sound; Sonic booms
 - Optics and lenses | physh:Classical optics | Reflection; Refraction; Lenses and mirrors; The eye as optics; Telescopes and microscopes; Fibre optics; Aberrations
 - Wave optics | anzsrc:510302 | Double slits; Thin films; Diffraction gratings; Polarisation; Holograms; Coherence
-- Colour | - | The spectrum; Mixing colours; Rainbows; Why the sky is blue; Pigments and structural colour
+- Colour | lcc:QC350-467 | The spectrum; Mixing colours; Rainbows; Why the sky is blue; Pigments and structural colour
 - Lasers | physh:Lasers | Stimulated emission; Laser cavities; Pulsed lasers; Laser uses; Nonlinear optics
 - Spectroscopy | physh:Spectroscopy | Emission and absorption lines; Fluorescence; Raman scattering; Infrared spectra; X-ray spectra
 - Imaging with light | physh:Optical microscopy | Resolution; Phase contrast; Super-resolution; Adaptive optics; Tomography
 ## electricity-and-magnetism | Electricity and magnetism | anzsrc:510303
 - Charge and electric fields | anzsrc:510303 | Coulomb's law; Electric potential; Gauss's law; Capacitance; Static electricity; Lightning as charge
 - Electric current | physh:Electrical conductivity | Resistance; Drift of electrons; Circuits as physics; Superconductors as conductors; Current in liquids and gases
-- Magnets and magnetic fields | - | Bar magnets; Fields around wires; Force on a moving charge; The Earth's field
-- Induction | - | Faraday's law; Lenz's law; Generators and motors as physics; Inductance; Eddy currents
+- Magnets and magnetic fields | lcc:QC750-766 | Bar magnets; Fields around wires; Force on a moving charge; The Earth's field
+- Induction | lcc:QC501-766 | Faraday's law; Lenz's law; Generators and motors as physics; Inductance; Eddy currents
 - Maxwell's equations | physh:Classical electromagnetism | The four equations; Displacement current; Fields and potentials; Energy in fields
 - Electromagnetic waves | physh:Electromagnetic wave theory | The electromagnetic spectrum; Radio waves; Microwaves; X-rays and gamma rays; Waveguides; Radiation from moving charges
 ## condensed-matter | Solids and condensed matter | anzsrc:5104 + physh:Condensed Matter, Materials & Applied Physics
@@ -60,7 +60,7 @@
 - Accelerators and detectors | anzsrc:5110 + physh:Accelerators & Beams | Cyclotrons; Synchrotrons; Colliders; Bubble chambers; Particle detectors; Synchrotron light
 ## nuclear-and-plasma-physics | Nuclear and plasma physics | anzsrc:5106
 - The nucleus | anzsrc:510601 + physh:Nuclear structure & decays | Protons and neutrons; Binding energy; Isotopes; The shell model; Superheavy elements
-- Radioactivity | - | Alpha, beta and gamma; Half-life; Decay chains; Radiation dose; Natural radioactivity; Radiocarbon as physics
+- Radioactivity | lcc:QC794.95-798 | Alpha, beta and gamma; Half-life; Decay chains; Radiation dose; Natural radioactivity; Radiocarbon as physics
 - Fission and fusion | physh:Fission | Chain reactions; Critical mass; Fusion in stars; Fusion on Earth; Nuclear weapons physics
 - Plasmas | anzsrc:510602 + physh:Plasma Physics | What a plasma is; Magnetic confinement; Inertial confinement; Plasma waves; Glow discharges
 - Radiation and matter | physh:Radiation detectors | Shielding; Geiger counters; Cloud chambers; Cherenkov light; Radiation damage
@@ -86,4 +86,4 @@
 ## biological-and-medical-physics | Biological and medical physics | anzsrc:5105
 - Physics of living things | anzsrc:510501 | Molecular motors; Membranes as physics; Nerve signals as physics; Scaling with size; How animals fly and swim
 - Radiation in medicine | anzsrc:510502 | Radiotherapy physics; X-ray contrast; Nuclear medicine; Dose planning
-- Physics of imaging the body | - | Magnetic resonance; Ultrasound physics; Tomographic reconstruction; Optical imaging of tissue
+- Physics of imaging the body | anzsrc:400304 | Magnetic resonance; Ultrasound physics; Tomographic reconstruction; Optical imaging of tissue

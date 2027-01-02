@@ -27,10 +27,10 @@
 - Translation | anzsrc:470321 | Translating literature; Interpreting; Untranslatable words; Machine translation in use; Famous translations
 - Language by computer | anzsrc:470403 + anzsrc:470404 | Corpora; Word frequency; Automatic parsing; Speech technology; Authorship detection
 ## literature | Literature | anzsrc:4705
-- Novels | - | The rise of the novel; Realism in fiction; Modernist novels; Narrators; Character; Plot
-- Poetry | - | Metre and rhyme; The sonnet; Epic poems; Imagery; Free verse; Haiku
+- Novels | lcc:PN3311-3503 | The rise of the novel; Realism in fiction; Modernist novels; Narrators; Character; Plot
+- Poetry | lcc:PN1010-1525 | Metre and rhyme; The sonnet; Epic poems; Imagery; Free verse; Haiku
 - Drama | anzsrc:360403 | Greek tragedy; Shakespeare; Comedy; Modern plays; Reading a play
-- Myths and stories | - | Greek myths; Norse myths; Folk tales; Creation stories; Heroes; Fables; Arthurian legend
+- Myths and stories | lcc:GR1-950 + lcc:BL300-325 | Greek myths; Norse myths; Folk tales; Creation stories; Heroes; Fables; Arthurian legend
 - British and Irish literature | anzsrc:470504 | Chaucer; Milton; Jane Austen; Dickens; The Romantics; Joyce; Contemporary British writing
 - American literature | anzsrc:470523 | Melville; Whitman and Dickinson; Mark Twain; The Harlem Renaissance; Toni Morrison
 - European literature | anzsrc:470525 | Dante; Cervantes; Goethe; French novels; Tolstoy and Dostoevsky; Kafka
@@ -42,12 +42,12 @@
 - Writing | anzsrc:3602 | Story structure; Dialogue; Editing; Essays; Screenwriting; Technical writing; Getting published
 - Books as objects | anzsrc:470503 + anzsrc:470528 | Manuscripts; The printing press and books; Libraries through time; Bookbinding; Paperbacks
 ## music | Music | anzsrc:3603
-- Rhythm and harmony | - | Beat and metre; Scales and modes; Intervals; Chords; Chord progressions; Counterpoint; Reading notation; Tuning systems
+- Rhythm and harmony | lcc:MT40-67 | Beat and metre; Scales and modes; Intervals; Chords; Chord progressions; Counterpoint; Reading notation; Tuning systems
 - Melody and form | anzsrc:360302 | Melody; Sonata form; Songs and verses; Theme and variations; Improvisation; Composing; Orchestration
-- Instruments | - | Strings; Woodwind; Brass; Percussion; Piano and keyboards; Guitar; The voice; How instruments make sound
+- Instruments | lcc:ML459-1380 | Strings; Woodwind; Brass; Percussion; Piano and keyboards; Guitar; The voice; How instruments make sound
 - Playing and performing | anzsrc:360304 | Practising; Conducting; Ensembles; Interpretation; Stage fright; Sight-reading
 - Music history | anzsrc:360306 | Medieval and Renaissance music; Baroque; Mozart and Beethoven; Romantic music; Twentieth-century classical; Opera; Minimalism
-- Jazz, rock and pop | - | Blues; Jazz; Rock and roll; Hip-hop; Electronic music; Soul and funk; Musicals
+- Jazz, rock and pop | lcc:ML3469-3541 | Blues; Jazz; Rock and roll; Hip-hop; Electronic music; Soul and funk; Musicals
 - Music around the world | anzsrc:360306 | Indian classical music; Gamelan; West African drumming; Flamenco; Folk music; Reggae
 - Recording and technology | anzsrc:360305 | Synthesisers; Recording studios; Mixing; Sampling; Microphones in music; Digital audio
 - Music and the mind | anzsrc:360301 | Why music moves us; Absolute pitch; Musical memory; Earworms; Music and movement
@@ -70,7 +70,7 @@
 - Film | anzsrc:360501 | Film language; Editing film; Cinematography; Film sound; Genres of film; Great directors; World cinema
 - Television and radio drama | anzsrc:360505 | Series storytelling; Documentary; Comedy on screen; Radio drama
 - Video games as art | anzsrc:360504 | Interactive stories; Level design; Game music; History of games
-- Comedy, circus and magic | - | Stand-up; Clowning; Circus skills; Stage magic
+- Comedy, circus and magic | lcc:PN6146.5-6231 + lcc:GV1800-1860 + lcc:GV1541-1561 | Stand-up; Clowning; Circus skills; Stage magic
 ## religion-and-belief | Religion and belief | anzsrc:5004
 - Christianity | anzsrc:500401 | The Bible; Early church; Catholic, Orthodox and Protestant; Saints; Christian worship; Theology
 - Islam | anzsrc:500403 | The Qur'an; The five pillars; Sunni and Shia; Islamic law; Sufism

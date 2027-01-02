@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_NAME, MIN_TAP, WORLD, ancestry, clampView, fitView, hitTest, layoutMap, layoutWhole, pickLabels, shortCode, splitSize, wrapLabel } from './layout.ts'
-import type { Layout, Placed, Rect } from './layout.ts'
+import { LINE, MIN_NAME, MIN_TAP, WORLD, ancestry, circlePaths, clampView, fitView, hitTest, layoutMap, layoutWhole, pickLabels, pinAt, pinned, shortCode, splitSize, wrapLabel } from './layout.ts'
+import type { Label, Layout, Placed, Rect } from './layout.ts'
 import type { MapNode } from './types.ts'
 
 const section = (id: string, name: string, topics: number): MapNode => ({
@@ -53,6 +53,59 @@ const get = (id: string) => layout.byId.get(id)!
 const PHONE = { width: 375, height: 812 }
 const AREA: Rect = { left: 0, top: 56, width: 375, height: 606 }
 const distance = (a: Placed, b: Placed) => Math.hypot(a.x - b.x, a.y - b.y)
+
+describe('circlePaths', () => {
+  const paths = circlePaths(layout)
+  const circles = paths.flatMap((path) => path.d.split('M').slice(1).map((d) => ({ path, x: 0, y: 0, r: 0, d })))
+  for (const c of circles) {
+    const [left, y, r] = c.d.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number)
+    Object.assign(c, { x: left + r, y, r })
+  }
+  const pathOf = (n: Placed) => circles.filter((c) => Math.hypot(c.x - n.x, c.y - n.y) < 1e-6 && Math.abs(c.r - n.r) < 1e-6)
+
+  it('draws every circle once, in its own colour, after the one it is in', () => {
+    expect(circles).toHaveLength(layout.all.length)
+    for (const n of layout.all) {
+      const [found, ...more] = pathOf(n)
+      expect(more).toEqual([])
+      expect(found.path.className).toContain(n.children.length ? 'inner' : 'leaf')
+      expect(found.path.className).toContain(n.branch < 0 ? 'root' : `b${n.branch}`)
+      if (n.parent) expect(paths.indexOf(pathOf(n.parent)[0].path)).toBeLessThan(paths.indexOf(found.path))
+    }
+  })
+
+  it('uses far fewer shapes than circles', () => {
+    expect(paths.length).toBeLessThan(layout.all.length / 5)
+  })
+})
+
+describe('pinAt', () => {
+  const label = (lines: number): Label => ({ id: 'a', x: 50, y: 50, kind: 'name', lines: Array<string>(lines).fill('Word'), fontSize: 10.5, leaf: true })
+
+  it('keeps clear of the name at every size that has one', () => {
+    for (let r = 13; r <= 120; r += 1)
+      for (const lines of [1, 2, 3]) {
+        const pin = pinAt(50, 50, r, label(lines))
+        if (r <= 30) expect(pin.y + pin.ring).toBeLessThan(50 - (lines * 10.5 * LINE) / 2)
+        expect(pin.y).toBeLessThanOrEqual(50 - r)
+      }
+  })
+
+  it('marks the named circle once for all the courses inside it, and a course on its own circle once that is named', () => {
+    const at = (id: string) => pickLabels(layout, fitView(get(id), AREA), PHONE, AREA)
+    const ids = ['15Axx', '15Bxx', 'missing']
+    const out = pinned(layout, ids, at('mathematics'))
+    expect(out.map((p) => p.node.id)).toEqual(['algebra'])
+    expect(out[0].label?.id).toBe('algebra')
+    expect(pinned(layout, ids, at('15-XX')).map((p) => p.node.id)).toEqual(['15Axx', '15Bxx'])
+    // On a circle that is opened up, its own course still shows.
+    expect(pinned(layout, ['15-XX'], at('15-XX')).map((p) => p.node.id)).toEqual(['15-XX'])
+  })
+
+  it('sits in the middle of a circle too small for a name', () => {
+    expect(pinAt(50, 50, 10)).toEqual({ x: 50, y: 50, ring: 6 })
+  })
+})
 
 describe('layoutMap', () => {
   it('places every node once, parents before children', () => {

@@ -148,6 +148,63 @@ export function layoutWhole(root: MapNode): Layout {
   return { root: top, all, byId: new Map(all.map((n) => [n.id, n])) }
 }
 
+/** Many circles drawn as one shape. */
+export interface CirclePath {
+  key: string
+  className: string
+  d: string
+}
+
+/**
+ * Every circle of the map in as few shapes as look the same. A browser redraws each shape on every
+ * frame of a zoom, so 1,400 separate circles stutter on a phone where a few dozen paths do not.
+ * Circles share a path when they have the same subject, depth and look: those never overlap, so their
+ * see-through fills come out as if drawn one by one. Parents come before children. Split by subject
+ * so that the ones off screen cost nothing.
+ */
+export function circlePaths(layout: Layout): CirclePath[] {
+  const paths = new Map<string, CirclePath & { depth: number; parts: string[] }>()
+  const visit = (n: Placed, subject: number) => {
+    const className = `node ${n.children.length ? 'inner' : 'leaf'} ${n.branch < 0 ? 'root' : `b${n.branch}`}`
+    const key = `${subject} ${n.depth} ${className}`
+    let path = paths.get(key)
+    if (!path) paths.set(key, (path = { key, className, d: '', depth: n.depth, parts: [] }))
+    path.parts.push(`M${n.x - n.r} ${n.y}a${n.r} ${n.r} 0 1 0 ${2 * n.r} 0a${n.r} ${n.r} 0 1 0 ${-2 * n.r} 0z`)
+    n.children.forEach((child, i) => visit(child, n.depth === 0 ? i : subject))
+  }
+  visit(layout.root, -1)
+  return [...paths.values()].sort((a, b) => a.depth - b.depth).map(({ key, className, parts }) => ({ key, className, d: parts.join('') }))
+}
+
+/**
+ * Where a course's marker goes for a circle of `r` pixels at (x, y), and how big its ring is. Over the
+ * name of a labelled circle and never on it; in the middle of one too small for a name.
+ */
+export function pinAt(x: number, y: number, r: number, label?: Label): { x: number; y: number; ring: number } {
+  // Smaller in a small circle: zoomed out, neighbours' rings would hide each other and the name.
+  const ring = Math.min(r > 30 ? 11 : 7, Math.max(6, 0.6 * r))
+  if (!label) return { x, y: r > 30 ? y - r : y, ring }
+  // A short name fits under the rim; in a small circle it spills out, and the marker goes above it.
+  const half = (label.lines.length * label.fontSize * LINE) / 2
+  return { x, y: y - Math.max(r, half + ring + 1), ring }
+}
+
+/**
+ * The nodes to mark for the courses on `ids`. A course inside a circle that shows only its name is marked
+ * on that circle, once however many it holds: its own place would be under the name.
+ */
+export function pinned(layout: Layout, ids: Iterable<string>, labels: Label[]): { node: Placed; label?: Label }[] {
+  const named = new Map(labels.map((label) => [label.id, label]))
+  const found = new Map<string, { node: Placed; label?: Label }>()
+  for (const id of ids) {
+    const own = layout.byId.get(id)
+    if (!own) continue
+    const node = ancestry(own).find((n) => named.has(n.id)) ?? own
+    found.set(node.id, { node, label: named.get(node.id) })
+  }
+  return [...found.values()]
+}
+
 /** The node and everything above it, root first. */
 export function ancestry(node: Placed): Placed[] {
   const path: Placed[] = []
@@ -219,6 +276,9 @@ export function hitTest(layout: Layout, wx: number, wy: number, k: number, area:
   }
   return at
 }
+
+/** Line spacing of a label, in font sizes. */
+export const LINE = 1.18
 
 export interface Label {
   id: string
@@ -302,7 +362,7 @@ export function pickLabels(layout: Layout, view: View, screen: { width: number; 
       const fontSize = Math.min(16, Math.max(10.5, size / 8.5))
       // 0.52em is a safe average glyph width for the UI font.
       const maxChars = (size * 0.86) / (fontSize * 0.52)
-      const maxLines = Math.min(4, Math.max(1, Math.floor((size * 0.62) / (fontSize * 1.18))))
+      const maxLines = Math.min(4, Math.max(1, Math.floor((size * 0.62) / (fontSize * LINE))))
       labels.push({ id: n.id, x, y, kind: 'name', lines: wrapLabel(n.node.name, maxChars, maxLines), fontSize, leaf })
     } else if (size >= MIN_CODE && n.node.code) {
       labels.push({ id: n.id, x, y, kind: 'code', lines: [shortCode(n.node.code)], fontSize: Math.min(11, Math.max(9, size / 3.4)), leaf })

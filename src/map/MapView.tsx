@@ -1,11 +1,11 @@
-// The map as SVG: every circle once, inside one transformed group, with the
+// The map as SVG: every circle once, drawn in a few dozen paths inside one transformed group, with the
 // labels drawn on top in screen pixels so text stays the same size at any zoom.
 // All the rules (layout, taps, labels, view maths) are in layout.ts and
 // gestures.ts; this file only draws and listens.
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import { clampView, fitView, hitTest, pickLabels } from './layout.ts'
+import { LINE, circlePaths, clampView, fitView, hitTest, pickLabels, pinAt, pinned } from './layout.ts'
 import type { Layout, Rect, View } from './layout.ts'
 import { easeInOut, interpolateView, panBy, pinch, toWorld, zoomAbout } from './gestures.ts'
 import type { Point } from './gestures.ts'
@@ -18,7 +18,7 @@ interface Props {
   screen: { width: number; height: number }
   /** The part of the screen not covered by the top bar and the sheet. */
   area: Rect
-  /** Nodes that carry a course, marked with a pin that can be seen at any zoom. */
+  /** Nodes that carry a course, marked with a pin: on them, or on the named circle they are inside. */
   courseIds?: ReadonlyMap<string, unknown>
   onSelect: (id: string) => void
 }
@@ -30,14 +30,8 @@ const MOVE_MS = 480
 const Circles = memo(function Circles({ layout }: { layout: Layout }) {
   return (
     <>
-      {layout.all.map((n) => (
-        <circle
-          key={n.id}
-          cx={n.x}
-          cy={n.y}
-          r={n.r}
-          className={`node ${n.children.length ? 'inner' : 'leaf'} ${n.branch < 0 ? 'root' : `b${n.branch}`}`}
-        />
+      {circlePaths(layout).map(({ key, className, d }) => (
+        <path key={key} className={className} d={d} />
       ))}
     </>
   )
@@ -155,19 +149,12 @@ export function MapView({ layout, focusId, refit, screen, area, courseIds, onSel
       </g>
       {/* Under the labels: a ring big enough to show around a name, which stays readable on top. */}
       <g className="course-pins" aria-hidden="true">
-        {[...(courseIds?.keys() ?? [])].map((id) => {
-          const n = layout.byId.get(id)
-          if (!n) return null
-          const [x, y] = [n.x * view.k + view.x, n.y * view.k + view.y]
-          // Over a big circle, sit on its rim rather than on its label.
-          const r = n.r * view.k
-          const py = r > 30 ? y - r : y
-          // Smaller in a small circle: zoomed out, neighbours' rings would hide each other and the name.
-          const ring = Math.min(11, Math.max(6, 0.6 * r))
+        {pinned(layout, courseIds?.keys() ?? [], labels).map(({ node: n, label }) => {
+          const { x, y, ring } = pinAt(n.x * view.k + view.x, n.y * view.k + view.y, n.r * view.k, label)
           return (
-            <g key={id}>
-              <circle className="course-pin-ring" cx={x} cy={py} r={ring} />
-              <circle className="course-pin" cx={x} cy={py} r={ring * 0.36} />
+            <g key={n.id}>
+              <circle className="course-pin-ring" cx={x} cy={y} r={ring} />
+              <circle className="course-pin" cx={x} cy={y} r={ring * 0.36} />
             </g>
           )
         })}
@@ -178,11 +165,11 @@ export function MapView({ layout, focusId, refit, screen, area, courseIds, onSel
             key={label.id}
             className={`label ${label.kind} ${label.leaf ? 'on-leaf' : ''}`}
             x={label.x}
-            y={label.y - ((label.lines.length - 1) * label.fontSize * 1.18) / 2}
+            y={label.y - ((label.lines.length - 1) * label.fontSize * LINE) / 2}
             fontSize={label.fontSize}
           >
             {label.lines.map((line, i) => (
-              <tspan key={i} x={label.x} dy={i ? label.fontSize * 1.18 : 0}>
+              <tspan key={i} x={label.x} dy={i ? label.fontSize * LINE : 0}>
                 {line}
               </tspan>
             ))}

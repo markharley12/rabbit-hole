@@ -1,7 +1,7 @@
 # history | History
 ## prehistory-and-archaeology | Prehistory and archaeology | anzsrc:4301
-- The Stone Age | - | Stone tools; Hunter-gatherers; Cave art; Fire; Peopling the continents
-- Farming and first villages | - | The Neolithic revolution; Domesticating animals; Early villages; Megaliths; Pottery
+- The Stone Age | lcc:GN700-890 | Stone tools; Hunter-gatherers; Cave art; Fire; Peopling the continents
+- Farming and first villages | lcc:GN700-890 | The Neolithic revolution; Domesticating animals; Early villages; Megaliths; Pottery
 - Bronze and Iron Ages | anzsrc:430104 | Early metalworking; The Bronze Age collapse; Celts; Hill forts; Early trade
 - How archaeologists work | anzsrc:430101 | Excavation; Radiocarbon dating; Pottery sequences; Aerial survey; Bones and isotopes; Ancient DNA in archaeology
 - Archaeology under water and of industry | anzsrc:430108 + anzsrc:430107 | Shipwrecks; Sunken cities; Industrial sites; Conserving finds
@@ -19,7 +19,7 @@
 - Medieval Europe | anzsrc:430308 + lcc:D | Charlemagne; Feudalism; Monasteries; The Crusades; The Black Death; The Hundred Years' War; Castles
 - Medieval Britain and Ireland | anzsrc:430304 + lcc:DA | Anglo-Saxons; Vikings in Britain; The Norman Conquest; Magna Carta; The Wars of the Roses; The Peasants' Revolt
 - Vikings and the north | lcc:DL | Viking voyages; Norse settlement; Kyivan Rus; The Hanseatic League
-- Byzantium | lcc:DF | Justinian; Constantinople; Icons; The fall of 1453; Orthodox Christianity
+- Byzantium | lcc:DF | Justinian; Constantinople; Icons; The fall of Constantinople; Orthodox Christianity
 - The Islamic world | anzsrc:430318 | Muhammad and early Islam; The caliphates; Baghdad and learning; Al-Andalus; Saladin; Mamluks
 - The Mongol Empire | lcc:DS | Genghis Khan; Mongol warfare; The Yuan dynasty; The Golden Horde; Timur
 - Medieval Asia | anzsrc:430301 + lcc:DS | Tang and Song China; Samurai and shoguns; The Khmer Empire; The Delhi Sultanate; Korea's kingdoms; Srivijaya
@@ -29,7 +29,7 @@
 ## early-modern-history | Early modern history | lcc:D
 - The Renaissance | lcc:DG | Florence and the Medici; Humanism; Printing; Renaissance art in context; Machiavelli
 - Reformation | anzsrc:430314 | Luther; Calvin; The Counter-Reformation; Wars of religion; The Thirty Years' War; Witch trials
-- Tudors, Stuarts and civil war | lcc:DA | Henry VIII; Elizabeth I; The English Civil War; Cromwell; The Restoration; The Act of Union
+- Tudors, Stuarts and civil war | lcc:DA | Henry VIII; Elizabeth I; The English Civil War; Cromwell; The Restoration; The Acts of Union
 - Empires and exploration | anzsrc:430313 | Columbus; Magellan; The conquest of Mexico and Peru; The Columbian exchange; The Portuguese in Asia; The East India Companies
 - The Atlantic slave trade | anzsrc:430323 | The Middle Passage; Plantations; Resistance; Abolition; Legacy of slavery
 - Ottomans, Safavids and Mughals | anzsrc:430318 | Suleiman; Janissaries; Isfahan; Akbar; The Taj Mahal
@@ -38,7 +38,7 @@
 - The Enlightenment | anzsrc:500207 | Reason and reform; Salons; The Encyclopédie; Enlightened rulers; Rights of man
 ## modern-history | Modern history | lcc:D
 - Age of revolutions | lcc:DC | The American Revolution; The French Revolution; Napoleon; Haiti; Latin American independence; 1848
-- The Industrial Revolution | - | Steam and coal; Factories; Railways and society; Cities and slums; Workers' movements; The second industrial revolution
+- The Industrial Revolution | lcc:HC10-1085 | Steam and coal; Factories; Railways and society; Cities and slums; Workers' movements; The second industrial revolution
 - Nations and empires | anzsrc:430313 | The British Empire; Unification of Germany and Italy; The scramble for Africa; British India; The opium wars; Meiji Japan
 - The United States | anzsrc:430321 + lcc:E-F | The Civil War; Westward expansion; Reconstruction; The Great Depression; Civil rights; Immigration to America
 - The First World War | lcc:D | Causes of the war; The Western Front; Other fronts; The home front; The peace of Versailles
@@ -50,20 +50,20 @@
 - The modern Middle East | anzsrc:430318 | The end of the Ottomans; Israel and Palestine; Oil; The Iranian Revolution; The Gulf wars; The Arab Spring
 - Since 1989 | anzsrc:430316 | The European Union; The break-up of Yugoslavia; September 11 and after; The 2008 crisis in history; The internet age
 ## history-by-theme | History by theme | anzsrc:4303
-- Daily life and society | anzsrc:430307 | Food in history; Clothing; Homes; Childhood; Leisure; Disease and society; Environmental history
+- Daily life and society | lcc:HN1-995 + lcc:GT1-7070 | Food in history; Clothing; Homes; Childhood; Leisure; Disease and society; Environmental history
 - Women and gender | anzsrc:430309 | Votes for women; Women at work; Family and marriage; Changing gender roles
-- War and strategy | - | Ancient battles; Sieges; Gunpowder; Naval warfare; Military thinkers; Logistics of armies
+- War and strategy | lcc:U27-43 | Ancient battles; Sieges; Gunpowder; Naval warfare; Military thinkers; Logistics of armies
 - Money and trade | anzsrc:380103 + jel:N1 | Coins; Banking families; Bubbles and crashes; The gold standard; History of capitalism
 - Religion in history | anzsrc:430314 | Spread of Buddhism; Spread of Christianity; Spread of Islam; Missionaries; Toleration
 - Migration and peoples | anzsrc:430319 + anzsrc:430312 | Great migrations; Diasporas; Refugees; Race and empire; Romani history
 - Crime and punishment | anzsrc:430311 | Old punishments; Prisons; Pirates; Famous trials; Policing begins
 - How history is written | anzsrc:430306 + anzsrc:430303 | Sources and bias; Oral history; Biography writing; Historians through time; Myths and forgeries
 ## history-of-science-and-technology | History of science and technology | anzsrc:500204
-- Science before 1500 | - | Greek astronomy; Archimedes; Science in the Islamic world; Chinese inventions; Alchemy
+- Science before 1500 | anzsrc:500204 | Greek astronomy; Archimedes; Science in the Islamic world; Chinese inventions; Alchemy
 - The Scientific Revolution | anzsrc:500204 | Copernicus; Galileo; Newton; The microscope; Scientific societies; The experimental method
 - Modern science | anzsrc:500204 | Darwin; The atom; Relativity's arrival; Quantum pioneers; DNA discovered; Big science
 - The history of computing | anzsrc:500201 | Babbage and Lovelace; Turing; The first computers; The transistor; The microprocessor; Personal computers; The birth of the internet
 - The history of medicine | anzsrc:500203 | Hippocrates and Galen; Germ theory; Anaesthesia's arrival; Penicillin; Smallpox; Nursing pioneers
-- The history of mathematics | - | Numerals; Euclid; Algebra's origins; Calculus dispute; Famous problems
+- The history of mathematics | anzsrc:500204 | Numerals; Euclid; Algebra's origins; Calculus dispute; Famous problems
 - Inventions | anzsrc:500201 | The wheel; Paper and printing; The clock; The telegraph and telephone; Electric light; The bicycle and car; Powered flight
-- Exploration and measurement | - | Longitude; Polar exploration; Mapping the world; The metre; Ocean voyages of science
+- Exploration and measurement | lcc:G200-336 | Longitude; Polar exploration; Mapping the world; The metre; Ocean voyages of science
