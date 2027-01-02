@@ -442,7 +442,7 @@ class Live(unittest.TestCase):
     def test_state(self):
         self.assertEqual(self.api("GET", "/api/state"),
                          (200, {"ok": True, "version": 1, "kinds": ["ask", "build-course", "check-facts", "new-course", "plan-note", "update-course"],
-                                 "accepts": ["note", "feedback", "update"],
+                                 "accepts": ["note", "feedback", "update", "progress"],
                                 "settings": {"autoBuild": True}, "busy": False}))
 
     def test_session_refusals(self):

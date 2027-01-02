@@ -16,6 +16,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { ChatStore } from './chat-store.ts'
 import type { ChatTarget } from './chat-store.ts'
+import { deeperMessage, lessonTitle, WAYS_ON } from './go-deeper.ts'
+import type { From } from './go-deeper.ts'
 import { ChatInput, MessageList } from './ChatParts.tsx'
 import { BUILD_ACTIVE, buildStateText, createCourseClient } from './course-client.ts'
 import type { Build, Draft, NewCourseClient, PendingCourse } from './course-client.ts'
@@ -32,6 +34,8 @@ const UNREACHABLE = 'The course maker runs on the server on the PC, and it canno
 interface Props {
   /** The node the map was on, as a suggestion for the session; null on the whole map. */
   node: { id: string; name: string } | null
+  /** The lesson this goes on from, when it was opened at the end of one. */
+  from?: From
   onClose: () => void
   /** Reloads the course index and opens the course; false if it is not in the index. */
   onOpenCourse: (courseId: string) => Promise<boolean>
@@ -45,7 +49,7 @@ type View =
 
 let nextKey = 1
 
-export default function NewCourse({ node, onClose, onOpenCourse, client = defaultClient }: Props) {
+export default function NewCourse({ node, from, onClose, onOpenCourse, client = defaultClient }: Props) {
   const [store] = useState(() => new ChatStore(client))
   const [view, setView] = useState<View>({ kind: 'entry' })
   useEffect(() => () => store.dispose(), [store])
@@ -81,13 +85,14 @@ export default function NewCourse({ node, onClose, onOpenCourse, client = defaul
         </button>
         <div className="lesson-heading">
           <p className="lesson-title">New course</p>
-          <p className="lesson-sub">{view.kind === 'build' ? 'The build' : node ? `From ${node.name}` : 'From the whole map'}</p>
+          <p className="lesson-sub">{view.kind === 'build' ? 'The build' : from ? 'Deeper' : node ? `From ${node.name}` : 'From the whole map'}</p>
         </div>
         <span className="icon-spacer" />
       </header>
       {view.kind === 'entry' && (
         <Entry
           client={client}
+          from={from}
           onContinue={openDraft}
           onOpenPending={openPending}
           onStart={(text) => setView({ kind: 'chat', key: `new-course:fresh-${nextKey++}`, draftId: null, sessionId: null, first: text })}
@@ -123,11 +128,13 @@ export default function NewCourse({ node, onClose, onOpenCourse, client = defaul
 /** The courses in the works and unfinished drafts first, then the box. */
 function Entry({
   client,
+  from,
   onContinue,
   onOpenPending,
   onStart,
 }: {
   client: NewCourseClient
+  from?: From
   onContinue: (draft: Draft) => void
   onOpenPending: (course: PendingCourse) => Promise<boolean>
   onStart: (text: string) => void
@@ -177,7 +184,23 @@ function Entry({
             ))}
           </ul>
         )}
-        <p className="new-course-lead">Say what you want to learn. A rough idea is enough.</p>
+        {from ? (
+          <>
+            <p className="new-course-lead">Where to from “{lessonTitle(from)}”?</p>
+            <ul className="menu-list ways-on">
+              {WAYS_ON.map((way) => (
+                <li key={way.label}>
+                  <button className="primary outline" onClick={() => onStart(deeperMessage(from, way.ask))}>
+                    {way.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="note">Or say it in your own words. You see a plan before anything is built.</p>
+          </>
+        ) : (
+          <p className="new-course-lead">Say what you want to learn. A rough idea is enough.</p>
+        )}
         {!reachable && (
           <p className="note" role="alert">
             {UNREACHABLE}
@@ -185,7 +208,7 @@ function Entry({
         )}
         <AutoBuild client={client} />
       </div>
-      <ChatInput label="What you want to learn" placeholder="I want to learn…" streaming={false} busy={false} onSend={onStart} onStop={() => {}} />
+      <ChatInput label="What you want to learn" placeholder="I want to learn…" streaming={false} busy={false} onSend={(text) => onStart(from ? deeperMessage(from, text) : text)} onStop={() => {}} />
     </>
   )
 }

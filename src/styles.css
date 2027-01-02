@@ -2934,3 +2934,63 @@ a {
   align-items: end;
   gap: 6px 14px;
 }
+
+/* Search results from lessons he has done: a screen opens in place, to read again. */
+.lesson-hit {
+  border-bottom: 1px solid var(--line);
+}
+.lesson-hit-main {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.lesson-hit-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.lesson-hit-snippet {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.again {
+  padding: 0 0 8px;
+}
+.again-answer {
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--line);
+}
+.backup-other {
+  margin-bottom: 8px;
+}
+
+/* The home screen's way back to his lesson, beside the reviews that are due. */
+.sheet-next {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.carry-on {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.carry-on + .review-line {
+  flex: none;
+}
+.go-deeper {
+  display: block;
+  margin: 12px 0 0;
+}
+.ways-on li {
+  margin-bottom: 8px;
+}

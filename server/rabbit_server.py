@@ -224,6 +224,7 @@ NODE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 CLAUDE_SESSION = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 MAX_BODY = 64 * 1024
+MAX_PROGRESS_BODY = 2 * 1024 * 1024  # POST /api/progress only: several courses' records at once
 MAX_CONTEXT = 40 * 1024
 MAX_TEXT = 4000
 MAX_TITLE = 200
@@ -1274,6 +1275,67 @@ class Feedback:
         return sorted(items, key=lambda i: str(i.get("at", "")), reverse=True)[:limit]
 
 
+# --------------------------------------------------------------------------
+# a copy of each device's progress (data/progress/<device>.json)
+# --------------------------------------------------------------------------
+#
+# The phone keeps the progress itself; this is only a copy, so that a lost phone
+# or a cleared browser does not lose it (docs/ai-sessions.md section 14). The
+# values are the app's own stored records, kept as they came: the server never
+# reads inside them. Learner data: under data/, which no session may read.
+
+DEVICE_ID = re.compile(r"^[a-f0-9]{16,64}$")
+PROGRESS_NAME = re.compile(r"^(review|(progress|cheatsheet-notes):[a-z0-9]+(-[a-z0-9]+)*)$")
+MAX_PROGRESS_ENTRIES = 1000
+MAX_PROGRESS_NAME = 100
+MAX_DEVICES = 200
+
+
+def valid_progress(name, value):
+    return (isinstance(name, str) and len(name) <= MAX_PROGRESS_NAME and bool(PROGRESS_NAME.match(name))
+            and isinstance(value, dict) and value.get("format") == 1)
+
+
+class Progress:
+    """One file per device: {"format": 1, "device", "label", "saved", "entries": {name: record}}."""
+
+    def __init__(self, folder):
+        self.folder = folder
+        self.lock = threading.Lock()
+
+    def _load(self, device):
+        try:
+            with open(os.path.join(self.folder, device + ".json"), encoding="utf-8") as fh:
+                value = json.load(fh)
+            return value if isinstance(value, dict) and isinstance(value.get("entries"), dict) else None
+        except (OSError, ValueError):
+            return None
+
+    def _ids(self):
+        try:
+            names = os.listdir(self.folder)
+        except OSError:
+            return []
+        return [n[:-5] for n in names if n.endswith(".json") and DEVICE_ID.match(n[:-5])]
+
+    def keep(self, device, label, entries):
+        """Put these in the device's copy. What is not among them stays: nothing is ever taken out."""
+        with self.lock:
+            old = self._load(device)
+            if old is None:
+                if len(self._ids()) >= MAX_DEVICES:
+                    raise Invalid("too many devices", 409)
+                old = {"entries": {}}
+            write_json(os.path.join(self.folder, device + ".json"),
+                       {"format": 1, "device": device, "label": label, "saved": now_iso(), "entries": {**old["entries"], **entries}})
+
+    def devices(self):
+        """Every copy, the one saved last first."""
+        with self.lock:
+            found = [f for f in map(self._load, self._ids()) if f]
+        return sorted(found, key=lambda f: str(f.get("saved", "")), reverse=True)
+
+
 def lesson_titles(library):
     """{course id: (course title, {lesson id: lesson title})}, from the course files."""
     out = {}
@@ -1382,6 +1444,7 @@ class Server(ThreadingHTTPServer):
         self.notes = Store(os.path.join(self.data, "notes"), NOTE_ID)
         self.updates = Store(os.path.join(self.data, "updates"), JOB_ID)
         self.feedback = Feedback(os.path.join(self.data, "feedback.json"))
+        self.progress = Progress(os.path.join(self.data, "progress"))
         self.library = Library(self.repo)
         self.allow_hosts = set(allow_hosts)
         # The validator's interpreter: python3 from PATH, as `npm run validate` uses.
@@ -3276,7 +3339,7 @@ class Handler(BaseHTTPRequestHandler):
         hosts = {(self.headers.get("Host") or "").lower(), (self.headers.get("X-Forwarded-Host") or "").lower()}
         return bool(netloc) and netloc in hosts
 
-    def _body(self):
+    def _body(self, limit=MAX_BODY):
         ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if ctype != "application/json":
             raise Invalid("send JSON (Content-Type: application/json)", 415)
@@ -3284,8 +3347,8 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or "0")
         except ValueError:
             raise Invalid("bad Content-Length")
-        if length <= 0 or length > MAX_BODY:
-            raise Invalid("the body must be 1 to %d bytes" % MAX_BODY, 413)
+        if length <= 0 or length > limit:
+            raise Invalid("the body must be 1 to %d bytes" % limit, 413)
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
@@ -3305,7 +3368,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path.startswith("/api/"):
             if url.path == "/api/state":
-                return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS), "accepts": ["note", "feedback", "update"],
+                return self._json(200, {"ok": True, "version": VERSION, "kinds": sorted(KINDS), "accepts": ["note", "feedback", "update", "progress"],
                                         "settings": settings(self.server),
                                         "busy": any(slot["proc"] is not None for slot in (self.server.current, self.server.asking))})
             if url.path == "/api/sessions":
@@ -3352,6 +3415,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not note:
                     return self._json(404, {"error": "no such note"})
                 return self._json(200, note_view(self.server, note))
+            if url.path == "/api/progress":
+                return self._json(200, {"devices": self.server.progress.devices()})
             if url.path == "/api/pending":
                 return self._json(200, {"courses": pending_view(self.server)})
             if url.path == "/api/builds":
@@ -3367,7 +3432,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(403, {"error": "cross-origin request refused"})
         path = urlsplit(self.path).path
         try:
-            body = self._body()
+            body = self._body(MAX_PROGRESS_BODY if path == "/api/progress" else MAX_BODY)
         except Invalid as error:
             return self._json(error.status, {"error": str(error)})
         try:
@@ -3395,6 +3460,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._settings(body)
             if path == "/api/feedback":
                 return self._feedback(body)
+            if path == "/api/progress":
+                return self._progress(body)
         except Invalid as error:
             return self._json(error.status, {"error": str(error)})
         return self._json(404, {"error": "no such route"})
@@ -3516,6 +3583,20 @@ class Handler(BaseHTTPRequestHandler):
                 except Invalid as error:  # a course that is gone: the feedback is kept all the same
                     log("no update from feedback %s: %s" % (item["id"], error))
         return self._json(200, {"saved": saved, "refused": refused})
+
+    def _progress(self, body):
+        """Keep a copy of what one device has saved. Answers with the names kept and those refused."""
+        device, label, entries = body.get("device"), body.get("label"), body.get("entries")
+        if not isinstance(device, str) or not DEVICE_ID.match(device):
+            raise Invalid("bad device id")
+        if not isinstance(label, str) or not 1 <= len(label.strip()) <= 40:
+            raise Invalid("label must be 1 to 40 characters")
+        if not isinstance(entries, dict) or not 1 <= len(entries) <= MAX_PROGRESS_ENTRIES:
+            raise Invalid("entries must be an object of 1 to %d values" % MAX_PROGRESS_ENTRIES)
+        good = {name: value for name, value in entries.items() if valid_progress(name, value)}
+        if good:
+            self.server.progress.keep(device, label.strip(), good)
+        return self._json(200, {"saved": sorted(good), "refused": sorted(set(entries) - set(good))})
 
     def _update(self, body):
         """Ask for a change to a course that exists."""

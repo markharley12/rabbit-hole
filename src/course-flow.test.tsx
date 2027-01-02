@@ -226,7 +226,7 @@ describe('the first course', () => {
     expect(menu.getByText('Least squares to the pseudo-inverse')).toBeTruthy()
     expect(menu.getByText('Not started')).toBeTruthy()
 
-    const search = menu.getByRole('searchbox', { name: 'Search courses, sections and topics' })
+    const search = menu.getByRole('searchbox', { name: 'Search courses, lessons done, sections and topics' })
     fireEvent.change(search, { target: { value: 'eckart' } })
     expect(menu.getByText('Courses (1)')).toBeTruthy()
     fireEvent.change(search, { target: { value: 'pseudoinverses' } })

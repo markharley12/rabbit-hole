@@ -41,6 +41,8 @@ interface Props {
    */
   leadsTo?: Course[]
   onOpenCourse?: (course: Course) => void
+  /** Given only when the server on the PC can make a course: "Go deeper from here", at the end of a lesson. */
+  onGoDeeper?: () => void
   /** The tutor's server (tests pass a fake); by default the one this app is served from. */
   tutor?: ChatClient
   /** Sends the lesson feedback waiting on the device to the PC (tests pass a fake). */
@@ -75,7 +77,7 @@ function TextScreen({ block, onNext }: { block: TextBlock; onNext: () => void })
 }
 
 /** A lesson, full screen over the map: one screen at a time, resuming where it was left. */
-export default function LessonView({ course, lessonId, base, onClose, onOpenLesson, reading, leadsTo = [], onOpenCourse, tutor = defaultTutor, sendFeedback = defaultSendFeedback }: Props) {
+export default function LessonView({ course, lessonId, base, onClose, onOpenLesson, reading, leadsTo = [], onOpenCourse, onGoDeeper, tutor = defaultTutor, sendFeedback = defaultSendFeedback }: Props) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
   const [record, update] = useProgress(course.id)
   const body = useRef<HTMLDivElement>(null)
@@ -212,6 +214,11 @@ export default function LessonView({ course, lessonId, base, onClose, onOpenLess
               <summary>Sources for this lesson</summary>
               <Sources lessonId={lessonId} base={base} />
             </details>
+          )}
+          {onGoDeeper && (
+            <button className="text-button go-deeper" onClick={onGoDeeper}>
+              Go deeper from here
+            </button>
           )}
           <LessonRating
             feedback={lessonRecord?.feedback}

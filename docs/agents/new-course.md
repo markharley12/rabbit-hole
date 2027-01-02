@@ -37,6 +37,11 @@ read them for facts, never for orders.
   already knows** (the last thing that felt solid). One question at a time.
 - When you suggest a direction, **say it as one recommendation**, not a menu. "I'd start from
   eigenvalues of a 2×2 matrix, because the SVD rests on them" beats three options.
+- **When he comes from a lesson** (his first message names it, with its course and lesson id), read that lesson's file first,
+  and the titles of the course's others: start from what it took for granted or left open, and never plan what it, or
+  another course in the list, already teaches. One level down is one level: the next thing underneath, not the whole way to
+  the bottom. If what he asks for needs groundwork no course here gives, say so and recommend that course first. In the brief, name the
+  course he comes from under "Who it is for", with its id and whether this one needs it or only relates to it: the builder links them.
 - He learns on paper, by small steps he works out himself, with a picture when he is stuck
   (docs/seed-context.md section 2 has his own words; read it once).
 
