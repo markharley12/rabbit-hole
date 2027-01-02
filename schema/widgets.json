@@ -417,6 +417,138 @@
         }
       }
     },
+    "lookup": {
+      "summary": "A small hardware table asked one request at a time: a cache or a TLB (sets, ways, the block used longest ago goes), or a branch predictor (1 or 2 bit counters, with or without history). He calls each hit or miss, or right or wrong guess, then sees the table change. For caches, TLBs, strides, conflicts, branch prediction.",
+      "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alt",
+          "keeps",
+          "run",
+          "tables"
+        ],
+        "properties": {
+          "alt": {
+            "description": "What the table is and what is asked of it, in words, for a screen reader.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          },
+          "keeps": {
+            "description": "blocks: a cache or a TLB. guesses: a branch predictor.",
+            "enum": [
+              "blocks",
+              "guesses"
+            ]
+          },
+          "run": {
+            "description": "The requests, with a space between. blocks: addresses or block numbers (\"0 64 0x2ABC\"). guesses: a branch's letter, then T for taken or N for not (\"AT AT AN BT\").",
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^(0x[0-9A-F]{1,6}|[0-9]{1,6}|[A-F][TN])( (0x[0-9A-F]{1,6}|[0-9]{1,6}|[A-F][TN]))*$"
+          },
+          "tables": {
+            "description": "The table, or up to four to compare on the same run.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 14
+                },
+                "sets": {
+                  "description": "blocks: how many sets (1). A block goes to the set block number mod sets.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "ways": {
+                  "description": "blocks: how many blocks one set holds.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "entries": {
+                  "description": "guesses: how many counters. A branch uses entry (at XOR history) mod entries.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16
+                },
+                "bits": {
+                  "description": "guesses: bits in a counter (2).",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "start": {
+                  "description": "guesses: what every counter starts at (0, sure of not taken).",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 7
+                },
+                "history": {
+                  "description": "guesses: how many of the last outcomes are mixed into the entry's number (0).",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "count": {
+                  "description": "Misses, or wrong guesses, over the whole run. He never sees it; the validator counts and refuses a wrong number, so give it whenever a question rests on it.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 24
+                }
+              }
+            }
+          },
+          "item": {
+            "description": "blocks: what one is called, \"page\" or \"line\" (\"block\").",
+            "type": "string",
+            "pattern": "^[a-z]{1,8}$"
+          },
+          "block": {
+            "description": "blocks: bytes in one, when `run` holds byte addresses (1).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2097152
+          },
+          "branches": {
+            "description": "guesses: each branch in `run` and the number its address stands for.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "at"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[A-F]$"
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "cores": {
       "summary": "Two or three cores that run short programs over one memory, one instruction at a time: he chooses which core steps next and sees registers, memory, each cache's copy of a line (MESI) and a store buffer. It collects the endings he finds. For threads, races, locks, coherence, false sharing, memory ordering.",
       "params": {

@@ -1,0 +1,93 @@
+{
+  "tlb-stride": {
+    "alt": "A TLB of four entries, asked for the pages of six addresses 4 KiB apart, twice over.",
+    "keeps": "blocks",
+    "item": "page",
+    "block": 4096,
+    "run": "0x0000 0x1000 0x2000 0x3000 0x4000 0x0000 0x1000 0x2000",
+    "tables": [
+      {
+        "name": "4 entries",
+        "ways": 4,
+        "count": 8
+      },
+      {
+        "name": "5 entries",
+        "ways": 5,
+        "count": 5
+      }
+    ]
+  },
+  "conflict": {
+    "alt": "A cache of four lines, one way or two ways, asked for lines 0 and 4 in turn.",
+    "keeps": "blocks",
+    "item": "line",
+    "run": "0 4 0 4 1 0",
+    "tables": [
+      {
+        "name": "1 way",
+        "sets": 4,
+        "ways": 1,
+        "count": 6
+      },
+      {
+        "name": "2 ways",
+        "sets": 2,
+        "ways": 2,
+        "count": 3
+      }
+    ]
+  },
+  "loop": {
+    "alt": "A branch at the end of a loop of four, taken three times and then not, run twice.",
+    "keeps": "guesses",
+    "branches": [
+      {
+        "name": "A",
+        "at": 0
+      }
+    ],
+    "run": "AT AT AT AN AT AT AT AN",
+    "tables": [
+      {
+        "name": "1 bit",
+        "entries": 1,
+        "bits": 1,
+        "start": 1,
+        "count": 3
+      },
+      {
+        "name": "2 bits",
+        "entries": 1,
+        "start": 3,
+        "count": 2
+      }
+    ]
+  },
+  "history": {
+    "alt": "A branch that is taken every other time, guessed with and without the last outcome.",
+    "keeps": "guesses",
+    "branches": [
+      {
+        "name": "A",
+        "at": 0
+      }
+    ],
+    "run": "AT AN AT AN AT AN AT AN",
+    "tables": [
+      {
+        "name": "no history",
+        "entries": 2,
+        "start": 1,
+        "count": 8
+      },
+      {
+        "name": "1 outcome",
+        "entries": 2,
+        "start": 1,
+        "history": 1,
+        "count": 1
+      }
+    ]
+  }
+}

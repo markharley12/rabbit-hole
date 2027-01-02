@@ -542,6 +542,8 @@ def check_widget(widget: dict, where: str, widget_validators: dict, report: Repo
         check_notes(params, at, report)
     if widget["name"] == "cores":
         check_cores(params, at, report)
+    if widget["name"] == "lookup":
+        check_lookup(params, at, report)
     if widget["name"] == "logic":
         check_logic(params, at, report)
     if widget["name"] == "truss":
@@ -717,6 +719,53 @@ def check_cores(params: dict, where: str, report: Report):
     if params.get("endings") and len(ends) != params["endings"]:
         told = "; ".join(", ".join(f"{w} = {v}" for w, v in zip(watch, end)) for end in sorted(ends, key=str)[:20])
         report.add(where, f"endings: there are {len(ends)}, not {params['endings']}: {told}")
+
+
+def lookup_count(params: dict, table: dict) -> int:
+    """Misses, or wrong guesses, over the run (play in src/widgets/lookup-math.ts)."""
+    bad, sets, ways = 0, [[] for _ in range(table.get("sets", 1))], table.get("ways", 1)
+    bits, kept, history = table.get("bits", 2), 2 ** table.get("history", 0), 0
+    counters, at = [table.get("start", 0)] * table.get("entries", 1), {b["name"]: b["at"] for b in params.get("branches", [])}
+    for request in params["run"].split(" "):
+        if params["keeps"] == "blocks":
+            block = int(request, 0 if request.startswith("0x") else 10) // params.get("block", 1)
+            held = sets[block % len(sets)]  # the block used longest ago first
+            bad += block not in held
+            held[:] = ([b for b in held if b != block] + [block])[-ways:]
+        else:
+            taken, entry = request.endswith("T"), (at[request[:-1]] ^ history) % len(counters)
+            bad += (counters[entry] >= 2 ** (bits - 1)) != taken
+            counters[entry] = max(0, min(2 ** bits - 1, counters[entry] + (1 if taken else -1)))
+            history = (2 * history + taken) % kept
+    return bad
+
+
+def check_lookup(params: dict, where: str, report: Report):
+    """Requests of the right kind, tables of the right kind that fit a phone, and counts that are true."""
+    blocks, run, tables = params["keeps"] == "blocks", params["run"].split(" "), params["tables"]
+    if wrong := [r for r in run if r[0].isdigit() != blocks]:
+        return report.add(where, f"run: {wrong[0]!r} is not {'a number' if blocks else 'a branch with T or N, such as AT'}")
+    if len(run) > 24:
+        return report.add(where, f"run: {len(run)} requests; at most 24")
+    if len({t["name"] for t in tables}) < len(tables):
+        return report.add(where, "two tables have the same name")
+    if stray := sorted(set(params) & ({"branches"} if blocks else {"item", "block"})):
+        report.add(where, f"{stray} means nothing with keeps {params['keeps']!r}")
+    names = [b["name"] for b in params.get("branches", [])]
+    if not blocks and sorted(names) != sorted({r[:-1] for r in run}):
+        return report.add(where, "branches: list each branch in run once, with its number, and no other")
+    for t in tables:
+        here = f"table {t['name']!r}"
+        if stray := sorted(set(t) & ({"entries", "bits", "start", "history"} if blocks else {"sets", "ways"})):
+            return report.add(where, f"{here}: {stray} means nothing with keeps {params['keeps']!r}")
+        if missing := [k for k in (["ways"] if blocks else ["entries"]) if k not in t]:
+            return report.add(where, f"{here}: give {missing[0]}")
+        if blocks and t.get("sets", 1) * t["ways"] > 16:
+            report.add(where, f"{here}: {t.get('sets', 1) * t['ways']} places; at most 16 fit")
+        if t.get("start", 0) >= 2 ** t.get("bits", 2):
+            return report.add(where, f"{here}: start {t['start']} does not fit in {t.get('bits', 2)} bits")
+        if "count" in t and (real := lookup_count(params, t)) != t["count"]:
+            report.add(where, f"{here}: count is {real}, not {t['count']}")
 
 
 def check_logic(params: dict, where: str, report: Report):
