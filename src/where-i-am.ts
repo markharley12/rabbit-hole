@@ -124,6 +124,15 @@ export function nextAction(courses: Course[], records: Map<string, CourseRecord>
   return { kind: 'none' }
 }
 
+/**
+ * The lesson to carry on with, for the one tap on the home screen: in a course he has begun, never a
+ * new one. Undefined when nothing is begun, or all of it is done.
+ */
+export function carryOn(courses: Course[], records: Map<string, CourseRecord>): Extract<NextAction, { kind: 'lesson' }> | undefined {
+  const action = nextAction(courses.filter((c) => started(records.get(c.id) ?? { format: 1, lessons: {} })), records, 0)
+  return action.kind === 'lesson' ? action : undefined
+}
+
 /** The plain names of the slips the checker can name; anything else (an accept rule) is not a slip. */
 const SLIP_NAMES: Record<string, string> = {
   symmetric: 'A matrix that should be symmetric was not',

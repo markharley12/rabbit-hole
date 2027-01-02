@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { BackupLines } from '../backup/BackupLines.tsx'
 import { useAllProgress } from '../lesson/progress-store.ts'
 import type { Course } from '../lesson/types.ts'
 import type { ReviewItem } from '../review/queue.ts'
@@ -101,6 +102,7 @@ export function WhereIAm({ courses, reviewItems, onClose, onOpenLesson, onOpenRe
             <p className="note">{reviewText(reviewItems, now)}</p>
           </>
         )}
+        <BackupLines now={now} />
       </div>
     </div>
   )

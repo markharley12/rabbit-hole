@@ -16,6 +16,7 @@ import { countCourses, groupByNode, tunnelsOf } from './courses.ts'
 import { nextUp } from './lesson/progress.ts'
 import { readProgress } from './lesson/progress-store.ts'
 import { sendPendingFeedback } from './lesson/feedback-sync.ts'
+import { copyProgress } from './backup/backup.ts'
 import { CoursesMenu } from './components/CoursesMenu.tsx'
 import { WhereIAm } from './components/WhereIAm.tsx'
 import { UpdateBar } from './components/UpdateBar.tsx'
@@ -124,13 +125,16 @@ export default function App() {
   }, [])
 
   // Lesson feedback that waited on the phone while the PC was off goes now, and
-  // again whenever the app comes back to the front.
+  // again whenever the app comes back to the front. So does the PC's copy of his progress.
   useEffect(() => {
     void sendPendingFeedback()
+    void copyProgress()
     // window.document: `document` below is the map.
     const page = window.document
     const visible = () => {
       if (page.visibilityState === 'visible') void sendPendingFeedback()
+      // Going away too: that is when a lesson has just been done.
+      void copyProgress()
     }
     page.addEventListener('visibilitychange', visible)
     return () => page.removeEventListener('visibilitychange', visible)
@@ -190,6 +194,8 @@ export default function App() {
   const menuOpen = !!route.menu
   const reviewOpen = !!route.review
   const newCourseOpen = !!route.newCourse
+  // The lesson a new course goes on from, if that is where the chat was opened.
+  const from = route.from && resolveLesson({ nodeId: route.nodeId, ...route.from }, courseList)
   const progressOpen = !!route.progress
 
   const select = (id: string) => {
@@ -223,6 +229,10 @@ export default function App() {
     setSheetOpen(false)
     openedHere.current = true
     window.location.hash = `${focus.id}/new-course`
+  }
+  const goDeeper = (course: Course, lessonId: string) => {
+    openedHere.current = true
+    window.location.hash = `${course.nodeId}/new-course/${course.id}/${lessonId}`
   }
   const menuToNewCourse = () => window.location.replace(`#${focus.id}/new-course`)
   // A course just built or changed: read the index again (the server has republished it), get its files
@@ -279,7 +289,10 @@ export default function App() {
       <MapView layout={layout} focusId={focus.id} refit={refit} screen={screen} area={area} courseIds={courses} onSelect={select} />
       {newCourseOpen ? (
         <Suspense fallback={<p className="status lesson-loading">Opening…</p>}>
-          <NewCourse node={subject.make && focus.parent ? { id: focus.id, name: focus.node.name } : null} onClose={closeLesson} onOpenCourse={openBuiltCourse} />
+          <NewCourse
+            key={from ? `${from.course.id}/${from.lessonId}` : 'new'}
+            from={from}
+            node={subject.make && focus.parent ? { id: focus.id, name: focus.node.name } : null} onClose={closeLesson} onOpenCourse={openBuiltCourse} />
         </Suspense>
       ) : reviewOpen ? (
         review.ready ? (
@@ -309,6 +322,7 @@ export default function App() {
           onOpenReview={menuToReview}
           onOpenProgress={menuToProgress}
           onNewCourse={canMakeCourses ? menuToNewCourse : undefined}
+          baseOf={courseBase}
         />
       ) : opened ? (
         <Suspense fallback={<p className="status lesson-loading">Opening the lesson…</p>}>
@@ -321,6 +335,7 @@ export default function App() {
             reading={reading}
             leadsTo={tunnelsOf(opened.course, courseList).leadsTo.map((link) => link.course)}
             onOpenCourse={openCourse}
+            onGoDeeper={canMakeCourses ? () => goDeeper(opened.course, opened.lessonId) : undefined}
           />
         </Suspense>
       ) : (

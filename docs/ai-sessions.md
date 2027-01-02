@@ -379,3 +379,26 @@ old version's place, which can be put back.
   out with a message, and the repo's own is shown, so it never stops a build. A course git does not track (one made from a note) is
   changed where it is. The session is told never to quote the request or the note in the course.
 - **Not yet run with the real Claude.**
+
+## 14. A copy of his progress on the PC (2 Jan 2027)
+
+Progress lives in the browser's storage on one device, so a lost phone or a cleared browser lost all of it, and
+the PC and the phone each had their own. Now each device copies its progress to the PC, and any device can add
+another's to its own. The device is still the one that keeps it: with the PC off nothing changes.
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/progress` `{device, label, entries}` | `device` is 16 to 64 hex digits made on the device, `label` a plain name ("Android phone"), `entries` up to 1,000 records by name: `review`, `progress:<course>`, `cheatsheet-notes:<course>`. Up to 2 MB, where other requests have 64 KB. Answers `{saved, refused}`. |
+| `GET /api/progress` | `{devices: [{device, label, saved, entries}]}`, the last saved first. |
+
+- **Kept** in `data/progress/<device>.json`: private, never in git, and no session may read it. The server does not look
+  inside the records, and never takes one out: one sent again replaces the older one of that name.
+- **Sent** (`src/backup/backup.ts`) when the app opens, comes to the front or goes to the back: only records that changed since the PC
+  confirmed them, and everything once a week. Only to a server whose `/api/state` lists `progress` under `accepts`, so the
+  public website never gets it. A browser driven by a program (`navigator.webdriver`) sends nothing. Scratch pads are not copied.
+- **Brought over** from "Where I am", by a tap, never by itself. It only adds (`merge.ts`): finished on either is finished, solved on
+  either is solved, each review item as it was graded last, and cheat-sheet notes that are missing.
+- **Limits.** A note deleted on one device comes back if another still has it. Two devices do not stay in step by themselves.
+
+"Go deeper from here", at the end of a lesson, needs no route of its own: it opens the New course chat with a first message
+that names the lesson and its ids, which the session then reads (`docs/agents/new-course.md`).

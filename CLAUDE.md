@@ -133,7 +133,14 @@ marking, no Capacitor yet. What is where:
   lines on the sheet and one "Next course" at the end of a last lesson; pure logic in `src/courses.ts`). "Where I am"
   (`#<node>/progress`, button in the Courses menu header; `src/where-i-am.ts`, `WhereIAm.tsx`): next action, counts per course,
   slips seen twice, review line; counts never scores. Cheat-sheet items have a `cue` that is the review card's front.
-- **Progress** is on the device only (`localStorage`, `rabbit-hole:progress:<course>`):
+- **Going on from a lesson** (2 Jan 2027): "Continue" on the whole map's sheet (`carryOn` in `src/where-i-am.ts`); "Go deeper from here" at the end
+  of a lesson (`src/ai/go-deeper.ts`, route `#<node>/new-course/<course>/<lesson>`): the New course chat, told which lesson he comes from.
+- **Searching what he has done** (`src/search/`): the Courses menu's search also finds the screens he has been through, and opens one in
+  place to reread. Screens not reached are never searched, so it gives no answer away; it changes no progress.
+- **A copy of his progress on the PC** (`src/backup/`, `POST`/`GET /api/progress`, `data/progress/<device>.json`): sent when the app opens, comes back or
+  goes away; "Where I am" adds another device's progress to this one, and only ever adds. docs/ai-sessions.md section 14.
+- **Ideas for later**, with what each needs from Mark: [docs/future-features.md](docs/future-features.md).
+- **Progress** is kept on the device (`localStorage`, `rabbit-hole:progress:<course>`), the copy above aside:
   attempts, hints, drafts, where he is. **No scores** (claimed is not scored).
 - `pwa/sw.js`: offline. A new build waits until the app is fully closed, so an update
   shows the second time the app is opened, or at once from the **Update** bar the app shows

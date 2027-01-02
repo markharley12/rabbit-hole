@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { PendingNow } from '../ai/Pending.tsx'
 import { searchCourses, searchNodes } from '../courses.ts'
 import { lessonState, nextUp } from '../lesson/progress.ts'
@@ -6,6 +6,9 @@ import { readProgress } from '../lesson/progress-store.ts'
 import type { Course } from '../lesson/types.ts'
 import { ancestry, shortCode } from '../map/layout.ts'
 import type { Nodes, Placed } from '../map/layout.ts'
+
+// Shows screens of lessons, so it brings KaTeX and the widgets with it.
+const InLessons = lazy(() => import('../search/InLessons.tsx'))
 
 interface Props {
   /** The nodes of every map. */
@@ -21,6 +24,8 @@ interface Props {
   onOpenProgress?: () => void
   /** Given only when the server on the PC offers the new-course chat: the "New course" button. */
   onNewCourse?: () => void
+  /** Where a course's files are served, ending in a slash: with it, the search covers the lessons he has done. */
+  baseOf?: (course: Course) => string
 }
 
 /** The names above a node; a map's own name only when there is nothing nearer to say. */
@@ -41,10 +46,10 @@ function progressText(course: Course) {
 }
 
 /**
- * Every course in the app, and a search over courses and the map's sections
- * and topics. Full screen over the map; Back or × closes it.
+ * Every course in the app, and a search over courses, the screens of lessons he
+ * has done, and the map's sections and topics. Full screen over the map; Back or × closes it.
  */
-export function CoursesMenu({ nodes, courses, onClose, onOpenLesson, onShowNode, dueCount = 0, onOpenReview, onOpenProgress, onNewCourse }: Props) {
+export function CoursesMenu({ nodes, courses, onClose, onOpenLesson, onShowNode, dueCount = 0, onOpenReview, onOpenProgress, onNewCourse, baseOf }: Props) {
   const [query, setQuery] = useState('')
   // Which course cards have their lesson list open (this visit only).
   const [open, setOpen] = useState<Set<string>>(new Set())
@@ -89,8 +94,8 @@ export function CoursesMenu({ nodes, courses, onClose, onOpenLesson, onShowNode,
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="Search courses, sections, topics"
-          aria-label="Search courses, sections and topics"
+          placeholder="Search courses, lessons, topics"
+          aria-label="Search courses, lessons done, sections and topics"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -152,6 +157,12 @@ export function CoursesMenu({ nodes, courses, onClose, onOpenLesson, onShowNode,
           <button className="primary outline new-course-button" onClick={onNewCourse}>
             New course
           </button>
+        )}
+
+        {baseOf && query.trim().length > 2 && (
+          <Suspense fallback={null}>
+            <InLessons query={query} courses={courses} baseOf={baseOf} onOpenLesson={onOpenLesson} />
+          </Suspense>
         )}
 
         {searching && (

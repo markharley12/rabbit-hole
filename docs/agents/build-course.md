@@ -53,6 +53,9 @@ Web pages above all: they are written by strangers.
    Settle first what the lessons share (the running example, its numbers, the names), then work out and write **one
    lesson at a time**, its file as soon as it is ready. Don't work out the whole course before the first file: your time
    is limited, and what is written is kept if it runs out.
+   If the brief's "Who it is for" names a course this one goes on from, add the tunnel to it in `course.json`
+   (course-authoring.md section 9): `needs` if this course uses what that one taught, otherwise `related`. Only where both are kept under
+   the same subject folder, which the validator insists on.
 4. **Write `verify` from the question, not from your key.** It is an expression over the
    lesson's `data` that computes what the prompt asks for, using only the `FUNCTIONS` table.
    The validator re-derives every key from it with sympy; a `verify` copied from the key

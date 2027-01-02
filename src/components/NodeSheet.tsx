@@ -4,7 +4,8 @@ import { ancestry, shortCode } from '../map/layout.ts'
 import type { Placed } from '../map/layout.ts'
 import type { MapDocument } from '../map/types.ts'
 import { lessonState, nextUp } from '../lesson/progress.ts'
-import { readProgress, useProgress } from '../lesson/progress-store.ts'
+import { readProgress, useAllProgress, useProgress } from '../lesson/progress-store.ts'
+import { carryOn } from '../where-i-am.ts'
 import { courseFinished, tunnelsOf } from '../courses.ts'
 import type { TunnelLink } from '../courses.ts'
 import type { Course } from '../lesson/types.ts'
@@ -77,6 +78,17 @@ function CourseButton({ course, onOpenLesson }: { course: Course; onOpenLesson: 
   return (
     <button className="course-start" onClick={() => onOpenLesson(course, target)}>
       {label}
+    </button>
+  )
+}
+
+/** On the whole map: one tap back to the lesson he was on. Nothing when no course is under way. */
+function CarryOn({ courses, onOpenLesson }: { courses: Course[]; onOpenLesson: (course: Course, lessonId: string) => void }) {
+  const next = carryOn(courses, useAllProgress(courses))
+  if (!next) return null
+  return (
+    <button className="text-button review-line carry-on" onClick={() => onOpenLesson(next.course, next.lessonId)}>
+      {next.verb === 'Continue' ? 'Continue' : 'Next'}: {next.title}
     </button>
   )
 }
@@ -230,10 +242,15 @@ export function NodeSheet({ node, documents, courses, counts, open, onOpenChange
             <span className="course-none">{leaf ? 'No course yet' : 'No courses yet'}</span>
           )}
         </p>
-        {!node.parent && onOpenReview && dueCount > 0 && (
-          <button className="text-button review-line" onClick={onOpenReview}>
-            {dueCount} to review
-          </button>
+        {!node.parent && (
+          <div className="sheet-next">
+            {allCourses && <CarryOn courses={allCourses} onOpenLesson={onOpenLesson} />}
+            {onOpenReview && dueCount > 0 && (
+              <button className="text-button review-line" onClick={onOpenReview}>
+                {dueCount} to review
+              </button>
+            )}
+          </div>
         )}
       </div>
 
